@@ -23,15 +23,16 @@ export function previewTotals(input) {
   return { nightsTotal: nights * rate, lateTotal: late * rate, subtotal: subtotal, discount: discount, total: subtotal - discount, lateDays: late };
 }
 
-// A stay that can be billed from the "to invoice" list: checked out, has a rate and a service, no live invoice yet.
+// A stay that can be billed from the "to invoice" list: on site (invoice before check-out) or checked out, has a rate
+// and a service, no live invoice yet. A reserved or cancelled stay is not listed.
 export function stayNeedsInvoice(stay, invoicedStayIds) {
-  return !!stay && stay.status === "checked-out" && !!stay.service_id && Number(stay.nightly_rate) > 0 && !(invoicedStayIds || {})[stay.id];
+  return !!stay && (stay.status === "checked-out" || stay.status === "occupied") && !!stay.service_id && Number(stay.nightly_rate) > 0 && !(invoicedStayIds || {})[stay.id];
 }
 
 var ERROR_TEXT = {
   NOT_AUTHENTICATED: "Please sign in again.",
   STAY_NOT_FOUND: "That stay could not be found. Refresh and try again.",
-  STAY_NOT_CHECKED_OUT: "Check the pet out before billing the stay.",
+  STAY_NOT_CHECKED_OUT: "A cancelled stay can't be billed.",
   STAY_SERVICE_MISSING: "This stay's boarding service was removed, so it can't be billed here. Create the invoice from the Invoices screen.",
   STAY_NO_RATE: "This stay has no nightly rate, so it can't be billed here. Create the invoice from the Invoices screen.",
   STAY_ALREADY_INVOICED: "This stay already has an invoice. Void it first if it needs to be billed again.",

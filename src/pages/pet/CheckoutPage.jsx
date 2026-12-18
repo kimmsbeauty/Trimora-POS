@@ -17,13 +17,13 @@ import { useSalon } from "../../lib/SalonContext";
 import { fmt } from "../../lib/utils";
 import { MUTED_FG, MUTED, BORDER, FOREGROUND } from "./theme";
 import {
-  METHODS, METHOD_LABELS, computeTotals, validateCheckout, paymentRows, paymentsSum, invoiceErrorMessage, newIdempotencyKey,
+  METHODS, METHOD_LABELS, computeTotals, validateCheckout, paymentRows, paymentsSum, invoiceErrorMessage, newIdempotencyKey, todayKey, bookingServiceDay,
 } from "./invoiceData";
 import { PageHeader, Card, Button, Field, ErrorLine, EmptyState, InfoNote, inputStyle } from "./ui";
 
 function blankDraft() {
   return { customer_id: "", pet_id: "", booking_id: "", lines: [{ ref: "", quantity: "1" }], discountType: "amount", discountValue: "",
-    due_date: "", notes: "", payments: [] };
+    due_date: "", notes: "", payments: [], service_date: todayKey() };
 }
 
 export default function CheckoutPage({ onInvoiceCreated, onOpenDaycare }) {
@@ -44,7 +44,7 @@ export default function CheckoutPage({ onInvoiceCreated, onOpenDaycare }) {
       db("GET", "customers", null, "?select=id,name,phone&order=name.asc&limit=2000"),
       db("GET", "pet_pets", null, "?select=id,customer_id,name,species&order=name.asc&limit=5000"),
       db("GET", "pet_services", null, "?select=id,name,category,price,active&active=eq.true&category=neq.Daycare&order=name.asc&limit=1000"),
-      db("GET", "pet_bookings", null, "?select=id,customer_id,pet_id,starts_at,status,pet_booking_services(service_id,service_name)&status=in.(checked-in,in-progress,ready,completed)&order=starts_at.desc&limit=300"),
+      db("GET", "pet_bookings", null, "?select=id,customer_id,pet_id,starts_at,status,pet_booking_services(service_id,service_name)&status=in.(booked,checked-in,in-progress,ready,completed)&order=starts_at.desc&limit=300"),
       db("GET", "pet_invoices", null, "?select=booking_id&booking_id=not.is.null&status=not.in.(void,refunded)&limit=2000"),
       db("GET", "pet_items", null, "?select=id,name,price,unit,quantity_on_hand&kind=eq.retail&active=eq.true&order=name.asc&limit=2000"),
     ]).then(function (res) {
@@ -109,7 +109,7 @@ export default function CheckoutPage({ onInvoiceCreated, onOpenDaycare }) {
       .map(function (l) { return { ref: "service:" + l.service_id, quantity: "1" }; });
     var missing = (b.pet_booking_services || []).length - lines.length;
     setNote(missing > 0 ? missing + " service(s) on this booking are no longer in the active catalogue and were not added. Prices come from the current catalogue." : "Prices come from the current catalogue.");
-    patch({ booking_id: id, pet_id: b.pet_id, lines: lines.length ? lines : [{ ref: "", quantity: "1" }] });
+    patch({ booking_id: id, pet_id: b.pet_id, service_date: bookingServiceDay(b.starts_at), lines: lines.length ? lines : [{ ref: "", quantity: "1" }] });
   }
 
   async function completeSale() {
@@ -132,6 +132,7 @@ export default function CheckoutPage({ onInvoiceCreated, onOpenDaycare }) {
       }),
       p_discount_type: draft.discountType, p_discount_value: Number(draft.discountValue) || 0,
       p_due_date: draft.due_date || null, p_notes: draft.notes || null, p_payments: paymentRows(draft.payments),
+      p_service_date: draft.service_date || null,
     });
     setSaving(false);
     if (res.error) { setErr(invoiceErrorMessage(res.error)); return; }
@@ -149,7 +150,7 @@ export default function CheckoutPage({ onInvoiceCreated, onOpenDaycare }) {
       <div style={{ margin: "0 0 14px" }}>
         <InfoNote title="Looking for Daycare?"
           action={onOpenDaycare ? <Button size="sm" variant="outline" onClick={onOpenDaycare}>Go to Daycare</Button> : null}>
-          Daycare isn't added here. Check the dog in on the Daycare page; the invoice is created at checkout with the right days or hours (and any late fee).
+          Daycare isn't added here. Open the visit on the Daycare page and choose Invoice or Check out: the invoice uses the right days or hours (and any late fee), at any stage and for earlier days too.
         </InfoNote>
       </div>
       {serviceOptions.length === 0 && itemOptions.length === 0 ? (
@@ -175,6 +176,10 @@ export default function CheckoutPage({ onInvoiceCreated, onOpenDaycare }) {
                   })}
                 </select>
               </Field>
+              <Field label="Service date" htmlFor="co-service-date">
+                <input id="co-service-date" type="date" max={todayKey()} style={inputStyle} value={draft.service_date} onChange={function (e) { patch({ service_date: e.target.value }); }} />
+              </Field>
+              <p style={{ margin: 0, fontSize: 12, color: MUTED_FG }}>The day the service was given. You can invoice a visit from earlier days, or before the pet has left. The invoice itself is dated today.</p>
               <Field label="Pet (optional)" htmlFor="co-pet">
                 <select id="co-pet" style={inputStyle} value={draft.pet_id} disabled={!draft.customer_id || !!draft.booking_id} onChange={function (e) { patch({ pet_id: e.target.value }); }}>
                   <option value="">No pet</option>

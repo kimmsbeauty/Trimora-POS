@@ -21,14 +21,16 @@ describe("stayBillingData", function () {
     var ok = { id: "s1", status: "checked-out", service_id: "sv", nightly_rate: 900 };
     expect(stayNeedsInvoice(ok, {})).toBe(true);
     expect(stayNeedsInvoice(ok, { s1: true })).toBe(false);
-    expect(stayNeedsInvoice(Object.assign({}, ok, { status: "occupied" }), {})).toBe(false);
+    expect(stayNeedsInvoice(Object.assign({}, ok, { status: "occupied" }), {})).toBe(true); // invoice before check-out
+    expect(stayNeedsInvoice(Object.assign({}, ok, { status: "reserved" }), {})).toBe(false);
+    expect(stayNeedsInvoice(Object.assign({}, ok, { status: "cancelled" }), {})).toBe(false);
     expect(stayNeedsInvoice(Object.assign({}, ok, { service_id: null }), {})).toBe(false);
     expect(stayNeedsInvoice(Object.assign({}, ok, { nightly_rate: null }), {})).toBe(false);
     expect(stayNeedsInvoice(null, {})).toBe(false);
   });
   it("explains database errors in plain words", function () {
     expect(stayBillingErrorMessage("STAY_ALREADY_INVOICED")).toMatch(/already has an invoice/);
-    expect(stayBillingErrorMessage("STAY_NOT_CHECKED_OUT")).toMatch(/Check the pet out/);
+    expect(stayBillingErrorMessage("STAY_NOT_CHECKED_OUT")).toMatch(/cancelled stay/);
     expect(stayBillingErrorMessage("whatever")).toMatch(/Couldn't create the invoice/);
   });
 });

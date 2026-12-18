@@ -13,7 +13,7 @@ import { MUTED_FG, MUTED, BORDER, FOREGROUND, PRIMARY, SUCCESS, DESTRUCTIVE, WAR
 import { vaccinationStatus } from "./petData";
 import {
   PLAN_LABELS, STATUS_LABELS, STATUS_TONES, NEXT_STEP, LOG_KINDS, isPresent, isOverdue, minutesOverdue, dayKey, timeLabel, toInstant,
-  durationLabel, dashboardCounts, planOptions, emptyVisit, validateVisit, validateLog, daycareErrorMessage, unitsFor,
+  durationLabel, dashboardCounts, planOptions, emptyVisit, validateVisit, isBillable, billLabel, validateLog, daycareErrorMessage, unitsFor,
 } from "./daycareData";
 import DaycareCheckoutModal from "./DaycareCheckoutModal";
 import { PageHeader, Card, Button, Field, Badge, Modal, ErrorLine, EmptyState, inputStyle } from "./ui";
@@ -153,7 +153,7 @@ export default function DaycarePage({ canEdit, onOpenInvoice }) {
         {inv && inv.total - inv.amount_paid > 0 ? <Badge tone="warning">Owes {fmt(inv.total - inv.amount_paid)}</Badge> : null}
         <div style={{ display: "flex", gap: 6 }}>
           {next ? <Button size="sm" disabled={busy} onClick={function () { step(v, next.to); }}>{next.label}</Button> : null}
-          {v.status === "ready-for-pickup" ? <Button size="sm" disabled={busy} onClick={function () { setErr(""); setCheckoutVisit(v); }}>Check out</Button> : null}
+          {isBillable(v, !!inv) ? <Button size="sm" variant={v.status === "ready-for-pickup" ? undefined : "outline"} disabled={busy} onClick={function () { setErr(""); setCheckoutVisit(v); }}>{billLabel(v, !!inv)}</Button> : null}
           <Button size="sm" variant="outline" onClick={function () { setErr(""); setDetailId(v.id); }}>View</Button>
         </div>
       </div>
@@ -295,7 +295,7 @@ export default function DaycarePage({ canEdit, onOpenInvoice }) {
         onLog={function (args) { return run("pet_daycare_add_log", Object.assign({ p_visit_id: detail.id }, args), "Care record added."); }} /> : null}
 
       {checkoutVisit ? <DaycareCheckoutModal visit={checkoutVisit} petName={pname(checkoutVisit)} ownerName={oname(checkoutVisit)}
-        onClose={function () { setCheckoutVisit(null); }} onDone={function () { refresh(); setFlash("Pickup recorded."); }} onOpenInvoice={function (id) { setCheckoutVisit(null); onOpenInvoice(id); }} /> : null}
+        onClose={function () { setCheckoutVisit(null); }} onDone={function () { refresh(); setFlash("Saved."); }} onOpenInvoice={function (id) { setCheckoutVisit(null); onOpenInvoice(id); }} /> : null}
     </div>
   );
 }
@@ -325,8 +325,7 @@ function VisitDetail({ v, pet, owner, staffById, invoice, vaccOverdue, now, grac
         {v.status === "booked" ? <><Button variant="ghost-danger" disabled={busy} onClick={function () { setConfirm("cancelled"); }}>Cancel booking</Button><Button variant="ghost-danger" disabled={busy} onClick={function () { setConfirm("no-show"); }}>No-show</Button></> : null}
         {v.status === "booked" || present ? <Button variant="outline" disabled={busy} onClick={onEdit}>Edit</Button> : null}
         {next ? <Button disabled={busy} onClick={function () { onStep(next.to); }}>{next.label}</Button> : null}
-        {v.status === "ready-for-pickup" ? <Button disabled={busy} onClick={onCheckout}>Check out</Button> : null}
-        {v.status === "completed" && !invoice ? <Button disabled={busy} onClick={onCheckout}>Create invoice</Button> : null}
+        {isBillable(v, !!invoice) ? <Button variant={v.status === "ready-for-pickup" ? undefined : "outline"} disabled={busy} onClick={onCheckout}>{billLabel(v, !!invoice)}</Button> : null}
         {invoice ? <Button variant="outline" onClick={function () { onOpenInvoice(invoice.id); }}>Open invoice {invoice.invoice_number}</Button> : null}
       </>}>
       <div style={{ display: "grid", gap: 12 }}>

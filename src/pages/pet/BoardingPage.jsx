@@ -391,10 +391,13 @@ export default function BoardingPage({ canEdit }) {
             {stayForm.mode === "add" ? (
               <Field label="Boarding rate (optional)" htmlFor="stay-service">
                 <select id="stay-service" style={inputStyle} value={draft.service_id} onChange={function (e) { setStayField("service_id", e.target.value); }}>
-                  <option value="">No rate</option>
-                  {boardingServices.map(function (s) { return <option key={s.id} value={s.id}>{s.name} ({fmt(s.price)})</option>; })}
+                  <option value="">{boardingServices.length ? "Choose a boarding option (or bill later)" : "No rate"}</option>
+                  {boardingServices.map(function (s) { return <option key={s.id} value={s.id}>{s.name} · {fmt(s.price)} per night</option>; })}
                 </select>
               </Field>
+            ) : null}
+            {stayForm.mode === "add" && boardingServices.length === 0 ? (
+              <p role="note" style={{ margin: 0, fontSize: 12, color: MUTED_FG }}>No boarding options yet. Add each option (for example Full Board and Half Board) as a service in the Grooming tab with the category Boarding and its nightly price. They will appear here automatically, and the price is copied onto the stay.</p>
             ) : null}
             <Field label="Feeding (optional)" htmlFor="stay-feeding"><textarea id="stay-feeding" rows={2} style={inputStyle} value={draft.feeding_notes} onChange={function (e) { setStayField("feeding_notes", e.target.value); }} /></Field>
             <Field label="Care notes (optional)" htmlFor="stay-notes"><textarea id="stay-notes" rows={2} style={inputStyle} value={draft.care_notes} onChange={function (e) { setStayField("care_notes", e.target.value); }} /></Field>

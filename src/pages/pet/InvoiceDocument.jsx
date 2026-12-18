@@ -37,6 +37,9 @@ function parseDate(iso) {
   if (!iso) return null;
   return /^\d{4}-\d{2}-\d{2}$/.test(String(iso)) ? new Date(Number(iso.slice(0, 4)), Number(iso.slice(5, 7)) - 1, Number(iso.slice(8, 10))) : new Date(iso);
 }
+// The invoice's own day (East Africa Time) as YYYY-MM-DD, to tell when a service date differs from it.
+var EAT_DAY_KEY = new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Nairobi", year: "numeric", month: "2-digit", day: "2-digit" });
+export function serviceDayOfIssue(issuedAt) { var d = new Date(issuedAt); return isNaN(d.getTime()) ? "" : EAT_DAY_KEY.format(d); }
 // 04 Nov 2026
 export function dateLabel(iso) {
   var d = parseDate(iso);
@@ -177,6 +180,7 @@ export default function InvoiceDocument({ invoice, customer, pet, salon, layout 
         </div>
         <div style={{ flex: "0 1 270px", minWidth: 200 }}>
           <div style={Object.assign({}, metaRow, { color: BODY })}><span style={{ color: LABEL }}>Invoice Date :</span><span>{dateLabel(invoice.issued_at)}</span></div>
+          {invoice.service_date && invoice.service_date !== serviceDayOfIssue(invoice.issued_at) ? <div style={Object.assign({}, metaRow, { color: BODY })}><span style={{ color: LABEL }}>Service Date :</span><span>{dateLabel(invoice.service_date)}</span></div> : null}
           <div style={Object.assign({}, metaRow, { color: BODY })}><span style={{ color: LABEL }}>Terms :</span><span>{termsLabel(invoice)}</span></div>
           <div style={Object.assign({}, metaRow, { color: BODY })}><span style={{ color: LABEL }}>Due Date :</span><span>{dateLabel(invoice.due_date || invoice.issued_at)}</span></div>
         </div>

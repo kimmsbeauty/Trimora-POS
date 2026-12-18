@@ -69,7 +69,7 @@ export default function StayInvoiceModal({ stay, petName, ownerName, onClose, on
       {!done && !already && load === "ready" && t ? (
         <div style={{ display: "grid", gap: 12 }}>
           <div style={{ fontSize: 13, color: MUTED_FG }}>
-            Checked out {info.checked_out_on}. The full booked stay is always charged, even when the pet leaves early.
+            {info.status === "checked-out" ? "Checked out " + info.checked_out_on + ". " : "The pet is still on site. "}The full booked stay is always charged, even when the pet leaves early.{info.status === "checked-out" ? "" : " Late-collection days are not added when billing before check-out."}
           </div>
           <div style={{ display: "grid", gridTemplateColumns: "1fr auto", gap: 6, fontSize: 14 }}>
             <span>{info.nights} {info.nights === 1 ? "night" : "nights"} x {fmt(info.nightly_rate)}</span><span>{fmt(t.nightsTotal)}</span>
@@ -82,7 +82,7 @@ export default function StayInvoiceModal({ stay, petName, ownerName, onClose, on
               <input id="stay-late" type="number" min={0} max={info.late_days} inputMode="numeric" style={inputStyle} value={late}
                 onChange={function (e) { setLate(e.target.value); }} onBlur={function () { setLate(String(clampLateDays(late, info.late_days))); }} />
             </Field>
-          ) : <Badge tone="success">Collected on time</Badge>}
+          ) : info.status === "checked-out" ? <Badge tone="success">Collected on time</Badge> : null}
           {info.late_days > 0 && t.lateDays === 0 ? <Badge tone="warning">Late charge waived</Badge> : null}
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
             <Field label="Discount (optional)" htmlFor="stay-disc">

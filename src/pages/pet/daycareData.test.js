@@ -1,5 +1,6 @@
 import { isOverdue, minutesOverdue, dayKey, toInstant, dashboardCounts, planOptions, unitsFor, validateVisit, validateLog,
-  clampLateHours, previewTotals, daycareErrorMessage, durationLabel, timeLabel, emptyVisit } from "./daycareData";
+  clampLateHours, previewTotals, daycareErrorMessage, durationLabel, timeLabel, emptyVisit,
+  validateCheckoutTimes, localToInstant, instantToLocal, isBillable, billLabel } from "./daycareData";
 
 var NOW = new Date("2026-10-29T12:00:00+03:00");
 function v(over) { return Object.assign({ status: "in-daycare", scheduled_start: "2026-10-29T08:00:00+03:00", scheduled_end: "2026-10-29T11:00:00+03:00" }, over); }
@@ -62,8 +63,13 @@ describe("validation", function () {
     expect(validateVisit(good)).toBe("");
     expect(validateVisit(Object.assign({}, good, { customer_id: "" }))).toMatch(/customer/i);
     expect(validateVisit(Object.assign({}, good, { plan: "" }))).toMatch(/option/i);
-    expect(validateVisit(Object.assign({}, good, { start: "17:00", end: "08:00" }))).toMatch(/after drop-off/i);
-    expect(validateVisit(Object.assign({}, good, { date: "2020-01-01" }))).toMatch(/past/i);
+    // Drop-off before pick-up is the NORMAL order; only pick-up at or before drop-off is rejected.
+    expect(validateVisit(Object.assign({}, good, { start: "17:00", end: "08:00" }))).toMatch(/later than drop-off/i);
+    expect(validateVisit(Object.assign({}, good, { start: "09:00", end: "09:00" }))).toMatch(/later than drop-off/i);
+    expect(validateVisit(Object.assign({}, good, { start: "08:00", end: "17:00" }))).toBe("");
+    expect(validateVisit(Object.assign({}, good, { start: "05:00", end: "05:30" }))).toBe("");
+    // A visit that already happened can be recorded: past dates are accepted.
+    expect(validateVisit(Object.assign({}, good, { date: "2020-01-01" }))).toBe("");
   });
   it("care entries: medication needs name and dose; notes need text", function () {
     expect(validateLog({ kind: "feeding" })).toBe("");
@@ -91,5 +97,50 @@ describe("error messages", function () {
     expect(daycareErrorMessage("... VISIT_ALREADY_INVOICED ...")).toMatch(/already has an invoice/i);
     expect(daycareErrorMessage("Network error")).toMatch(/connection/i);
     expect(daycareErrorMessage("boom")).toMatch(/Couldn't save/);
+  });
+});
+
+describe("drop-off before pick-up, any day (migration 120)", function () {
+  var good = Object.assign(emptyVisit("2020-06-01"), { customer_id: "c", pet_id: "p", plan: "full_day" });
+  it("drop-off in the morning and pick-up in the evening on the same day is valid, in the past or future", function () {
+    expect(validateVisit(Object.assign({}, good, { start: "07:30", end: "18:00" }))).toBe("");
+    expect(validateVisit(Object.assign({}, good, { date: "2099-01-01", start: "07:30", end: "18:00" }))).toBe("");
+  });
+  it("different drop-off and pick-up times are supported, including a short visit", function () {
+    expect(validateVisit(Object.assign({}, good, { start: "10:15", end: "10:45" }))).toBe("");
+  });
+  it("the message names the real problem and never calls drop-off-before-pick-up an error", function () {
+    var m = validateVisit(Object.assign({}, good, { start: "18:00", end: "07:30" }));
+    expect(m).toMatch(/Pick-up must be later than drop-off/);
+    expect(m).not.toMatch(/past/i);
+  });
+  it("the database codes are explained separately", function () {
+    expect(daycareErrorMessage("INVALID_TIMES")).toMatch(/later than drop-off/);
+    expect(daycareErrorMessage("INVALID_TIMES")).not.toMatch(/past/i);
+    expect(daycareErrorMessage("VISIT_TOO_LONG")).toMatch(/24 hours/);
+    expect(daycareErrorMessage("VISIT_NOT_READY")).toMatch(/cancelled or no-show/);
+  });
+  it("validateCheckoutTimes: ordered, not in the future, blanks allowed", function () {
+    var now = new Date("2026-12-18T12:00:00Z"); // 15:00 in Nairobi
+    expect(validateCheckoutTimes("2026-12-18T08:00", "2026-12-18T14:00", now)).toBe("");
+    expect(validateCheckoutTimes("", "", now)).toBe("");
+    expect(validateCheckoutTimes("2026-12-17T07:00", "2026-12-17T17:30", now)).toBe("");
+    expect(validateCheckoutTimes("2026-12-18T14:00", "2026-12-18T08:00", now)).toMatch(/later than drop-off/);
+    expect(validateCheckoutTimes("2026-12-18T14:00", "2026-12-18T14:00", now)).toMatch(/later than drop-off/);
+    expect(validateCheckoutTimes("", "2026-12-18T20:00", now)).toMatch(/future/);
+  });
+  it("round-trips a time through the East Africa datetime-local box", function () {
+    expect(localToInstant("2026-12-17T08:30")).toBe("2026-12-17T05:30:00.000Z");
+    expect(instantToLocal("2026-12-17T05:30:00.000Z")).toBe("2026-12-17T08:30");
+  });
+  it("a visit is billable at every live stage and after collection only when it has no invoice", function () {
+    ["booked", "checked-in", "in-daycare", "ready-for-pickup"].forEach(function (s) { expect(isBillable({ status: s }, false)).toBe(true); });
+    expect(isBillable({ status: "completed" }, false)).toBe(true);
+    expect(isBillable({ status: "completed" }, true)).toBe(false);
+    expect(isBillable({ status: "cancelled" }, false)).toBe(false);
+    expect(isBillable({ status: "no-show" }, false)).toBe(false);
+    expect(billLabel({ status: "ready-for-pickup" }, false)).toBe("Check out");
+    expect(billLabel({ status: "in-daycare" }, false)).toBe("Invoice");
+    expect(billLabel({ status: "in-daycare" }, true)).toBe("Record pick-up");
   });
 });

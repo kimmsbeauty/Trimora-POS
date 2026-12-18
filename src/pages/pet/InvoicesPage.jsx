@@ -20,7 +20,7 @@ import {
   METHODS, METHOD_LABELS, STATUS_LABELS, STATUS_TONES, invoiceErrorMessage, outstanding, displayStatus, filterInvoices, summarize,
   refundable, netPaid, hasProductLines, validateRefund, newIdempotencyKey, REFUND_PIN_REFUSED,
 } from "./invoiceData";
-import InvoiceDocument from "./InvoiceDocument";
+import InvoiceDocument, { serviceDayOfIssue } from "./InvoiceDocument";
 import ReceiptDocument from "./ReceiptDocument";
 import RefundDocument from "./RefundDocument";
 import { sortedPayments, latestPaymentId, receiptFor, sortedRefunds, refundReceiptFor } from "./receiptData";
@@ -237,7 +237,7 @@ export default function InvoicesPage({ openInvoiceId, onDetailClosed, initialSta
                 <div style={{ minWidth: 90, fontWeight: 800, fontSize: 13 }}>{inv.invoice_number}</div>
                 <div style={{ flex: "1 1 180px" }}>
                   <div style={{ fontWeight: 700, fontSize: 14 }}>{n.customer}{n.pet ? <span style={{ color: MUTED_FG, fontWeight: 500 }}> · {n.pet}</span> : null}</div>
-                  <div style={{ fontSize: 12, color: MUTED_FG }}>{new Date(inv.issued_at).toLocaleDateString()}{inv.due_date ? " · due " + inv.due_date : ""}</div>
+                  <div style={{ fontSize: 12, color: MUTED_FG }}>{new Date(inv.issued_at).toLocaleDateString()}{inv.service_date && inv.service_date !== serviceDayOfIssue(inv.issued_at) ? " · service " + inv.service_date : ""}{inv.due_date ? " · due " + inv.due_date : ""}</div>
                 </div>
                 <div style={{ textAlign: "right", minWidth: 110 }}>
                   <div style={{ fontWeight: 700 }}>{fmt(inv.total)}</div>
