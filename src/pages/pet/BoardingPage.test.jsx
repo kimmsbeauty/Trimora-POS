@@ -133,6 +133,17 @@ describe("BoardingPage", function () {
     expect(mockRpc).not.toHaveBeenCalled();
   });
 
+  it("lists whatever Boarding services the business has as rate options (nothing hardcoded), each with its nightly price", async function () {
+    setup();
+    await screen.findByLabelText("Check out Simba");
+    fireEvent.click(screen.getByText("+ New stay"));
+    await screen.findByLabelText("Customer");
+    var select = screen.getByLabelText("Boarding rate (optional)");
+    var texts = Array.prototype.map.call(select.querySelectorAll("option"), function (o) { return o.textContent; });
+    expect(texts[0]).toMatch(/Choose a boarding option/);
+    expect(texts.slice(1).every(function (t) { return /per night/.test(t); })).toBe(true);
+  });
+
   it("creates a stay with only Boarding services offered and no client-side price", async function () {
     setup();
     await screen.findByLabelText("Check out Simba");

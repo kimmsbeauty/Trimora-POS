@@ -10,6 +10,7 @@ vi.mock("../../lib/db", () => ({
 vi.mock("../../lib/SalonContext", () => ({ useSalon: function () { return { id: "s1", name: "Paws & Co", tax_enabled: true, tax_rate: 16 }; } }));
 
 import CheckoutPage from "./CheckoutPage";
+import { todayKey } from "./invoiceData";
 
 var CUSTOMERS = [{ id: "c1", name: "Wanjiru Kamau", phone: "0712345678" }];
 var PETS = [{ id: "p1", customer_id: "c1", name: "Simba", species: "Dog" }];
@@ -111,6 +112,27 @@ describe("CheckoutPage", function () {
     expect(call[1].p_payments).toEqual([{ method: "mpesa", amount: 1500, reference: "QWE123" }]);
     expect(call[1].p_idempotency_key).toMatch(/^[0-9a-f-]{36}$/);
     expect(JSON.stringify(call[1])).not.toMatch(/price|total|subtotal/i);
+    // The service date defaults to today (East Africa Time) and is always sent.
+    expect(call[1].p_service_date).toBe(todayKey());
+  });
+
+  it("invoices a service from an earlier day: the chosen service date is sent, and a future date is refused before calling the database", async function () {
+    var onCreated = setup();
+    await fillBasic();
+    var yesterday = todayKey(new Date(Date.now() - 86400000));
+    fireEvent.change(screen.getByLabelText("Service date"), { target: { value: yesterday } });
+    fireEvent.click(screen.getByRole("button", { name: "Complete sale" }));
+    await waitFor(function () { expect(onCreated).toHaveBeenCalledWith("inv-1"); });
+    expect(mockRpc.mock.calls[0][1].p_service_date).toBe(yesterday);
+  });
+
+  it("does not let a future service date through", async function () {
+    setup();
+    await fillBasic();
+    fireEvent.change(screen.getByLabelText("Service date"), { target: { value: todayKey(new Date(Date.now() + 3 * 86400000)) } });
+    fireEvent.click(screen.getByRole("button", { name: "Complete sale" }));
+    expect(await screen.findByText("The service date can't be in the future.")).toBeTruthy();
+    expect(mockRpc).not.toHaveBeenCalled();
   });
 
   it("reuses the same key when a failed sale is retried, so a retry cannot double-issue", async function () {
@@ -172,7 +194,7 @@ describe("CheckoutPage", function () {
       setup({ onOpenDaycare: go });
       var note = await screen.findByRole("note");
       expect(note.textContent).toMatch(/Daycare isn't added here/);
-      expect(note.textContent).toMatch(/invoice is created at checkout/);
+      expect(note.textContent).toMatch(/Invoice or Check out/);
       fireEvent.click(screen.getByRole("button", { name: "Go to Daycare" }));
       expect(go).toHaveBeenCalledTimes(1);
     });

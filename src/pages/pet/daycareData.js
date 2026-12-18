@@ -106,9 +106,10 @@ export function validateVisit(d) {
   if (!d.date || !d.start || !d.end) return "Enter the date and the drop-off and pickup times.";
   var s = new Date(toInstant(d.date, d.start)).getTime(); var e = new Date(toInstant(d.date, d.end)).getTime();
   if (!isFinite(s) || !isFinite(e)) return "Enter a valid date and times.";
-  if (e <= s) return "Pickup must be after drop-off.";
+  // Drop-off (arrival, e.g. morning) comes BEFORE pick-up (departure, e.g. evening) on the same day: that is the normal case.
+  // Past dates and times are fine, so a visit can be recorded after it happened.
+  if (e <= s) return "Pick-up must be later than drop-off. Drop-off is when the pet arrives, pick-up is when it leaves.";
   if (e - s > 24 * 3600000) return "A daycare visit can be at most 24 hours.";
-  if (e <= Date.now()) return "Pickup time is already in the past.";
   if ((d.instructions || "").length > 500 || (d.notes || "").length > 500) return "Instructions and notes must be 500 characters or fewer.";
   return "";
 }
@@ -146,7 +147,8 @@ var ERROR_TEXT = {
   DAYCARE_FULL: "Daycare is full for that time. Choose another time or day.",
   PET_BOARDED: "This pet is booked into boarding on that day.",
   VISIT_CONFLICT_PET: "This pet already has a daycare visit at that time.",
-  INVALID_TIMES: "Check the times: pickup must be after drop-off, within 24 hours, and not in the past.",
+  INVALID_TIMES: "Check the times: pick-up must be later than drop-off, and neither can be in the future when you are checking the pet out.",
+  VISIT_TOO_LONG: "A daycare visit can be at most 24 hours.",
   INVALID_PLAN: "Choose a daycare option.",
   CUSTOMER_NOT_FOUND: "That customer couldn't be found.",
   PET_NOT_FOUND: "That pet couldn't be found for this customer.",
@@ -159,8 +161,9 @@ var ERROR_TEXT = {
   VISIT_NOT_ACTIVE: "Care records can only be added while the pet is checked in.",
   INVALID_LOG: "Check the entry: medication needs a name and dose, and notes need a description.",
   INVALID_KIND: "Choose what you are recording.",
-  VISIT_NOT_READY: "Mark the pet ready for pickup before checking out.",
+  VISIT_NOT_READY: "A cancelled or no-show visit can't be billed.",
   VISIT_ALREADY_INVOICED: "This visit already has an invoice.",
+  INVALID_SERVICE_DATE: "The service date can't be in the future.",
   VISIT_SERVICE_MISSING: "This visit's daycare service was deleted, so it can't be invoiced automatically.",
   INVALID_LATE_HOURS: "The late hours are more than the rules allow.",
   INVALID_DISCOUNT: "Check the discount.",
@@ -175,4 +178,31 @@ export function daycareErrorMessage(raw) {
   for (var i = 0; i < codes.length; i++) if (text.indexOf(codes[i]) !== -1) return ERROR_TEXT[codes[i]];
   if (text === "Network error") return "Couldn't reach the server. Check your connection and try again.";
   return "Couldn't save that. Check your connection and try again.";
+}
+
+// Drop-off / pick-up as typed in a datetime-local box ("2026-12-17T08:30", East Africa Time).
+export function localToInstant(v) { return v ? new Date(v + ":00+03:00").toISOString() : null; }
+export function instantToLocal(iso) { return iso ? dayKey(iso) + "T" + timeLabel(iso) : ""; }
+// "" when fine, otherwise a plain message. Either value may be "" (use what is on record). Drop-off must come
+// before pick-up; neither may be in the future.
+export function validateCheckoutTimes(drop, pick, now) {
+  var limit = (now || new Date()).getTime() + 5 * 60000;
+  var s = drop ? new Date(localToInstant(drop)).getTime() : null;
+  var e = pick ? new Date(localToInstant(pick)).getTime() : null;
+  if ((s !== null && !isFinite(s)) || (e !== null && !isFinite(e))) return "Enter valid times.";
+  if ((s !== null && s > limit) || (e !== null && e > limit)) return "Drop-off and pick-up can't be in the future.";
+  if (s !== null && e !== null && e <= s) return "Pick-up must be later than drop-off. Drop-off is when the pet arrives, pick-up is when it leaves.";
+  return "";
+}
+// A visit can be billed unless it was cancelled or a no-show; a completed one only if it has no live invoice.
+export function isBillable(v, hasInvoice) {
+  if (!v) return false;
+  if (v.status === "completed") return !hasInvoice;
+  return ACTIVE_STATUSES.indexOf(v.status) !== -1;
+}
+// Button wording for the billing action on a visit.
+export function billLabel(v, hasInvoice) {
+  if (v.status === "completed") return "Create invoice";
+  if (hasInvoice) return "Record pick-up";
+  return v.status === "ready-for-pickup" ? "Check out" : "Invoice";
 }

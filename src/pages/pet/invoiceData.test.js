@@ -1,6 +1,6 @@
 import {
   computeTotals, validateCheckout, paymentsSum, paymentRows, outstanding, isOverdue, displayStatus, filterInvoices, summarize,
-  invoiceErrorMessage, newIdempotencyKey, refundable, netPaid, hasProductLines, validateRefund, STATUS_LABELS, REFUND_PIN_REFUSED,
+  invoiceErrorMessage, newIdempotencyKey, refundable, netPaid, hasProductLines, validateRefund, STATUS_LABELS, REFUND_PIN_REFUSED, todayKey, bookingServiceDay,
 } from "./invoiceData";
 
 describe("computeTotals", function () {
@@ -181,5 +181,25 @@ describe("refunds (migration 105)", function () {
     expect(invoiceErrorMessage("INVOICE_HAS_PAYMENTS")).toMatch(/Refund it instead/);
     expect(invoiceErrorMessage("INVOICE_HAS_PAYMENTS")).not.toMatch(/not available/);
     expect(REFUND_PIN_REFUSED).toMatch(/admin PIN/);
+  });
+});
+
+describe("service date (migration 120)", function () {
+  var base = { customer_id: "c", lines: [{ quantity: "1" }], discountType: "amount", discountValue: "", payments: [] };
+  var totals = { discountValid: true, total: 100 };
+  it("accepts today and earlier days, refuses a future day", function () {
+    expect(validateCheckout(Object.assign({}, base, { service_date: todayKey() }), totals)).toBe("");
+    expect(validateCheckout(Object.assign({}, base, { service_date: todayKey(new Date(Date.now() - 2 * 86400000)) }), totals)).toBe("");
+    expect(validateCheckout(Object.assign({}, base, { service_date: todayKey(new Date(Date.now() + 2 * 86400000)) }), totals)).toMatch(/future/);
+    expect(validateCheckout(base, totals)).toBe("");
+  });
+  it("a booking's service day is its own day in East Africa Time, never after today", function () {
+    var now = new Date("2026-12-18T10:00:00Z");
+    expect(bookingServiceDay("2026-12-16T22:30:00Z", now)).toBe("2026-12-17"); // 01:30 on the 17th in Nairobi
+    expect(bookingServiceDay("2026-12-30T09:00:00Z", now)).toBe("2026-12-18"); // future booking: capped at today
+  });
+  it("explains the new database codes", function () {
+    expect(invoiceErrorMessage("INVALID_SERVICE_DATE")).toMatch(/service date/i);
+    expect(invoiceErrorMessage("BOOKING_NOT_READY")).toMatch(/cancelled or no-show/);
   });
 });

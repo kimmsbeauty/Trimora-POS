@@ -19,7 +19,8 @@ var ERROR_TEXT = {
   CUSTOMER_NOT_FOUND: "That customer could not be found.",
   PET_NOT_FOUND: "That pet doesn't belong to the chosen customer.",
   BOOKING_NOT_FOUND: "That booking could not be found for this customer.",
-  BOOKING_NOT_READY: "Only a checked-in, in-progress, ready or completed booking can be invoiced.",
+  BOOKING_NOT_READY: "A cancelled or no-show booking can't be invoiced.",
+  INVALID_SERVICE_DATE: "The service date can't be in the future (or more than two years back).",
   BOOKING_ALREADY_INVOICED: "This booking already has an invoice.",
   INVALID_LINES: "Check the items: add at least one, with a quantity from 1 to 100.",
   SERVICE_NOT_FOUND: "One of the chosen services is no longer available.",
@@ -91,6 +92,8 @@ export function paymentsSum(payments) {
 // draft: { customer_id, lines:[{service_id, quantity}], discountType, discountValue, payments:[{method, amount}] }
 export function validateCheckout(draft, totals) {
   if (!draft.customer_id) return "Choose a customer.";
+  // Past service dates are fine (an invoice can be raised a day or two late); a future one is not.
+  if (draft.service_date && draft.service_date > todayKey()) return "The service date can't be in the future.";
   if (!draft.lines || draft.lines.length === 0) return "Add at least one service.";
   for (var i = 0; i < draft.lines.length; i++) {
     var q = intOrNaN(draft.lines[i].quantity);
@@ -168,4 +171,13 @@ export function summarize(invoices, now) {
     if (isOverdue(inv, now)) { overdue += o; overdueCount += 1; }
   });
   return { outstanding: owed, overdue: overdue, overdueCount: overdueCount };
+}
+
+// Today in East Africa Time as YYYY-MM-DD (the database's rule for "today").
+var EAT_DAY = new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Nairobi", year: "numeric", month: "2-digit", day: "2-digit" });
+export function todayKey(now) { return EAT_DAY.format(now || new Date()); }
+// The day a booking took place, in East Africa Time, never later than today.
+export function bookingServiceDay(startsAt, now) {
+  var day = EAT_DAY.format(new Date(startsAt)); var t = todayKey(now);
+  return day > t ? t : day;
 }
