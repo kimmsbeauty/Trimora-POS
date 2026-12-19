@@ -21,6 +21,7 @@ import {
   upcomingArrivals, timelineDays, timelineCell, findStayConflict, validateStay, validateKennel, isDuplicateKennel,
   boardingErrorMessage, validateCareDetails, overdueDays, overdueLabel, earlyNights, earlyLabel, stayLengthLabel, estimatedCost, formatDay, todayKey, addDaysKey, KENNEL_STATUSES,
 } from "./boardingData";
+import { cleanContactText, MAX_CONTACT_NUMBER } from "./contactText";
 import StayInvoiceModal from "./StayInvoiceModal";
 import { stayNeedsInvoice } from "./stayBillingData";
 import { PageHeader, Card, Button, Field, Badge, Modal, ErrorLine, EmptyState, inputStyle } from "./ui";
@@ -151,12 +152,12 @@ export default function BoardingPage({ canEdit }) {
       ? await run("pet_create_stay", {
           p_customer_id: d.customer_id, p_pet_id: d.pet_id, p_kennel_id: d.kennel_id, p_check_in: d.check_in_on, p_check_out: d.check_out_on,
           p_service_id: d.service_id || null, p_feeding: d.feeding_notes, p_notes: d.care_notes, p_check_in_now: !!d.check_in_now,
-          p_emergency_name: d.emergency_contact_name, p_emergency_phone: d.emergency_contact_phone, p_medication: d.medication_notes,
+          p_emergency_name: cleanContactText(d.emergency_contact_name), p_emergency_phone: cleanContactText(d.emergency_contact_phone), p_medication: d.medication_notes,
         })
       : await run("pet_update_stay", {
           p_id: stayForm.id, p_kennel_id: d.kennel_id, p_check_in: d.check_in_on, p_check_out: d.check_out_on,
           p_feeding: d.feeding_notes, p_notes: d.care_notes,
-          p_emergency_name: d.emergency_contact_name, p_emergency_phone: d.emergency_contact_phone, p_medication: d.medication_notes,
+          p_emergency_name: cleanContactText(d.emergency_contact_name), p_emergency_phone: cleanContactText(d.emergency_contact_phone), p_medication: d.medication_notes,
         });
     if (ok) setStayForm(null);
   }
@@ -403,8 +404,8 @@ export default function BoardingPage({ canEdit }) {
             <Field label="Care notes (optional)" htmlFor="stay-notes"><textarea id="stay-notes" rows={2} style={inputStyle} value={draft.care_notes} onChange={function (e) { setStayField("care_notes", e.target.value); }} /></Field>
             <Field label="Medication instructions (optional)" htmlFor="stay-medication"><textarea id="stay-medication" rows={2} maxLength={500} placeholder="What to give, how much, and when" style={inputStyle} value={draft.medication_notes} onChange={function (e) { setStayField("medication_notes", e.target.value); }} /></Field>
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
-              <Field label="Emergency contact name" htmlFor="stay-ec-name"><input id="stay-ec-name" maxLength={80} style={inputStyle} value={draft.emergency_contact_name} onChange={function (e) { setStayField("emergency_contact_name", e.target.value); }} /></Field>
-              <Field label="Emergency contact number" htmlFor="stay-ec-phone"><input id="stay-ec-phone" inputMode="tel" maxLength={30} style={inputStyle} value={draft.emergency_contact_phone} onChange={function (e) { setStayField("emergency_contact_phone", e.target.value); }} /></Field>
+              <Field label="Emergency contact name (optional)" htmlFor="stay-ec-name"><input id="stay-ec-name" maxLength={80} style={inputStyle} value={draft.emergency_contact_name} onChange={function (e) { setStayField("emergency_contact_name", e.target.value); }} /></Field>
+              <Field label="Emergency contact number (optional)" htmlFor="stay-ec-phone"><input id="stay-ec-phone" inputMode="tel" maxLength={MAX_CONTACT_NUMBER} style={inputStyle} value={draft.emergency_contact_phone} onChange={function (e) { setStayField("emergency_contact_phone", e.target.value); }} /></Field>
             </div>
             {stayForm.mode === "add" ? (
               <label style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 13 }}>

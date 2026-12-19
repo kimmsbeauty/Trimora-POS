@@ -4,6 +4,8 @@
 // A customer lives in the shared `customers` table (name, phone, visit counts).
 // Extra pet-owner contact details live in pet_customer_profiles (migration 084).
 
+import { cleanContactText } from "./contactText";
+
 export var CHANNELS = ["sms", "whatsapp", "email"];
 export var CHANNEL_LABELS = { sms: "SMS", whatsapp: "WhatsApp", email: "Email" };
 
@@ -20,7 +22,6 @@ export function validateCustomer(draft) {
   if (!clean(draft.name)) return "Customer name is required.";
   if (clean(draft.phone) && digits(draft.phone).length < 9) return "Enter a valid phone number.";
   if (clean(draft.email) && !isValidEmail(draft.email)) return "Enter a valid email address.";
-  if (clean(draft.emergency_contact_phone) && digits(draft.emergency_contact_phone).length < 9) return "Enter a valid emergency contact number.";
   var channels = draft.preferred_channels || [];
   for (var i = 0; i < channels.length; i++) {
     if (CHANNELS.indexOf(channels[i]) === -1) return "Unknown contact channel.";
@@ -39,8 +40,8 @@ export function profileRow(draft) {
   return {
     email: nul(draft.email) ? String(clean(draft.email)).toLowerCase() : null,
     address: nul(draft.address),
-    emergency_contact_name: nul(draft.emergency_contact_name),
-    emergency_contact_phone: nul(draft.emergency_contact_phone),
+    emergency_contact_name: nul(cleanContactText(draft.emergency_contact_name)),
+    emergency_contact_phone: nul(cleanContactText(draft.emergency_contact_phone)),
     preferred_channels: (draft.preferred_channels || []).filter(function (c, i, a) { return a.indexOf(c) === i; }),
     notes: nul(draft.notes),
   };

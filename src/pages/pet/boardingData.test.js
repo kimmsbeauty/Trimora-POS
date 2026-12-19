@@ -173,9 +173,17 @@ describe("care details, overdue and early departure", function () {
   it("validates the emergency contact and medication notes", function () {
     expect(validateCareDetails({})).toBe("");
     expect(validateCareDetails({ emergency_contact_name: "Mary", emergency_contact_phone: "+254 712 345 678" })).toBe("");
-    expect(validateCareDetails({ emergency_contact_name: "Mary" })).toMatch(/both/);
-    expect(validateCareDetails({ emergency_contact_phone: "0712345678" })).toMatch(/both/);
-    expect(validateCareDetails({ emergency_contact_name: "Mary", emergency_contact_phone: "abc" })).toMatch(/digits/);
+    // The emergency contact is optional and its two parts are independent.
+    expect(validateCareDetails({ emergency_contact_name: "Mary" })).toBe("");
+    expect(validateCareDetails({ emergency_contact_phone: "0712345678" })).toBe("");
+    expect(validateCareDetails({ emergency_contact_name: "Mwikali Vet", emergency_contact_phone: "+254722526897" })).toBe("");
+    // A number pasted with invisible characters (the Pawpals failure) is fine, and so is free text.
+    expect(validateCareDetails({ emergency_contact_name: "Mwikali Vet", emergency_contact_phone: "\u202D+254722526897\u202C" })).toBe("");
+    expect(validateCareDetails({ emergency_contact_name: "Mary", emergency_contact_phone: "+254\u00A0722\u00A0526\u00A0897" })).toBe("");
+    expect(validateCareDetails({ emergency_contact_name: "Mary", emergency_contact_phone: "abc" })).toBe("");
+    expect(validateCareDetails({ emergency_contact_name: "Mary", emergency_contact_phone: "0722526897 ext 2" })).toBe("");
+    expect(validateCareDetails({ emergency_contact_name: "x".repeat(81) })).toMatch(/80/);
+    expect(validateCareDetails({ emergency_contact_phone: "1".repeat(41) })).toMatch(/40/);
     expect(validateCareDetails({ medication_notes: "x".repeat(501) })).toMatch(/500/);
   });
 });

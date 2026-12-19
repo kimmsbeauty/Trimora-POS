@@ -12,7 +12,17 @@ describe("validateCustomer", function () {
     expect(validateCustomer(Object.assign({}, base, { phone: "" }))).toBe("");
   });
   it("rejects a bad email", function () { expect(validateCustomer(Object.assign({}, base, { email: "nope@" }))).toMatch(/valid email/); });
-  it("rejects a short emergency number", function () { expect(validateCustomer(Object.assign({}, base, { emergency_contact_phone: "12" }))).toMatch(/emergency/); });
+  it("never refuses on the emergency contact: any number, with or without a name, is fine", function () {
+    ["12", "0722 526 897 ext 2", "Call Mary", "\u202D+254722526897\u202C"].forEach(function (p) {
+      expect(validateCustomer(Object.assign({}, base, { emergency_contact_phone: p }))).toBe("");
+    });
+    expect(validateCustomer(Object.assign({}, base, { emergency_contact_name: "Mwikali Vet" }))).toBe("");
+  });
+  it("saves the emergency contact cleaned of invisible characters", function () {
+    var r = profileRow(Object.assign({}, base, { emergency_contact_name: "Mwikali\u00A0Vet", emergency_contact_phone: "\u200E+254\u00A0722\u00A0526\u00A0897\u200F", preferred_channels: [] }));
+    expect(r.emergency_contact_name).toBe("Mwikali Vet");
+    expect(r.emergency_contact_phone).toBe("+254 722 526 897");
+  });
   it("rejects unknown channels and email channel without an email", function () {
     expect(validateCustomer(Object.assign({}, base, { preferred_channels: ["pigeon"] }))).toMatch(/Unknown/);
     expect(validateCustomer(Object.assign({}, base, { preferred_channels: ["email"] }))).toMatch(/Add an email/);

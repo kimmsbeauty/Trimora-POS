@@ -38,15 +38,18 @@ function nairobiDay(offsetDays) {
   return d.toISOString().slice(0, 10);
 }
 
+var slot = 0;
 async function newBooking(status, daysAgo, salon, cust, pet) {
+  slot += 1;
   var start = new Date(Date.now() + 5 * 86400000 + keyN * 7200000); var end = new Date(start.getTime() + 3600000); keyN += 1;
   await as(salon || A);
   var id = (await db.query("select public.pet_create_booking($1,$2,null,$3,$4,$5::uuid[],false,null) as id", [cust || CUST_A, pet || PET_A, start.toISOString(), end.toISOString(), [SVC_GROOM]])).rows[0].id;
   var path2 = { "checked-in": ["checked-in"], "in-progress": ["checked-in", "in-progress"], completed: ["checked-in", "in-progress", "ready", "completed"], cancelled: ["cancelled"], booked: [] }[status] || [];
   for (var s of path2) await db.query("select public.pet_set_booking_status($1,$2)", [id, s]);
-  // Move the booking into the past (a visit that already happened).
-  var shift = (5 + daysAgo) + " days";
-  await db.query("update public.pet_bookings set starts_at = starts_at - $2::interval, ends_at = ends_at - $2::interval where id = $1", [id, shift]);
+  // Put the booking on a fixed day in the past (a visit that already happened): midday in Nairobi on that day, a few
+  // minutes apart per booking so none overlap. Not relative to the clock, so the test never depends on the time of day.
+  var at = nairobiDay(-daysAgo) + "T12:" + String(slot * 4 % 56).padStart(2, "0") + ":00+03:00";
+  await db.query("update public.pet_bookings set starts_at = $2::timestamptz, ends_at = $2::timestamptz + interval '3 minutes' where id = $1", [id, at]);
   return id;
 }
 async function invoice(a) {
@@ -94,6 +97,7 @@ beforeAll(async function () {
 }, 120000);
 
 beforeEach(async function () {
+  slot = 0;
   await db.exec("delete from public.pet_payments; delete from public.pet_invoice_lines; delete from public.pet_invoices; delete from public.pet_bookings; delete from public.pet_boarding_stays; delete from public.pet_daycare_visits");
   await db.exec("update public.salon_settings set next_invoice_number = 1, tax_enabled = false");
   await as(A);

@@ -174,30 +174,50 @@ describe("BoardingPage", function () {
     await screen.findByLabelText("Check out Simba");
     fireEvent.click(screen.getByText("+ New stay"));
     fireEvent.change(await screen.findByLabelText("Customer"), { target: { value: "c2" } });
-    expect(screen.getByLabelText("Emergency contact name").value).toBe("Grace Njeri");
-    expect(screen.getByLabelText("Emergency contact number").value).toBe("0733111222");
+    expect(screen.getByLabelText("Emergency contact name (optional)").value).toBe("Grace Njeri");
+    expect(screen.getByLabelText("Emergency contact number (optional)").value).toBe("0733111222");
     fireEvent.change(screen.getByLabelText("Pet"), { target: { value: "p2" } });
     fireEvent.change(screen.getByLabelText("House"), { target: { value: "k4" } });
     fireEvent.change(screen.getByLabelText("Check-in"), { target: { value: addDaysKey(T, 10) } });
     fireEvent.change(screen.getByLabelText("Check-out"), { target: { value: addDaysKey(T, 12) } });
     fireEvent.change(screen.getByLabelText("Medication instructions (optional)"), { target: { value: "Half a tablet at 8am" } });
-    fireEvent.change(screen.getByLabelText("Emergency contact name"), { target: { value: "Peter Otieno" } });
+    fireEvent.change(screen.getByLabelText("Emergency contact name (optional)"), { target: { value: "Peter Otieno" } });
     fireEvent.click(screen.getByRole("button", { name: "Reserve" }));
     await waitFor(function () { expect(rpcCall("pet_create_stay")).toBeTruthy(); });
     expect(rpcCall("pet_create_stay")[1]).toMatchObject({ p_medication: "Half a tablet at 8am", p_emergency_name: "Peter Otieno", p_emergency_phone: "0733111222" });
   });
 
-  it("refuses half an emergency contact before calling the database", async function () {
+  [{ name: "Peter", phone: "" }, { name: "", phone: "0733111222" }, { name: "", phone: "" }].forEach(function (contact) {
+    it("lets a stay be created with name '" + contact.name + "' and number '" + contact.phone + "': no pairing rule", async function () {
+      setup();
+      await screen.findByLabelText("Check out Simba");
+      fireEvent.click(screen.getByText("+ New stay"));
+      fireEvent.change(await screen.findByLabelText("Customer"), { target: { value: "c2" } });
+      fireEvent.change(screen.getByLabelText("Pet"), { target: { value: "p2" } });
+      fireEvent.change(screen.getByLabelText("House"), { target: { value: "k4" } });
+      fireEvent.change(screen.getByLabelText("Emergency contact name (optional)"), { target: { value: contact.name } });
+      fireEvent.change(screen.getByLabelText("Emergency contact number (optional)"), { target: { value: contact.phone } });
+      fireEvent.click(screen.getByRole("button", { name: "Reserve" }));
+      await waitFor(function () { expect(rpcCall("pet_create_stay")).toBeTruthy(); });
+      expect(screen.queryByText(/both the emergency contact/)).toBeNull();
+      expect(rpcCall("pet_create_stay")[1]).toMatchObject({ p_emergency_name: contact.name, p_emergency_phone: contact.phone });
+    });
+  });
+
+  it("checks a pet in with a number pasted from WhatsApp (hidden characters): it is cleaned and sent, never refused", async function () {
     setup();
     await screen.findByLabelText("Check out Simba");
     fireEvent.click(screen.getByText("+ New stay"));
     fireEvent.change(await screen.findByLabelText("Customer"), { target: { value: "c2" } });
     fireEvent.change(screen.getByLabelText("Pet"), { target: { value: "p2" } });
     fireEvent.change(screen.getByLabelText("House"), { target: { value: "k4" } });
-    fireEvent.change(screen.getByLabelText("Emergency contact name"), { target: { value: "Peter" } });
-    fireEvent.click(screen.getByRole("button", { name: "Reserve" }));
-    expect(await screen.findByText(/both the emergency contact/)).toBeTruthy();
-    expect(rpcCall("pet_create_stay")).toBeUndefined();
+    fireEvent.change(screen.getByLabelText("Emergency contact name (optional)"), { target: { value: "Mwikali\u00A0Vet" } });
+    fireEvent.change(screen.getByLabelText("Emergency contact number (optional)"), { target: { value: "\u202D+254722526897\u202C" } });
+    fireEvent.click(screen.getByLabelText(/Check in now/));
+    fireEvent.click(screen.getByRole("button", { name: "Check in" }));
+    await waitFor(function () { expect(rpcCall("pet_create_stay")).toBeTruthy(); });
+    expect(screen.queryByText(/can only use digits/)).toBeNull();
+    expect(rpcCall("pet_create_stay")[1]).toMatchObject({ p_check_in_now: true, p_emergency_name: "Mwikali Vet", p_emergency_phone: "+254722526897" });
   });
 
   it("shows medication, the emergency contact and an overdue badge on a checked-in stay", async function () {

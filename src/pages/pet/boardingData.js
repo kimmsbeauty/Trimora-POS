@@ -9,6 +9,8 @@
 // new stay may check in on the day another checks out. A same-day stay (day care)
 // occupies that one day. Same rule as the database's exclusion constraints.
 
+import { cleanContactText, MAX_CONTACT_NAME, MAX_CONTACT_NUMBER } from "./contactText";
+
 export var KENNEL_STATUSES = ["occupied", "reserved", "available", "maintenance"];
 export var KENNEL_LABELS = { occupied: "Occupied", reserved: "Reserved", available: "Available", maintenance: "Maintenance" };
 export var KENNEL_TONES = { occupied: "info", reserved: "warning", available: "success", maintenance: "neutral" };
@@ -135,14 +137,13 @@ function plural(n, one, many) { return n + " " + (n === 1 ? one : many); }
 export function overdueLabel(n) { return n > 0 ? "Overdue by " + plural(n, "day", "days") : ""; }
 export function earlyLabel(n) { return n > 0 ? "Leaving " + plural(n, "night", "nights") + " before the planned check-out." : ""; }
 
-export var PHONE_PATTERN = /^[0-9+() -]{6,30}$/;
-// Emergency contact is both a name and a number, or neither. Notes are at most 500 characters.
+// The emergency contact is optional, and its name and number are independent (either, both or neither). The number is
+// free text, cleaned of invisible characters before it is saved. Only absurd lengths are refused; notes are at most 500.
 export function validateCareDetails(d) {
-  var name = String(d.emergency_contact_name || "").trim();
-  var phone = String(d.emergency_contact_phone || "").trim();
-  if (!!name !== !!phone) return "Enter both the emergency contact's name and number, or leave both empty.";
-  if (name.length > 80) return "The emergency contact's name must be 80 characters or fewer.";
-  if (phone && !PHONE_PATTERN.test(phone)) return "The emergency number can only use digits, spaces, + ( ) and -.";
+  var name = cleanContactText(d.emergency_contact_name);
+  var phone = cleanContactText(d.emergency_contact_phone);
+  if (name.length > MAX_CONTACT_NAME) return "The emergency contact's name must be " + MAX_CONTACT_NAME + " characters or fewer.";
+  if (phone.length > MAX_CONTACT_NUMBER) return "The emergency contact's number must be " + MAX_CONTACT_NUMBER + " characters or fewer.";
   if (String(d.medication_notes || "").trim().length > 500) return "Medication instructions must be 500 characters or fewer.";
   return "";
 }
@@ -177,7 +178,7 @@ var ERROR_TEXT = {
   STAY_NOT_FOUND: "That stay could not be found. Refresh and try again.",
   STAY_NOT_EDITABLE: "This stay can no longer be changed.",
   STAY_CHECKIN_LOCKED: "The check-in date can't change after the pet has checked in.",
-  INVALID_CONTACT: "Enter both the emergency contact's name and a valid number, or leave both empty.",
+  INVALID_CONTACT: "The emergency contact couldn't be saved. Check the name and number, or leave them empty, and try again.",
   INVALID_NOTES: "Medication instructions must be 500 characters or fewer.",
   INVALID_STATUS_CHANGE: "That change isn't allowed for this stay.",
 };
