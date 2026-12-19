@@ -136,7 +136,7 @@ describe("OverviewPage", function () {
     expect(screen.queryByText(/INVALID_STATUS_CHANGE/)).toBeNull();
   });
 
-  it("shows boarding pets with kennel, dates and a check-out highlight, and checks out via the database function", async function () {
+  it("shows boarding pets with house, dates and a check-out highlight, and checks out via the database function", async function () {
     setup({ data: { stays: [stay()] } });
     expect(await screen.findByText("Check-out today")).toBeTruthy();
     expect(screen.getByText(/Suite 1/)).toBeTruthy();

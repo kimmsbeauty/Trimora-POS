@@ -59,7 +59,7 @@ export default function BoardingPage({ canEdit }) {
   var attemptState = useState(0); var attempt = attemptState[0]; var setAttempt = attemptState[1];
   var stayFormState = useState(null); var stayForm = stayFormState[0]; var setStayForm = stayFormState[1]; // {mode, id, draft}
   var kennelFormState = useState(null); var kennelForm = kennelFormState[0]; var setKennelForm = kennelFormState[1]; // {id, draft}
-  var confirmState = useState(null); var confirm = confirmState[0]; var setConfirm = confirmState[1]; // {kind, stay?, kennel?}
+  var confirmState = useState(null); var confirm = confirmState[0]; var setConfirm = confirmState[1]; // {kind, stay?, house?}
   var billState = useState(null); var billStay = billState[0]; var setBillStay = billState[1];
   var busyState = useState(false); var busy = busyState[0]; var setBusy = busyState[1];
   var errState = useState(""); var err = errState[0]; var setErr = errState[1];
@@ -76,7 +76,7 @@ export default function BoardingPage({ canEdit }) {
   }, [attempt]);
 
   if (loadStatus === "loading") {
-    return <div><PageHeader title="Boarding" subtitle="Loading…" /><Card style={{ padding: 24, color: MUTED_FG, fontSize: 13 }}>Loading kennels and stays…</Card></div>;
+    return <div><PageHeader title="Boarding" subtitle="Loading…" /><Card style={{ padding: 24, color: MUTED_FG, fontSize: 13 }}>Loading houses and stays…</Card></div>;
   }
   if (loadStatus === "error") {
     return (
@@ -91,12 +91,12 @@ export default function BoardingPage({ canEdit }) {
   }
 
   var today = todayKey();
-  var kennels = data.kennels; var stays = data.stays;
+  var houses = data.kennels; var stays = data.stays;
   var customersById = {}; data.customers.forEach(function (c) { customersById[c.id] = c; });
   var petsById = {}; data.pets.forEach(function (p) { petsById[p.id] = p; });
-  var kennelsById = {}; kennels.forEach(function (k) { kennelsById[k.id] = k; });
+  var kennelsById = {}; houses.forEach(function (k) { kennelsById[k.id] = k; });
   var boardingServices = data.services.filter(function (s) { return s.category === "Boarding" && s.active; });
-  var counts = kennelCounts(kennels, stays, today);
+  var counts = kennelCounts(houses, stays, today);
   var arrivals = upcomingArrivals(stays, today);
   var billingReady = !!data.stayInvoices;
   var invoicedIds = {}; (data.stayInvoices || []).forEach(function (r) { invoicedIds[r.stay_id] = true; });
@@ -176,7 +176,7 @@ export default function BoardingPage({ canEdit }) {
   async function saveKennel() {
     var msg = validateKennel(kennelForm.draft);
     if (msg) { setErr(msg); return; }
-    if (isDuplicateKennel(kennels, kennelForm.draft.name, kennelForm.id)) { setErr("You already have a kennel with that name."); return; }
+    if (isDuplicateKennel(houses, kennelForm.draft.name, kennelForm.id)) { setErr("You already have a house with that name."); return; }
     var d = kennelForm.draft;
     var ok = await run("pet_save_kennel", { p_id: kennelForm.id, p_name: d.name, p_kind: d.kind, p_notes: d.notes });
     if (ok) setKennelForm(null);
@@ -189,7 +189,7 @@ export default function BoardingPage({ canEdit }) {
   // ---- form helpers ----
   var draft = stayForm ? stayForm.draft : null;
   var ownerPets = draft ? data.pets.filter(function (p) { return p.customer_id === draft.customer_id && (!p.archived_at || p.id === draft.pet_id); }) : [];
-  var formKennels = kennels.filter(function (k) { return !k.maintenance || (draft && k.id === draft.kennel_id); });
+  var formKennels = houses.filter(function (k) { return !k.maintenance || (draft && k.id === draft.kennel_id); });
   var conflict = draft && draft.kennel_id && draft.check_in_on && draft.check_out_on >= draft.check_in_on
     ? findStayConflict(stays, draft, stayForm.id) : null;
   var warnVaccine = draft && draft.pet_id && overdueVaccine(draft.pet_id);
@@ -215,9 +215,9 @@ export default function BoardingPage({ canEdit }) {
     <div>
       <PageHeader
         title="Boarding"
-        subtitle="Kennels, current stays and check-in / check-out."
+        subtitle="Houses, current stays and check-in / check-out."
         actions={<div style={{ display: "flex", gap: 8 }}>
-          {canEdit ? <Button variant="outline" onClick={function () { openKennel(null); }}>+ Add kennel</Button> : null}
+          {canEdit ? <Button variant="outline" onClick={function () { openKennel(null); }}>+ Add house</Button> : null}
           <Button onClick={function () { openNewStay("", false); }}>+ New stay</Button>
         </div>}
       />
@@ -234,13 +234,13 @@ export default function BoardingPage({ canEdit }) {
         })}
       </div>
 
-      {kennels.length === 0 ? (
-        <Card><EmptyState title="No kennels yet"
-          description={canEdit ? "Add the kennels, suites or condos you board in. Pets are placed in a kennel when you create a stay." : "An administrator needs to add your kennels first."}
-          action={canEdit ? <Button onClick={function () { openKennel(null); }}>+ Add kennel</Button> : null} /></Card>
+      {houses.length === 0 ? (
+        <Card><EmptyState title="No houses yet"
+          description={canEdit ? "Add the houses, suites or condos you board in. Pets are placed in a house when you create a stay." : "An administrator needs to add your houses first."}
+          action={canEdit ? <Button onClick={function () { openKennel(null); }}>+ Add house</Button> : null} /></Card>
       ) : (
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))", gap: 16, marginBottom: 24 }}>
-          {kennels.map(function (k) {
+          {houses.map(function (k) {
             var st = kennelStatus(k, stays, today);
             var cur = currentStay(k.id, stays);
             var nxt = cur ? null : nextReservation(k.id, stays, today);
@@ -274,8 +274,8 @@ export default function BoardingPage({ canEdit }) {
                       {k.maintenance ? "End maintenance" : "Maintenance"}
                     </Button>
                   ) : null}
-                  {canEdit ? <Button size="sm" variant="ghost" ariaLabel={"Edit kennel " + k.name} onClick={function () { openKennel(k); }}>Edit kennel</Button> : null}
-                  {canEdit ? <Button size="sm" variant="ghost-danger" ariaLabel={"Delete kennel " + k.name} onClick={function () { setErr(""); setConfirm({ kind: "delete", kennel: k }); }}>Delete</Button> : null}
+                  {canEdit ? <Button size="sm" variant="ghost" ariaLabel={"Edit house " + k.name} onClick={function () { openKennel(k); }}>Edit house</Button> : null}
+                  {canEdit ? <Button size="sm" variant="ghost-danger" ariaLabel={"Delete house " + k.name} onClick={function () { setErr(""); setConfirm({ kind: "delete", kennel: k }); }}>Delete</Button> : null}
                 </div>
               </Card>
             );
@@ -313,7 +313,7 @@ export default function BoardingPage({ canEdit }) {
                 <div>
                   <div style={{ fontWeight: 600, fontSize: 13 }}>{petName(s.pet_id)} <span style={{ fontWeight: 400, color: MUTED_FG }}>· {ownerName(s.customer_id)}</span></div>
                   <div style={{ color: MUTED_FG, fontSize: 12 }}>
-                    {(kennelsById[s.kennel_id] || { name: "Unknown kennel" }).name} · {formatDay(s.check_in_on)} → {formatDay(s.check_out_on)} · {stayLengthLabel(s)}
+                    {(kennelsById[s.kennel_id] || { name: "Unknown house" }).name} · {formatDay(s.check_in_on)} → {formatDay(s.check_out_on)} · {stayLengthLabel(s)}
                   </div>
                 </div>
                 <div style={{ display: "flex", gap: 4, alignItems: "center" }}>
@@ -327,14 +327,14 @@ export default function BoardingPage({ canEdit }) {
         </Card>
       )}
 
-      {kennels.length > 0 ? (
+      {houses.length > 0 ? (
         <div>
           <h2 style={{ fontSize: 15, margin: "0 0 8px", color: FOREGROUND }}>Occupancy, next 14 days</h2>
           <Card style={{ padding: 16, overflowX: "auto" }}>
             <div style={{ minWidth: 640, display: "grid", gridTemplateColumns: "110px repeat(14, 1fr)", gap: 2, fontSize: 10 }}>
               <div />
               {days.map(function (d) { return <div key={d} style={{ textAlign: "center", color: MUTED_FG }}>{d.slice(8)}</div>; })}
-              {kennels.map(function (k) {
+              {houses.map(function (k) {
                 return (
                   <React.Fragment key={k.id}>
                     <div style={{ fontSize: 12, fontWeight: 600, padding: "2px 6px 2px 0", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{k.name}</div>
@@ -358,7 +358,7 @@ export default function BoardingPage({ canEdit }) {
       ) : null}
 
       <Modal open={!!stayForm} onClose={closeStay} title={stayForm && stayForm.mode === "edit" ? "Edit stay" : "New stay"}
-        description="The system checks the kennel and the pet are free for these dates before saving."
+        description="The system checks the house and the pet are free for these dates before saving."
         footer={<>
           <Button variant="ghost" onClick={closeStay} disabled={busy}>Cancel</Button>
           <Button onClick={saveStay} disabled={busy}>{busy ? "Saving…" : stayForm && stayForm.mode === "edit" ? "Save changes" : draft && draft.check_in_now ? "Check in" : "Reserve"}</Button>
@@ -378,9 +378,9 @@ export default function BoardingPage({ canEdit }) {
               </select>
             </Field>
             {warnVaccine ? <Badge tone="danger">This pet has an overdue vaccination</Badge> : null}
-            <Field label="Kennel" htmlFor="stay-kennel">
+            <Field label="House" htmlFor="stay-kennel">
               <select id="stay-kennel" style={inputStyle} value={draft.kennel_id} onChange={function (e) { setStayField("kennel_id", e.target.value); }}>
-                <option value="">Choose a kennel…</option>
+                <option value="">Choose a house…</option>
                 {formKennels.map(function (k) { return <option key={k.id} value={k.id}>{k.name} · {k.kind}</option>; })}
               </select>
             </Field>
@@ -412,7 +412,7 @@ export default function BoardingPage({ canEdit }) {
                 Check in now (the pet is arriving)
               </label>
             ) : null}
-            {conflict ? <ErrorLine>{conflict === "kennel" ? "That kennel looks taken for some of these dates." : "This pet already has a stay on some of these dates."} The system will confirm when you save.</ErrorLine> : null}
+            {conflict ? <ErrorLine>{conflict === "kennel" ? "That house looks taken for some of these dates." : "This pet already has a stay on some of these dates."} The system will confirm when you save.</ErrorLine> : null}
             <ErrorLine>{err}</ErrorLine>
           </div>
         ) : null}
@@ -421,16 +421,16 @@ export default function BoardingPage({ canEdit }) {
       {billStay ? <StayInvoiceModal stay={billStay} petName={petName(billStay.pet_id)} ownerName={ownerName(billStay.customer_id)}
         onClose={function () { setBillStay(null); }} onCreated={reload} /> : null}
 
-      <Modal open={!!kennelForm} onClose={closeKennel} title={kennelForm && kennelForm.id ? "Edit kennel" : "Add kennel"}
+      <Modal open={!!kennelForm} onClose={closeKennel} title={kennelForm && kennelForm.id ? "Edit house" : "Add house"}
         footer={<>
           <Button variant="ghost" onClick={closeKennel} disabled={busy}>Cancel</Button>
-          <Button onClick={saveKennel} disabled={busy}>{busy ? "Saving…" : kennelForm && kennelForm.id ? "Save changes" : "Add kennel"}</Button>
+          <Button onClick={saveKennel} disabled={busy}>{busy ? "Saving…" : kennelForm && kennelForm.id ? "Save changes" : "Add house"}</Button>
         </>}>
         {kennelForm ? (
           <div style={{ display: "grid", gap: 12 }}>
-            <Field label="Kennel name" htmlFor="kennel-name"><input id="kennel-name" style={inputStyle} value={kennelForm.draft.name} onChange={function (e) { setKennelField("name", e.target.value); }} placeholder="e.g. Suite 1" /></Field>
-            <Field label="Type" htmlFor="kennel-kind"><input id="kennel-kind" style={inputStyle} value={kennelForm.draft.kind} onChange={function (e) { setKennelField("kind", e.target.value); }} placeholder="e.g. Deluxe suite, Standard, Feline" /></Field>
-            <Field label="Notes (optional)" htmlFor="kennel-notes"><textarea id="kennel-notes" rows={2} style={inputStyle} value={kennelForm.draft.notes} onChange={function (e) { setKennelField("notes", e.target.value); }} /></Field>
+            <Field label="House name" htmlFor="house-name"><input id="house-name" style={inputStyle} value={kennelForm.draft.name} onChange={function (e) { setKennelField("name", e.target.value); }} placeholder="e.g. Suite 1" /></Field>
+            <Field label="Type" htmlFor="house-kind"><input id="house-kind" style={inputStyle} value={kennelForm.draft.kind} onChange={function (e) { setKennelField("kind", e.target.value); }} placeholder="e.g. Deluxe suite, Standard, Feline" /></Field>
+            <Field label="Notes (optional)" htmlFor="house-notes"><textarea id="house-notes" rows={2} style={inputStyle} value={kennelForm.draft.notes} onChange={function (e) { setKennelField("notes", e.target.value); }} /></Field>
             <ErrorLine>{err}</ErrorLine>
           </div>
         ) : null}
@@ -448,15 +448,15 @@ export default function BoardingPage({ canEdit }) {
                 if (confirm.kind === "delete") deleteKennel(confirm.kennel);
                 else changeStatus(confirm.stay, confirm.kind === "checkout" ? "checked-out" : confirm.kind === "checkin" ? "occupied" : "cancelled");
               }}>
-              {busy ? "Working…" : confirm.kind === "checkout" ? "Check out" : confirm.kind === "checkin" ? "Check in" : confirm.kind === "cancel" ? "Cancel reservation" : "Delete kennel"}
+              {busy ? "Working…" : confirm.kind === "checkout" ? "Check out" : confirm.kind === "checkin" ? "Check in" : confirm.kind === "cancel" ? "Cancel reservation" : "Delete house"}
             </Button>
           ) : null}
         </>}>
         <p style={{ margin: 0, fontSize: 13, color: FOREGROUND, lineHeight: 1.5 }}>
-          {!confirm ? "" : confirm.kind === "checkout" ? ((earlyNights(confirm.stay, today) > 0 ? earlyLabel(earlyNights(confirm.stay, today)) + " The full booked stay is still charged. " : overdueDays(confirm.stay, today) > 0 ? overdueLabel(overdueDays(confirm.stay, today)) + ". Each late day is charged as an extra night. " : "") + "This frees the kennel straight away, even if the planned check-out date is later.")
-            : confirm.kind === "checkin" ? "The kennel will show as occupied from now."
-            : confirm.kind === "cancel" ? "This frees the kennel for those dates. A cancelled stay can't be restored."
-            : "Only kennels with no stay history can be deleted. Otherwise put it in maintenance."}
+          {!confirm ? "" : confirm.kind === "checkout" ? ((earlyNights(confirm.stay, today) > 0 ? earlyLabel(earlyNights(confirm.stay, today)) + " The full booked stay is still charged. " : overdueDays(confirm.stay, today) > 0 ? overdueLabel(overdueDays(confirm.stay, today)) + ". Each late day is charged as an extra night. " : "") + "This frees the house straight away, even if the planned check-out date is later.")
+            : confirm.kind === "checkin" ? "The house will show as occupied from now."
+            : confirm.kind === "cancel" ? "This frees the house for those dates. A cancelled stay can't be restored."
+            : "Only houses with no stay history can be deleted. Otherwise put it in maintenance."}
         </p>
         <ErrorLine>{err}</ErrorLine>
       </Modal>

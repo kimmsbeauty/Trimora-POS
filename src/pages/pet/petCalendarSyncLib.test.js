@@ -58,7 +58,7 @@ describe("grooming events", function () {
 });
 
 describe("boarding events", function () {
-  var ev = stayEvent(STAY, { petName: "Rex", ownerName: "Tom", kennelName: "Kennel 3" });
+  var ev = stayEvent(STAY, { petName: "Rex", ownerName: "Tom", kennelName: "House 3" });
   it("is an all-day event that shows both the check-in and check-out days", function () {
     expect(ev.summary).toBe("Boarding – Rex (Tom)");
     expect(ev.start).toEqual({ date: "2026-11-02" });
@@ -79,10 +79,10 @@ describe("boarding events", function () {
     expect(stayEvent(Object.assign({}, STAY, { check_in_on: "2026-12-30", check_out_on: "2026-12-31" }), {}).end).toEqual({ date: "2027-01-01" });
     expect(addDays("2028-02-28", 1)).toBe("2028-02-29");
   });
-  it("describes dates, kennel, service, status and reference", function () {
+  it("describes dates, house, service, status and reference", function () {
     expect(ev.description).toContain("Check-in: 2 Nov 2026");
     expect(ev.description).toContain("Check-out: 5 Nov 2026");
-    expect(ev.description).toContain("Kennel: Kennel 3");
+    expect(ev.description).toContain("House: House 3");
     expect(ev.description).toContain("Service: Standard boarding");
     expect(ev.description).toContain("Status: Reserved");
     expect(ev.description).toContain("Boarding ref: ABCDEF12");

@@ -207,7 +207,7 @@ export default function ReportsPage() {
             <Stat label="Invoiced" value={fmt(inv.invoiced)} sub={inv.count + (inv.count === 1 ? " invoice" : " invoices") + (inv.count ? " · avg " + fmt(inv.average) : "")} />
             <Stat label="Still owed (all open invoices)" value={fmt(open.owed)} sub={open.overdueCount > 0 ? fmt(open.overdueOwed) + " overdue (" + open.overdueCount + ")" : open.count + " open"} />
             <Stat label="Bookings" value={String(bk.total)} sub={bk.total ? bk.lost + " cancelled or no-show (" + bk.lostRate + "%)" : "none in period"} />
-            <Stat label="Boarding occupancy" value={bd.occupancyPct + "%"} sub={bd.kennelDays + " of " + bd.capacity + " kennel-days"} />
+            <Stat label="Boarding occupancy" value={bd.occupancyPct + "%"} sub={bd.kennelDays + " of " + bd.capacity + " house-days"} />
           </div>
 
           <Section title="Money collected by day">

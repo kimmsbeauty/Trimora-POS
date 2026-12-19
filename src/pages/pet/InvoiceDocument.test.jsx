@@ -71,10 +71,23 @@ describe("InvoiceDocument", function () {
       expect(screen.getByText("Bill To")).toBeTruthy();
       expect(screen.getByText("Ms. Yoon Maung")).toBeTruthy();
     });
-    it("has the item table: #, Item & Description, Qty, Rate, Vatable Amount, with a grey sub-description", function () {
+    it("with VAT switched on the column is Vatable Amount and the VAT line is shown", function () {
+      var view = render(<InvoiceDocument invoice={invoice} customer={customer} pet={pet} salon={{ name: "Paws & Co" }} />);
+      var heads = Array.from(view.container.querySelectorAll("th")).map(function (t) { return t.textContent; });
+      expect(heads[heads.length - 1]).toBe("VatableAmount");
+      expect(view.container.textContent).toMatch(/VAT \(16%\) included/);
+    });
+    it("with VAT switched off there is no VAT wording at all: the last column is just Amount", function () {
+      var view = render(<InvoiceDocument invoice={pawpalsInvoice} customer={{ name: "Ann" }} pet={{ name: "Rex" }} salon={{ name: "Pawpals", tax_pin: "P0123" }} />);
+      var heads = Array.from(view.container.querySelectorAll("th")).map(function (t) { return t.textContent; });
+      expect(heads[heads.length - 1]).toBe("Amount");
+      expect(view.container.textContent).not.toMatch(/vat/i);
+      expect(view.container.textContent).not.toMatch(/P0123/);
+    });
+    it("has the item table: #, Item & Description, Qty, Rate, Amount (VAT is off on this invoice), with a grey sub-description", function () {
       var view = renderPawpals();
       var heads = Array.from(view.container.querySelectorAll("th")).map(function (t) { return t.textContent; });
-      expect(heads).toEqual(["#", "Item & Description", "Qty", "Rate", "VatableAmount"]);
+      expect(heads).toEqual(["#", "Item & Description", "Qty", "Rate", "Amount"]);
       var rows = view.container.querySelectorAll("tbody tr");
       expect(rows.length).toBe(2);
       var first = Array.from(rows[0].querySelectorAll("td")).map(function (t) { return t.textContent; });

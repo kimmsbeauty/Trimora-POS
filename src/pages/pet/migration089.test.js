@@ -11,19 +11,19 @@ describe("migration 089 (pet boarding)", function () {
       expect(block.slice(0, 400)).toMatch(/salon_id uuid not null references public\.salons\(id\) on delete cascade/);
     });
   });
-  it("uses the Lovable status names and a derived kennel status (only maintenance is stored)", function () {
+  it("uses the Lovable status names and a derived house status (only maintenance is stored)", function () {
     expect(code).toMatch(/status in \('reserved', 'occupied', 'checked-out', 'cancelled'\)/);
     expect(code).toMatch(/maintenance boolean not null default false/);
     expect(code).not.toMatch(/kennel_status|status in \('available'/);
   });
-  it("prevents double-booking a kennel or a pet with exclusion constraints on active stays", function () {
+  it("prevents double-booking a house or a pet with exclusion constraints on active stays", function () {
     expect(code).toMatch(/constraint pet_stays_no_kennel_overlap exclude using gist \(\s*kennel_id with =/);
     expect(code).toMatch(/constraint pet_stays_no_pet_overlap exclude using gist \(\s*pet_id with =/);
     expect(code.match(/where \(status in \('reserved', 'occupied'\)\)/g).length).toBe(2);
     expect(code.match(/daterange\(check_in_on, case when check_out_on = check_in_on then check_in_on \+ 1 else check_out_on end, '\[\)'\)/g).length).toBe(2);
     expect(code).toMatch(/create extension if not exists btree_gist with schema extensions/);
   });
-  it("protects history: customers, pets and kennels with stays cannot be deleted", function () {
+  it("protects history: customers, pets and houses with stays cannot be deleted", function () {
     expect(code).toMatch(/customer_id uuid not null references public\.customers\(id\) on delete restrict/);
     expect(code).toMatch(/pet_id uuid not null references public\.pet_pets\(id\) on delete restrict/);
     expect(code).toMatch(/kennel_id uuid not null references public\.pet_kennels\(id\) on delete restrict/);

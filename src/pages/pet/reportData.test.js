@@ -124,18 +124,18 @@ describe("bookingStats", function () {
 });
 
 describe("boardingStats", function () {
-  var kennels = [{ id: "k1" }, { id: "k2" }];
-  it("counts kennel-days inside the period only, ignores cancelled, counts a day stay once", function () {
+  var houses = [{ id: "k1" }, { id: "k2" }];
+  it("counts house-days inside the period only, ignores cancelled, counts a day stay once", function () {
     var stays = [
       { status: "occupied", kennel_id: "k1", check_in_on: "2030-03-08", check_out_on: "2030-03-12" }, // nights 8,9,10,11 -> 2 in window (10,11)
       { status: "reserved", kennel_id: "k2", check_in_on: "2030-03-12", check_out_on: "2030-03-12" }, // day stay -> 1
       { status: "cancelled", kennel_id: "k1", check_in_on: "2030-03-10", check_out_on: "2030-03-14" },
       { status: "checked-out", kennel_id: "k2", check_in_on: "2030-03-20", check_out_on: "2030-03-22" }, // outside
     ];
-    var s = boardingStats(stays, kennels, "2030-03-10", "2030-03-14"); // 4 days x 2 kennels = 8
+    var s = boardingStats(stays, houses, "2030-03-10", "2030-03-14"); // 4 days x 2 houses = 8
     expect(s).toEqual({ kennelDays: 3, stays: 2, capacity: 8, occupancyPct: 38 });
   });
-  it("reports 0% with no kennels instead of dividing by zero", function () {
+  it("reports 0% with no houses instead of dividing by zero", function () {
     expect(boardingStats([], [], "2030-03-10", "2030-03-14")).toEqual({ kennelDays: 0, stays: 0, capacity: 0, occupancyPct: 0 });
   });
 });

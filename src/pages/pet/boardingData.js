@@ -69,17 +69,17 @@ export function nextReservation(kennelId, stays, today) {
 }
 
 // occupied / reserved / available are DERIVED from the stays; only maintenance is stored.
-export function kennelStatus(kennel, stays, today) {
-  if (kennel.maintenance) return "maintenance";
-  if (currentStay(kennel.id, stays)) return "occupied";
-  var next = nextReservation(kennel.id, stays, today);
+export function kennelStatus(house, stays, today) {
+  if (house.maintenance) return "maintenance";
+  if (currentStay(house.id, stays)) return "occupied";
+  var next = nextReservation(house.id, stays, today);
   if (next && next.check_in_on <= addDaysKey(today, RESERVED_WINDOW_DAYS)) return "reserved";
   return "available";
 }
 
-export function kennelCounts(kennels, stays, today) {
+export function kennelCounts(houses, stays, today) {
   var out = { occupied: 0, reserved: 0, available: 0, maintenance: 0 };
-  (kennels || []).forEach(function (k) { out[kennelStatus(k, stays, today)] += 1; });
+  (houses || []).forEach(function (k) { out[kennelStatus(k, stays, today)] += 1; });
   return out;
 }
 
@@ -113,7 +113,7 @@ export function findStayConflict(stays, candidate, ignoreId) {
 export function validateStay(draft) {
   if (!draft.customer_id) return "Choose a customer.";
   if (!draft.pet_id) return "Choose a pet.";
-  if (!draft.kennel_id) return "Choose a kennel.";
+  if (!draft.kennel_id) return "Choose a house.";
   if (!draft.check_in_on) return "Choose a check-in date.";
   if (!draft.check_out_on) return "Choose a check-out date.";
   if (draft.check_out_on < draft.check_in_on) return "Check-out can't be before check-in.";
@@ -149,30 +149,30 @@ export function validateCareDetails(d) {
 
 export function validateKennel(draft) {
   var name = String(draft.name || "").trim();
-  if (!name) return "Kennel name is required.";
-  if (name.length > 60) return "Kennel name must be 60 characters or fewer.";
-  if (String(draft.kind || "").trim().length > 40) return "Kennel type must be 40 characters or fewer.";
+  if (!name) return "House name is required.";
+  if (name.length > 60) return "House name must be 60 characters or fewer.";
+  if (String(draft.kind || "").trim().length > 40) return "House type must be 40 characters or fewer.";
   return "";
 }
-export function isDuplicateKennel(kennels, name, ignoreId) {
+export function isDuplicateKennel(houses, name, ignoreId) {
   var key = String(name || "").trim().toLowerCase();
-  return (kennels || []).some(function (k) { return k.id !== ignoreId && String(k.name).trim().toLowerCase() === key; });
+  return (houses || []).some(function (k) { return k.id !== ignoreId && String(k.name).trim().toLowerCase() === key; });
 }
 
 var ERROR_TEXT = {
   NOT_AUTHENTICATED: "Please sign in again.",
-  KENNEL_NAME_REQUIRED: "Kennel name is required (60 characters or fewer).",
-  KENNEL_NAME_TAKEN: "You already have a kennel with that name.",
-  KENNEL_NOT_FOUND: "That kennel could not be found. Refresh and try again.",
-  KENNEL_OCCUPIED: "A pet is checked in to that kennel. Check them out first.",
-  KENNEL_HAS_STAYS: "This kennel has stay history, so it can't be deleted. Put it in maintenance instead.",
-  KENNEL_MAINTENANCE: "That kennel is in maintenance.",
+  KENNEL_NAME_REQUIRED: "House name is required (60 characters or fewer).",
+  KENNEL_NAME_TAKEN: "You already have a house with that name.",
+  KENNEL_NOT_FOUND: "That house could not be found. Refresh and try again.",
+  KENNEL_OCCUPIED: "A pet is checked in to that house. Check them out first.",
+  KENNEL_HAS_STAYS: "This house has stay history, so it can't be deleted. Put it in maintenance instead.",
+  KENNEL_MAINTENANCE: "That house is in maintenance.",
   INVALID_DATES: "Check-out can't be before check-in, and a stay can be at most 365 days.",
   CUSTOMER_NOT_FOUND: "That customer could not be found.",
   PET_NOT_FOUND: "That pet doesn't belong to the chosen customer.",
   SERVICE_NOT_FOUND: "That boarding service is no longer available.",
   SERVICE_SPECIES_MISMATCH: "That boarding service isn't offered for this pet's species. Pick a different service or pet.",
-  STAY_CONFLICT_KENNEL: "That kennel is already taken for some of those dates.",
+  STAY_CONFLICT_KENNEL: "That house is already taken for some of those dates.",
   STAY_CONFLICT_PET: "This pet already has a stay on some of those dates.",
   STAY_NOT_FOUND: "That stay could not be found. Refresh and try again.",
   STAY_NOT_EDITABLE: "This stay can no longer be changed.",

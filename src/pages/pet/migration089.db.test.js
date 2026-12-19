@@ -74,7 +74,7 @@ async function setupDb(files) {
 
 
 function day(n) { var d = new Date(Date.UTC(2030, 0, 1 + n)); return d.toISOString().slice(0, 10); } // fixed future dates, no clock dependence
-async function kennel(name, kind, id) { return (await db.query("select public.pet_save_kennel($1,$2,$3,null) as id", [id || null, name, kind || "Standard"])).rows[0].id; }
+async function house(name, kind, id) { return (await db.query("select public.pet_save_kennel($1,$2,$3,null) as id", [id || null, name, kind || "Standard"])).rows[0].id; }
 async function stay(o) {
   var a = Object.assign({ cust: CUST_A, pet: PET_A1, kennel: null, from: day(0), to: day(3), svc: null, feed: null, notes: null, now: false }, o || {});
   return (await db.query("select public.pet_create_stay($1,$2,$3,$4,$5,$6,$7,$8,$9) as id", [a.cust, a.pet, a.kennel, a.from, a.to, a.svc, a.feed, a.notes, a.now])).rows[0].id;
@@ -92,21 +92,21 @@ beforeAll(async function () {
 beforeEach(async function () {
   await db.exec("delete from public.pet_boarding_stays; delete from public.pet_kennels");
   await as(A);
-  K_A = await kennel("Suite 1", "Deluxe suite");
-  K_A2 = await kennel("Suite 2");
+  K_A = await house("Suite 1", "Deluxe suite");
+  K_A2 = await house("Suite 2");
 });
 
 describe("migration 089 against a real Postgres engine", function () {
-  it("creates kennels with a unique name per business, ignoring case and spaces", async function () {
-    await expect(kennel(" suite 1 ")).rejects.toThrow(/KENNEL_NAME_TAKEN/);
-    await expect(kennel("  ")).rejects.toThrow(/KENNEL_NAME_REQUIRED/);
-    await expect(kennel("x".repeat(61))).rejects.toThrow(/KENNEL_NAME_REQUIRED/);
+  it("creates houses with a unique name per business, ignoring case and spaces", async function () {
+    await expect(house(" suite 1 ")).rejects.toThrow(/KENNEL_NAME_TAKEN/);
+    await expect(house("  ")).rejects.toThrow(/KENNEL_NAME_REQUIRED/);
+    await expect(house("x".repeat(61))).rejects.toThrow(/KENNEL_NAME_REQUIRED/);
     await as(B);
-    expect(await kennel("Suite 1")).toBeTruthy(); // another business may reuse the name
+    expect(await house("Suite 1")).toBeTruthy(); // another business may reuse the name
     await as(A);
-    expect(await kennel("Suite 1 renamed", "Standard", K_A)).toBe(K_A);
-    await expect(kennel("Suite 2", "Standard", K_A)).rejects.toThrow(/KENNEL_NAME_TAKEN/);
-    await expect(kennel("Nope", "Standard", "d0000000-0000-0000-0000-0000000000ff")).rejects.toThrow(/KENNEL_NOT_FOUND/);
+    expect(await house("Suite 1 renamed", "Standard", K_A)).toBe(K_A);
+    await expect(house("Suite 2", "Standard", K_A)).rejects.toThrow(/KENNEL_NAME_TAKEN/);
+    await expect(house("Nope", "Standard", "d0000000-0000-0000-0000-0000000000ff")).rejects.toThrow(/KENNEL_NOT_FOUND/);
   });
 
   it("reserves a stay, copying the boarding service's name and nightly rate", async function () {
@@ -127,7 +127,7 @@ describe("migration 089 against a real Postgres engine", function () {
     await db.exec(`update public.pet_services set active = true where id = '${SVC_NIGHT}'`);
   });
 
-  it("rejects overlapping stays in one kennel, but allows back-to-back arrivals", async function () {
+  it("rejects overlapping stays in one house, but allows back-to-back arrivals", async function () {
     await stay({ kennel: K_A, from: day(0), to: day(3) });
     await expect(stay({ pet: PET_A2, kennel: K_A, from: day(2), to: day(5) })).rejects.toThrow(/STAY_CONFLICT_KENNEL/);
     await expect(stay({ pet: PET_A2, kennel: K_A, from: day(0), to: day(3) })).rejects.toThrow(/STAY_CONFLICT_KENNEL/);
@@ -136,7 +136,7 @@ describe("migration 089 against a real Postgres engine", function () {
     expect(await stay({ pet: PET_A2, kennel: K_A2, from: day(-4), to: day(0) })).toBeTruthy(); // leaves the day the first arrives
   });
 
-  it("will not put one pet in two kennels at once", async function () {
+  it("will not put one pet in two houses at once", async function () {
     await stay({ kennel: K_A, from: day(0), to: day(3) });
     await expect(stay({ kennel: K_A2, from: day(1), to: day(4) })).rejects.toThrow(/STAY_CONFLICT_PET/);
     expect(await stay({ kennel: K_A2, from: day(3), to: day(5) })).toBeTruthy();
@@ -169,7 +169,7 @@ describe("migration 089 against a real Postgres engine", function () {
     await expect(setStatus("d0000000-0000-0000-0000-0000000000ff", "occupied")).rejects.toThrow(/STAY_NOT_FOUND/);
   });
 
-  it("frees the kennel and the pet at check-out and on cancellation", async function () {
+  it("frees the house and the pet at check-out and on cancellation", async function () {
     var a = await stay({ kennel: K_A, from: day(0), to: day(5), now: true });
     await expect(stay({ pet: PET_A2, kennel: K_A, from: day(1), to: day(2) })).rejects.toThrow(/STAY_CONFLICT_KENNEL/);
     await setStatus(a, "checked-out"); // early departure
@@ -206,7 +206,7 @@ describe("migration 089 against a real Postgres engine", function () {
     await expect(upd(day(0), day(7))).rejects.toThrow(/STAY_NOT_EDITABLE/);
   });
 
-  it("keeps stays out of a kennel under maintenance, and won't put an occupied kennel into maintenance", async function () {
+  it("keeps stays out of a house under maintenance, and won't put an occupied house into maintenance", async function () {
     expect(await maint(K_A, true)).toBe(true);
     await expect(stay({ kennel: K_A })).rejects.toThrow(/KENNEL_MAINTENANCE/);
     var res = await stay({ kennel: K_A2 });
@@ -221,8 +221,8 @@ describe("migration 089 against a real Postgres engine", function () {
     await expect(setStatus(booked, "occupied")).rejects.toThrow(/KENNEL_MAINTENANCE/);
   });
 
-  it("deletes an unused kennel but keeps any kennel with stay history", async function () {
-    var spare = await kennel("Spare");
+  it("deletes an unused house but keeps any house with stay history", async function () {
+    var spare = await house("Spare");
     await db.query("select public.pet_delete_kennel($1)", [spare]);
     expect((await db.query("select count(*)::int n from public.pet_kennels where id=$1", [spare])).rows[0].n).toBe(0);
     await stay({ kennel: K_A });
@@ -235,15 +235,15 @@ describe("migration 089 against a real Postgres engine", function () {
     await expect(stay({ cust: CUST_B, pet: PET_B, kennel: K_A })).rejects.toThrow(/CUSTOMER_NOT_FOUND/);
     await expect(stay({ pet: PET_B, kennel: K_A })).rejects.toThrow(/PET_NOT_FOUND/);
     await as(B);
-    var kb = await kennel("B kennel");
+    var kb = await house("B house");
     await expect(stay({ cust: CUST_B, pet: PET_B, kennel: K_A })).rejects.toThrow(/KENNEL_NOT_FOUND/);
     await expect(setStatus(mine, "occupied")).rejects.toThrow(/STAY_NOT_FOUND/);
     await expect(db.query("select public.pet_update_stay($1,$2,$3,$4,null,null)", [mine, kb, day(0), day(2)])).rejects.toThrow(/STAY_NOT_FOUND/);
     await expect(db.query("select public.pet_delete_kennel($1)", [K_A])).rejects.toThrow(/KENNEL_NOT_FOUND/);
     await expect(maint(K_A, true)).rejects.toThrow(/KENNEL_NOT_FOUND/);
-    await expect(kennel("Hijack", "Standard", K_A)).rejects.toThrow(/KENNEL_NOT_FOUND/);
+    await expect(house("Hijack", "Standard", K_A)).rejects.toThrow(/KENNEL_NOT_FOUND/);
     await as(null);
-    await expect(kennel("Anon")).rejects.toThrow(/NOT_AUTHENTICATED/);
+    await expect(house("Anon")).rejects.toThrow(/NOT_AUTHENTICATED/);
   });
 
   it("keeps a pet's other-customer stay impossible (pet must belong to the customer)", async function () {
@@ -252,7 +252,7 @@ describe("migration 089 against a real Postgres engine", function () {
   });
 
   it("gives the signed-in app read-only access scoped to its own business", async function () {
-    await stay({ kennel: K_A }); await as(B); var kb = await kennel("B kennel"); await stay({ cust: CUST_B, pet: PET_B, kennel: kb }); await as(A);
+    await stay({ kennel: K_A }); await as(B); var kb = await house("B house"); await stay({ cust: CUST_B, pet: PET_B, kennel: kb }); await as(A);
     await db.exec("set role authenticated");
     try {
       expect((await db.query("select salon_id from public.pet_boarding_stays")).rows.every(function (r) { return r.salon_id === A; })).toBe(true);
@@ -282,7 +282,7 @@ describe("migration 089 against a real Postgres engine", function () {
     await expect(db.query("delete from public.customers where id=$1", [CUST_A])).rejects.toThrow(/foreign key|violates/i);
   });
 
-  it("writes audit rows for kennels and stays", async function () {
+  it("writes audit rows for houses and stays", async function () {
     var id = await stay({ kennel: K_A }); await setStatus(id, "occupied");
     var t = (await db.query("select distinct table_name from public.pet_audit_log where table_name in ('pet_kennels','pet_boarding_stays') order by 1")).rows.map(function (r) { return r.table_name; });
     expect(t).toEqual(["pet_boarding_stays", "pet_kennels"]);

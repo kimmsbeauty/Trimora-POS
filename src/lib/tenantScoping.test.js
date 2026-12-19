@@ -159,7 +159,7 @@ var KNOWN_CLIENT_QUERIED_SALON_SCOPED_TABLES = [
   "pet_loyalty_accounts", // ditto -- points balances; changed only by database functions.
   "pet_loyalty_ledger", // ditto -- append-only points history; read-only for the client.
   "pet_loyalty_redemptions", // ditto -- reward vouchers; read-only for the client.
-  "pet_kennels", // added 2026-10-24 alongside migration 089 -- kennels; salon_id on
+  "pet_kennels", // added 2026-10-24 alongside migration 089 -- houses; salon_id on
                  // the row; READ-ONLY for the client (writes go through the pet_*
                  // database functions); BoardingPage.jsx.
   "pet_boarding_stays", // ditto -- boarding stays; same read-only rule.

@@ -47,8 +47,8 @@ export async function loadEvent(supabase, salonId, type, id, tz) {
   var pet = (await supabase.from("pet_pets").select("name").eq("id", row.pet_id).eq("salon_id", salonId).maybeSingle()).data;
   var base = { petName: pet && pet.name, ownerName: customer && customer.name, timezone: tz };
   if (type === SOURCE_STAY) {
-    var kennel = (await supabase.from("pet_kennels").select("name").eq("id", row.kennel_id).eq("salon_id", salonId).maybeSingle()).data;
-    return stayEvent(row, Object.assign({}, base, { kennelName: kennel && kennel.name }));
+    var house = (await supabase.from("pet_kennels").select("name").eq("id", row.kennel_id).eq("salon_id", salonId).maybeSingle()).data;
+    return stayEvent(row, Object.assign({}, base, { kennelName: house && house.name }));
   }
   if (type === SOURCE_DAYCARE) {
     var carer = row.assigned_staff_id ? (await supabase.from("staff").select("name").eq("id", row.assigned_staff_id).eq("salon_id", salonId).maybeSingle()).data : null;

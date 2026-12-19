@@ -145,7 +145,7 @@ export function stayEvent(s, ctx) {
   var lines = [
     "Check-in: " + prettyDate(s.check_in_on),
     "Check-out: " + prettyDate(s.check_out_on),
-    "Kennel: " + (clean(c.kennelName, 60) || "Not assigned"),
+    "House: " + (clean(c.kennelName, 60) || "Not assigned"),
   ];
   var svc = clean(s.service_name, 80);
   if (svc) lines.push("Service: " + svc);

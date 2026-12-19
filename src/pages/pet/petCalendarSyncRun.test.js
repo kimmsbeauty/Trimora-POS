@@ -70,7 +70,7 @@ function seed(over) {
     customers: [{ id: "cu1", salon_id: S, name: "Jane Wanjiru" }],
     pet_pets: [{ id: "p1", salon_id: S, name: "Bella" }],
     staff: [{ id: "sf1", salon_id: S, name: "Amina" }],
-    pet_kennels: [{ id: "k1", salon_id: S, name: "Kennel 3" }],
+    pet_kennels: [{ id: "k1", salon_id: S, name: "House 3" }],
     pet_booking_services: [{ salon_id: S, booking_id: BK, service_name: "Full groom" }],
     pet_bookings: [{ id: BK, salon_id: S, customer_id: "cu1", pet_id: "p1", staff_id: "sf1", starts_at: "2026-11-02T06:00:00Z", ends_at: "2026-11-02T07:00:00Z", status: "confirmed", notes: "PRIVATE NOTE" }],
     pet_boarding_stays: [{ id: ST, salon_id: S, customer_id: "cu1", pet_id: "p1", kennel_id: "k1", check_in_on: "2026-11-02", check_out_on: "2026-11-05", status: "reserved", service_name: "Boarding", feeding_notes: "SECRET", care_notes: "SECRET" }],
@@ -109,7 +109,7 @@ describe("creating events", function () {
     var b = g.calls[0].body;
     expect(b.summary).toBe("Boarding – Bella (Jane Wanjiru)");
     expect(b.start).toEqual({ date: "2026-11-02" }); expect(b.end).toEqual({ date: "2026-11-06" });
-    expect(b.id).toMatch(/^tks/); expect(b.description).toContain("Kennel: Kennel 3");
+    expect(b.id).toMatch(/^tks/); expect(b.description).toContain("House: House 3");
     expect(JSON.stringify(b)).not.toContain("SECRET");
   });
 

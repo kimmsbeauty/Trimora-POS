@@ -202,7 +202,7 @@ export default function InvoiceDocument({ invoice, customer, pet, salon, layout 
             <th style={Object.assign({}, th, { textAlign: "left" })}>Item &amp; Description</th>
             <th style={Object.assign({}, th, { textAlign: "right" })}>Qty</th>
             <th style={Object.assign({}, th, { textAlign: "right" })}>Rate</th>
-            <th style={Object.assign({}, th, { textAlign: "right", paddingRight: 10, whiteSpace: "nowrap" })}>Vatable<br />Amount</th>
+            <th style={Object.assign({}, th, { textAlign: "right", paddingRight: 10, whiteSpace: "nowrap" })}>{invoice.tax_enabled ? <>Vatable<br />Amount</> : "Amount"}</th>
           </tr>
         </thead>
         <tbody>

@@ -98,10 +98,10 @@ export function boardingRows(stays, maps, today) {
   return (stays || []).filter(function (s) { return s.status === "occupied"; })
     .sort(function (a, b) { return a.check_out_on < b.check_out_on ? -1 : a.check_out_on > b.check_out_on ? 1 : 0; })
     .map(function (s) {
-      var pet = maps.pets[s.pet_id]; var customer = maps.customers[s.customer_id]; var kennel = maps.kennels[s.kennel_id];
+      var pet = maps.pets[s.pet_id]; var customer = maps.customers[s.customer_id]; var house = maps.kennels[s.kennel_id];
       var left = daysBetween(t, s.check_out_on);
       return {
-        id: s.id, pet: pet ? pet.name : "Unknown pet", owner: customer ? customer.name : "Unknown owner", kennel: kennel ? kennel.name : "No kennel",
+        id: s.id, pet: pet ? pet.name : "Unknown pet", owner: customer ? customer.name : "Unknown owner", kennel: house ? house.name : "No house",
         checkIn: s.check_in_on, checkOut: s.check_out_on, dueToday: left === 0, overdue: left < 0, soon: left > 0 && left <= CHECKOUT_SOON_DAYS,
       };
     });

@@ -58,34 +58,34 @@ describe("boardingData occupancy rules (match the database)", function () {
   });
 });
 
-describe("boardingData kennel status (derived)", function () {
+describe("boardingData house status (derived)", function () {
   var today = "2030-03-10";
-  var kennel = { id: "k1", maintenance: false };
+  var house = { id: "k1", maintenance: false };
 
   it("is maintenance when flagged, whatever the stays say", function () {
     expect(kennelStatus({ id: "k1", maintenance: true }, [stay({ status: "occupied" })], today)).toBe("maintenance");
   });
   it("is occupied while a pet is checked in", function () {
-    expect(kennelStatus(kennel, [stay({ status: "occupied" })], today)).toBe("occupied");
+    expect(kennelStatus(house, [stay({ status: "occupied" })], today)).toBe("occupied");
     expect(currentStay("k1", [stay({ status: "occupied" })]).id).toBe("s1");
     expect(currentStay("k2", [stay({ status: "occupied" })])).toBeNull();
   });
   it("is reserved only when a reservation arrives today or tomorrow, or is overdue", function () {
-    expect(kennelStatus(kennel, [stay({ check_in_on: "2030-03-10" })], today)).toBe("reserved");
-    expect(kennelStatus(kennel, [stay({ check_in_on: "2030-03-11", check_out_on: "2030-03-14" })], today)).toBe("reserved");
-    expect(kennelStatus(kennel, [stay({ check_in_on: "2030-03-12", check_out_on: "2030-03-14" })], today)).toBe("available");
-    expect(kennelStatus(kennel, [stay({ check_in_on: "2030-03-08", check_out_on: "2030-03-12" })], today)).toBe("reserved");
+    expect(kennelStatus(house, [stay({ check_in_on: "2030-03-10" })], today)).toBe("reserved");
+    expect(kennelStatus(house, [stay({ check_in_on: "2030-03-11", check_out_on: "2030-03-14" })], today)).toBe("reserved");
+    expect(kennelStatus(house, [stay({ check_in_on: "2030-03-12", check_out_on: "2030-03-14" })], today)).toBe("available");
+    expect(kennelStatus(house, [stay({ check_in_on: "2030-03-08", check_out_on: "2030-03-12" })], today)).toBe("reserved");
   });
   it("ignores checked-out, cancelled and finished stays", function () {
-    expect(kennelStatus(kennel, [stay({ status: "checked-out" }), stay({ id: "s2", status: "cancelled" })], today)).toBe("available");
-    expect(kennelStatus(kennel, [stay({ check_in_on: "2030-03-01", check_out_on: "2030-03-05" })], today)).toBe("available");
+    expect(kennelStatus(house, [stay({ status: "checked-out" }), stay({ id: "s2", status: "cancelled" })], today)).toBe("available");
+    expect(kennelStatus(house, [stay({ check_in_on: "2030-03-01", check_out_on: "2030-03-05" })], today)).toBe("available");
   });
-  it("counts every kennel in exactly one status", function () {
-    var kennels = [{ id: "k1", maintenance: false }, { id: "k2", maintenance: false }, { id: "k3", maintenance: true }, { id: "k4", maintenance: false }];
+  it("counts every house in exactly one status", function () {
+    var houses = [{ id: "k1", maintenance: false }, { id: "k2", maintenance: false }, { id: "k3", maintenance: true }, { id: "k4", maintenance: false }];
     var stays = [stay({ status: "occupied" }), stay({ id: "s2", kennel_id: "k2", check_in_on: "2030-03-11", check_out_on: "2030-03-12" })];
-    var c = kennelCounts(kennels, stays, today);
+    var c = kennelCounts(houses, stays, today);
     expect(c).toEqual({ occupied: 1, reserved: 1, available: 1, maintenance: 1 });
-    expect(KENNEL_STATUSES.reduce(function (n, k) { return n + c[k]; }, 0)).toBe(kennels.length);
+    expect(KENNEL_STATUSES.reduce(function (n, k) { return n + c[k]; }, 0)).toBe(houses.length);
   });
   it("finds the next reservation and sorts arrivals by date", function () {
     var a = stay({ id: "a", check_in_on: "2030-03-15", check_out_on: "2030-03-17" });
@@ -97,7 +97,7 @@ describe("boardingData kennel status (derived)", function () {
 });
 
 describe("boardingData timeline and conflicts", function () {
-  it("builds consecutive days and finds who occupies a kennel on a day", function () {
+  it("builds consecutive days and finds who occupies a house on a day", function () {
     var days = timelineDays("2030-03-09", 14);
     expect(days.length).toBe(14);
     expect(days[0]).toBe("2030-03-09");
@@ -108,7 +108,7 @@ describe("boardingData timeline and conflicts", function () {
     expect(timelineCell("k1", stays, "2030-03-21")).toBeNull();
   });
 
-  it("warns about a kennel clash, a pet clash, and ignores the stay being edited", function () {
+  it("warns about a house clash, a pet clash, and ignores the stay being edited", function () {
     var stays = [stay()];
     expect(findStayConflict(stays, { kennel_id: "k1", pet_id: "p9", check_in_on: "2030-03-12", check_out_on: "2030-03-14" })).toBe("kennel");
     expect(findStayConflict(stays, { kennel_id: "k2", pet_id: "p1", check_in_on: "2030-03-12", check_out_on: "2030-03-14" })).toBe("pet");
@@ -124,12 +124,12 @@ describe("boardingData validation and errors", function () {
     expect(validateStay(ok)).toBe("");
     expect(validateStay(Object.assign({}, ok, { customer_id: "" }))).toBe("Choose a customer.");
     expect(validateStay(Object.assign({}, ok, { pet_id: "" }))).toBe("Choose a pet.");
-    expect(validateStay(Object.assign({}, ok, { kennel_id: "" }))).toBe("Choose a kennel.");
+    expect(validateStay(Object.assign({}, ok, { kennel_id: "" }))).toBe("Choose a house.");
     expect(validateStay(Object.assign({}, ok, { check_out_on: "2030-03-09" }))).toMatch(/before check-in/);
     expect(validateStay(Object.assign({}, ok, { check_out_on: "2031-04-01" }))).toMatch(/365/);
     expect(validateStay(Object.assign({}, ok, { check_out_on: "2030-03-10" }))).toBe("");
   });
-  it("validates kennels and detects duplicate names", function () {
+  it("validates houses and detects duplicate names", function () {
     expect(validateKennel({ name: "  " })).toMatch(/required/);
     expect(validateKennel({ name: "x".repeat(61) })).toMatch(/60/);
     expect(validateKennel({ name: "Suite", kind: "y".repeat(41) })).toMatch(/40/);

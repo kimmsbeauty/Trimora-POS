@@ -62,7 +62,7 @@ describe("ReportsPage", function () {
     expect(screen.getByText("KES 3,000 overdue (1)")).toBeTruthy(); // 4000 - 1000, due 5 days ago
     expect(statValue("Bookings")).toBe("2");
     expect(screen.getByText("1 cancelled or no-show (50%)")).toBeTruthy();
-    expect(statValue("Boarding occupancy")).toBe("14%"); // stay covers 2 days in the window; 2 kennels x 7 days = 14 kennel-days
+    expect(statValue("Boarding occupancy")).toBe("14%"); // stay covers 2 days in the window; 2 houses x 7 days = 14 house-days
     expect(screen.getByText("INV-0007", { exact: false })).toBeTruthy();
     expect(screen.getByText("Full groom")).toBeTruthy();
   });

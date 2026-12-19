@@ -14,8 +14,8 @@ import BoardingPage from "./BoardingPage";
 var T = todayKey();
 var KENNELS = [
   { id: "k1", name: "Suite 1", kind: "Deluxe suite", maintenance: false, notes: null },
-  { id: "k2", name: "Kennel A1", kind: "Standard", maintenance: false, notes: null },
-  { id: "k3", name: "Kennel B1", kind: "Standard", maintenance: true, notes: null },
+  { id: "k2", name: "House A1", kind: "Standard", maintenance: false, notes: null },
+  { id: "k3", name: "House B1", kind: "Standard", maintenance: true, notes: null },
   { id: "k4", name: "Cat Condo", kind: "Feline", maintenance: false, notes: null },
 ];
 var CUSTOMERS = [{ id: "c1", name: "Wanjiru Kamau", phone: "0712" }, { id: "c2", name: "James Mwangi", phone: "0705" }];
@@ -54,7 +54,7 @@ function getCount(table) { return mockDb.mock.calls.filter(function (c) { return
 describe("BoardingPage", function () {
   beforeEach(function () { mockDb.mockReset(); mockRpc.mockReset(); });
 
-  it("shows a count per kennel status and the current guest, arrivals and feeding notes", async function () {
+  it("shows a count per house status and the current guest, arrivals and feeding notes", async function () {
     setup();
     expect(await screen.findByLabelText("Check out Simba")).toBeTruthy();
     // occupied 1 (Suite 1), reserved 1 (Kennel A1 arriving tomorrow), maintenance 1, available 1 (Cat Condo)
@@ -67,19 +67,19 @@ describe("BoardingPage", function () {
   it("shows an error with retry, not an empty page, when loading fails", async function () {
     setup({ getFail: true });
     expect(await screen.findByText("Couldn't load boarding")).toBeTruthy();
-    expect(screen.queryByText("No kennels yet")).toBeNull();
+    expect(screen.queryByText("No houses yet")).toBeNull();
     mockDb.mockReset();
     mockDb.mockImplementation(function () { return Promise.resolve([]); });
     fireEvent.click(screen.getByText("Try again"));
-    expect(await screen.findByText("No kennels yet")).toBeTruthy();
+    expect(await screen.findByText("No houses yet")).toBeTruthy();
   });
 
-  it("hides kennel management from non-admins but lets staff handle stays", async function () {
+  it("hides house management from non-admins but lets staff handle stays", async function () {
     setup({ canEdit: false });
     await screen.findByLabelText("Check out Simba");
-    expect(screen.queryByText("+ Add kennel")).toBeNull();
-    expect(screen.queryByLabelText("Edit kennel Suite 1")).toBeNull();
-    expect(screen.queryByLabelText("Delete kennel Suite 1")).toBeNull();
+    expect(screen.queryByText("+ Add house")).toBeNull();
+    expect(screen.queryByLabelText("Edit house Suite 1")).toBeNull();
+    expect(screen.queryByLabelText("Delete house Suite 1")).toBeNull();
     expect(screen.queryByLabelText("Maintenance on Cat Condo")).toBeNull();
     expect(screen.getByText("+ New stay")).toBeTruthy();
   });
@@ -89,7 +89,7 @@ describe("BoardingPage", function () {
     await screen.findByLabelText("Check out Simba");
     var before = getCount("pet_boarding_stays");
     fireEvent.click(screen.getByLabelText("Check out Simba"));
-    expect(await screen.findByText(/frees the kennel straight away/)).toBeTruthy();
+    expect(await screen.findByText(/frees the house straight away/)).toBeTruthy();
     expect(mockRpc).not.toHaveBeenCalled();
     fireEvent.click(screen.getAllByText("Check out").filter(function (el) { return el.tagName === "BUTTON" && el.textContent === "Check out" && el.closest("[role=dialog]"); })[0] || screen.getAllByRole("button", { name: "Check out" }).pop());
     await waitFor(function () { expect(rpcCall("pet_set_stay_status")).toBeTruthy(); });
@@ -97,7 +97,7 @@ describe("BoardingPage", function () {
     await waitFor(function () { expect(getCount("pet_boarding_stays")).toBeGreaterThan(before); });
   });
 
-  it("checks in a reserved stay from the kennel card", async function () {
+  it("checks in a reserved stay from the house card", async function () {
     setup();
     await screen.findByLabelText("Check in Rex");
     fireEvent.click(screen.getByLabelText("Check in Rex"));
@@ -112,7 +112,7 @@ describe("BoardingPage", function () {
     fireEvent.click(screen.getByLabelText("Check in Rex"));
     await screen.findByText(/will show as occupied from now/);
     fireEvent.click(screen.getAllByRole("button", { name: "Check in" }).pop());
-    expect(await screen.findByText("That kennel is in maintenance.")).toBeTruthy();
+    expect(await screen.findByText("That house is in maintenance.")).toBeTruthy();
   });
 
   it("cancels a reservation from Arrivals", async function () {
@@ -150,12 +150,12 @@ describe("BoardingPage", function () {
     fireEvent.click(screen.getByText("+ New stay"));
     fireEvent.change(await screen.findByLabelText("Customer"), { target: { value: "c2" } });
     fireEvent.change(screen.getByLabelText("Pet"), { target: { value: "p2" } });
-    fireEvent.change(screen.getByLabelText("Kennel"), { target: { value: "k4" } });
+    fireEvent.change(screen.getByLabelText("House"), { target: { value: "k4" } });
     var options = Array.prototype.map.call(screen.getByLabelText("Boarding rate (optional)").querySelectorAll("option"), function (o) { return o.textContent; });
     expect(options.join("|")).toMatch(/Standard night/);
     expect(options.join("|")).not.toMatch(/Full groom|Old rate/);
-    var kennelOptions = Array.prototype.map.call(screen.getByLabelText("Kennel").querySelectorAll("option"), function (o) { return o.textContent; }).join("|");
-    expect(kennelOptions).not.toMatch(/Kennel B1/);
+    var kennelOptions = Array.prototype.map.call(screen.getByLabelText("House").querySelectorAll("option"), function (o) { return o.textContent; }).join("|");
+    expect(kennelOptions).not.toMatch(/House B1/);
     fireEvent.change(screen.getByLabelText("Boarding rate (optional)"), { target: { value: "sv1" } });
     fireEvent.change(screen.getByLabelText("Check-in"), { target: { value: addDaysKey(T, 10) } });
     fireEvent.change(screen.getByLabelText("Check-out"), { target: { value: addDaysKey(T, 12) } });
@@ -177,7 +177,7 @@ describe("BoardingPage", function () {
     expect(screen.getByLabelText("Emergency contact name").value).toBe("Grace Njeri");
     expect(screen.getByLabelText("Emergency contact number").value).toBe("0733111222");
     fireEvent.change(screen.getByLabelText("Pet"), { target: { value: "p2" } });
-    fireEvent.change(screen.getByLabelText("Kennel"), { target: { value: "k4" } });
+    fireEvent.change(screen.getByLabelText("House"), { target: { value: "k4" } });
     fireEvent.change(screen.getByLabelText("Check-in"), { target: { value: addDaysKey(T, 10) } });
     fireEvent.change(screen.getByLabelText("Check-out"), { target: { value: addDaysKey(T, 12) } });
     fireEvent.change(screen.getByLabelText("Medication instructions (optional)"), { target: { value: "Half a tablet at 8am" } });
@@ -193,7 +193,7 @@ describe("BoardingPage", function () {
     fireEvent.click(screen.getByText("+ New stay"));
     fireEvent.change(await screen.findByLabelText("Customer"), { target: { value: "c2" } });
     fireEvent.change(screen.getByLabelText("Pet"), { target: { value: "p2" } });
-    fireEvent.change(screen.getByLabelText("Kennel"), { target: { value: "k4" } });
+    fireEvent.change(screen.getByLabelText("House"), { target: { value: "k4" } });
     fireEvent.change(screen.getByLabelText("Emergency contact name"), { target: { value: "Peter" } });
     fireEvent.click(screen.getByRole("button", { name: "Reserve" }));
     expect(await screen.findByText(/both the emergency contact/)).toBeTruthy();
@@ -244,19 +244,19 @@ describe("BoardingPage", function () {
     expect(screen.getByText(/full booked stay is still charged/)).toBeTruthy();
   });
 
-  it("warns, but still lets the database decide, when a kennel looks taken", async function () {
+  it("warns, but still lets the database decide, when a house looks taken", async function () {
     setup();
     await screen.findByLabelText("Check out Simba");
     fireEvent.click(screen.getByText("+ New stay"));
-    fireEvent.change(await screen.findByLabelText("Kennel"), { target: { value: "k1" } });
-    expect(await screen.findByText(/That kennel looks taken/)).toBeTruthy();
+    fireEvent.change(await screen.findByLabelText("House"), { target: { value: "k1" } });
+    expect(await screen.findByText(/That house looks taken/)).toBeTruthy();
   });
 
-  it("starts a walk-in from an available kennel already set to check in now", async function () {
+  it("starts a walk-in from an available house already set to check in now", async function () {
     setup();
     await screen.findByLabelText("Check in a pet to Cat Condo");
     fireEvent.click(screen.getByLabelText("Check in a pet to Cat Condo"));
-    expect((await screen.findByLabelText("Kennel")).value).toBe("k4");
+    expect((await screen.findByLabelText("House")).value).toBe("k4");
     expect(screen.getByRole("button", { name: "Check in" })).toBeTruthy();
   });
 
@@ -271,35 +271,35 @@ describe("BoardingPage", function () {
     await screen.findByLabelText("Maintenance on Cat Condo");
     fireEvent.click(screen.getByLabelText("Maintenance on Cat Condo"));
     await waitFor(function () { expect(rpcCall("pet_set_kennel_maintenance")[1]).toEqual({ p_id: "k4", p_maintenance: true }); });
-    fireEvent.click(screen.getByLabelText("End maintenance on Kennel B1"));
+    fireEvent.click(screen.getByLabelText("End maintenance on House B1"));
     await waitFor(function () { expect(mockRpc.mock.calls.filter(function (c) { return c[0] === "pet_set_kennel_maintenance"; }).length).toBe(2); });
   });
 
-  it("does not offer maintenance on an occupied kennel", async function () {
+  it("does not offer maintenance on an occupied house", async function () {
     setup();
     await screen.findByLabelText("Check out Simba");
     expect(screen.queryByLabelText("Maintenance on Suite 1")).toBeNull();
   });
 
-  it("adds a kennel, refusing a duplicate name locally", async function () {
+  it("adds a house, refusing a duplicate name locally", async function () {
     setup();
     await screen.findByLabelText("Check out Simba");
-    fireEvent.click(screen.getByText("+ Add kennel"));
-    fireEvent.change(await screen.findByLabelText("Kennel name"), { target: { value: " suite 1 " } });
-    fireEvent.click(screen.getByRole("button", { name: "Add kennel" }));
-    expect(await screen.findByText("You already have a kennel with that name.")).toBeTruthy();
+    fireEvent.click(screen.getByText("+ Add house"));
+    fireEvent.change(await screen.findByLabelText("House name"), { target: { value: " suite 1 " } });
+    fireEvent.click(screen.getByRole("button", { name: "Add house" }));
+    expect(await screen.findByText("You already have a house with that name.")).toBeTruthy();
     expect(mockRpc).not.toHaveBeenCalled();
-    fireEvent.change(screen.getByLabelText("Kennel name"), { target: { value: "Suite 2" } });
+    fireEvent.change(screen.getByLabelText("House name"), { target: { value: "Suite 2" } });
     fireEvent.change(screen.getByLabelText("Type"), { target: { value: "Deluxe suite" } });
-    fireEvent.click(screen.getByRole("button", { name: "Add kennel" }));
+    fireEvent.click(screen.getByRole("button", { name: "Add house" }));
     await waitFor(function () { expect(rpcCall("pet_save_kennel")[1]).toEqual({ p_id: null, p_name: "Suite 2", p_kind: "Deluxe suite", p_notes: "" }); });
   });
 
-  it("explains why a kennel with history can't be deleted", async function () {
+  it("explains why a house with history can't be deleted", async function () {
     setup({ rpcError: "KENNEL_HAS_STAYS" });
-    await screen.findByLabelText("Delete kennel Kennel A1");
-    fireEvent.click(screen.getByLabelText("Delete kennel Kennel A1"));
-    fireEvent.click(await screen.findByRole("button", { name: "Delete kennel" }));
+    await screen.findByLabelText("Delete house House A1");
+    fireEvent.click(screen.getByLabelText("Delete house House A1"));
+    fireEvent.click(await screen.findByRole("button", { name: "Delete house" }));
     expect(await screen.findByText(/stay history, so it can't be deleted/)).toBeTruthy();
   });
 

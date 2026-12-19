@@ -151,7 +151,7 @@ export function bookingStats(bookings, staffNames) {
 // ---- boarding ----
 // Kennel-days used in the period / (kennels x days). Cancelled stays are ignored. Kennel
 // maintenance is only known as of today, so every kennel counts toward capacity.
-export function boardingStats(stays, kennels, fromKey, toKey) {
+export function boardingStats(stays, houses, fromKey, toKey) {
   var days = daysBetween(fromKey, toKey);
   var used = 0; var staysTouching = 0;
   (stays || []).forEach(function (s) {
@@ -160,7 +160,7 @@ export function boardingStats(stays, kennels, fromKey, toKey) {
     for (var k = fromKey; k < toKey; k = addDaysKey(k, 1)) if (occupiesDay(s, k)) hit += 1;
     if (hit > 0) { used += hit; staysTouching += 1; }
   });
-  var capacity = (kennels || []).length * days;
+  var capacity = (houses || []).length * days;
   return { kennelDays: used, stays: staysTouching, capacity: capacity, occupancyPct: capacity > 0 ? Math.round((used / capacity) * 100) : 0 };
 }
 
