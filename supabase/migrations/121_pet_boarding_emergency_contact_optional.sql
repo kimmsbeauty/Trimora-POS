@@ -34,6 +34,8 @@ as $$
            E'[\u00A0\u1680\u180E\u2000-\u200F\u2028-\u202F\u205F-\u2064\u3000\uFEFF[:cntrl:]]', ' ', 'g'),
            E'\\s+', ' ', 'g')), '')
 $$;
+revoke execute on function public.pet_clean_text(text) from public, anon;
+grant execute on function public.pet_clean_text(text) to authenticated;
 
 do $$
 declare c record;
