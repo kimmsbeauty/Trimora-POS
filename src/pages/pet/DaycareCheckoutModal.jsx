@@ -11,16 +11,18 @@
 // The booked visit is always charged; late-pickup hours appear only if the business switched that rule on,
 // and staff can reduce them (never raise).
 import React, { useEffect, useRef, useState } from "react";
-import { dbRpcAuth } from "../../lib/db";
+import { db, dbRpcAuth } from "../../lib/db";
 import { fmt } from "../../lib/utils";
 import { MUTED_FG, FOREGROUND } from "./theme";
 import { newIdempotencyKey } from "./invoiceData";
 import { PLAN_LABELS, timeLabel, clampLateHours, previewTotals, daycareErrorMessage, durationLabel, localToInstant, instantToLocal, validateCheckoutTimes } from "./daycareData";
+import { unbilledExtras, extrasTotal, lineTotal } from "./extrasData";
 import { Button, Field, ErrorLine, Modal, Badge, inputStyle } from "./ui";
 
 export default function DaycareCheckoutModal({ visit, petName, ownerName, onClose, onDone, onOpenInvoice }) {
   var finished = visit.status === "completed";
   var leftByDefault = visit.status === "ready-for-pickup" || finished || new Date(visit.scheduled_end).getTime() <= Date.now();
+  var xS = useState([]); var extras = xS[0]; var setExtras = xS[1];   // extra services (groom, nail clipping...) still to bill
   var infoS = useState(null); var info = infoS[0]; var setInfo = infoS[1];
   var loadS = useState("loading"); var load = loadS[0]; var setLoad = loadS[1];
   var lateS = useState("0"); var late = lateS[0]; var setLate = lateS[1];
@@ -52,9 +54,18 @@ export default function DaycareCheckoutModal({ visit, petName, ownerName, onClos
     return function () { alive.current = false; };
   }, [visit.id, pickInstant]);
 
+  // Optional: empty until migration 122 is applied.
+  useEffect(function () {
+    var live = true;
+    db("GET", "pet_visit_extras", null, "?select=*,pet_invoice_lines(id,pet_invoices(invoice_number,status))&daycare_visit_id=eq." + visit.id + "&order=created_at.asc&limit=200").then(function (r) {
+      if (live && Array.isArray(r)) setExtras(unbilledExtras(r));
+    });
+    return function () { live = false; };
+  }, [visit.id]);
+
   var hasInvoice = !!(info && info.invoice_id);
   // Billing before the pet has left never carries a late fee; the database does the same.
-  var t = info ? previewTotals(info, left ? late : 0, dType, dVal) : null;
+  var t = info ? previewTotals(info, left ? late : 0, dType, dVal, extrasTotal(extras)) : null;
   var recordOnly = hasInvoice && !finished; // billed earlier; this visit only needs its pick-up recorded
 
   async function checkout() {
@@ -122,6 +133,7 @@ export default function DaycareCheckoutModal({ visit, petName, ownerName, onClos
               <div style={{ display: "grid", gridTemplateColumns: "1fr auto", gap: 6, fontSize: 14 }}>
                 <span>{info.service_name} {info.plan === "hourly" ? "× " + info.units + (info.units === 1 ? " hour" : " hours") : ""} @ {fmt(info.unit_price)}</span><span>{fmt(t.base)}</span>
                 {left && info.late_hours > 0 ? <><span>{t.lateHours} late {t.lateHours === 1 ? "hour" : "hours"} × {fmt(info.late_unit_price)}</span><span>{fmt(t.lateTotal)}</span></> : null}
+                {extras.map(function (x) { return <React.Fragment key={x.id}><span>{x.description} × {x.quantity}</span><span>{fmt(lineTotal(x))}</span></React.Fragment>; })}
                 {t.discount > 0 ? <><span>Discount</span><span>- {fmt(t.discount)}</span></> : null}
                 <strong>Total</strong><strong>{fmt(t.total)}</strong>
               </div>

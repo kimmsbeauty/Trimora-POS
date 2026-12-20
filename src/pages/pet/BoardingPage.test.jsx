@@ -41,6 +41,7 @@ function setup(opts) {
     var map = {
       pet_kennels: opts.kennels || KENNELS, pet_boarding_stays: opts.stays || STAYS, customers: CUSTOMERS, pet_pets: PETS,
       pet_vaccinations: opts.vaccs || [], pet_services: SERVICES, pet_customer_profiles: opts.profiles || [], pet_invoices: opts.invoices === undefined ? [] : opts.invoices,
+      pet_visit_extras: opts.extras === undefined ? [] : opts.extras,   // null = migration 122 not applied yet
     };
     if (map[table] === null) return Promise.resolve(null);
     return Promise.resolve(map[table] || []);
@@ -62,6 +63,21 @@ describe("BoardingPage", function () {
     expect(screen.getByText("Two cups, 8am", { exact: false })).toBeTruthy();
     expect(screen.getByLabelText("Check in Rex")).toBeTruthy();
     expect(screen.getByText(/est\. /)).toBeTruthy();
+  });
+
+  it("offers Services (extra groom, nail clipping...) on a current guest, with a count, and opens the services screen", async function () {
+    setup({ extras: [{ id: "x1", stay_id: "s1" }, { id: "x2", stay_id: "s1" }] });
+    var btn = await screen.findByRole("button", { name: "Services for Simba" });
+    expect(btn.textContent).toBe("Services (2)");
+    fireEvent.click(btn);
+    expect(await screen.findByText("Services for Simba")).toBeTruthy();
+  });
+
+  it("hides Services until migration 122 is in place, and the rest of the page is unchanged", async function () {
+    setup({ extras: null });
+    await screen.findByLabelText("Check out Simba");
+    expect(screen.queryByRole("button", { name: "Services for Simba" })).toBeNull();
+    expect(screen.getByLabelText("Check in Rex")).toBeTruthy();
   });
 
   it("shows an error with retry, not an empty page, when loading fails", async function () {

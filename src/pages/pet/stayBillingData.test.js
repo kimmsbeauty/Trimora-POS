@@ -34,3 +34,12 @@ describe("stayBillingData", function () {
     expect(stayBillingErrorMessage("whatever")).toMatch(/Couldn't create the invoice/);
   });
 });
+
+describe("extra services in the stay preview (migration 122)", function () {
+  it("add to the subtotal before the discount, like the database does", function () {
+    expect(previewTotals({ nights: 2, rate: 1500, lateDays: 0, maxLateDays: 0, extrasTotal: 1800 })).toMatchObject({ subtotal: 4800, extrasTotal: 1800, total: 4800 });
+    expect(previewTotals({ nights: 2, rate: 1500, lateDays: 0, maxLateDays: 0, extrasTotal: 1800, discountType: "percent", discountValue: 10 })).toMatchObject({ discount: 480, total: 4320 });
+    expect(previewTotals({ nights: 2, rate: 1500, lateDays: 0, maxLateDays: 0 }).extrasTotal).toBe(0);
+    expect(previewTotals({ nights: 2, rate: 1500, lateDays: 0, maxLateDays: 0, extrasTotal: -50 }).total).toBe(3000);
+  });
+});

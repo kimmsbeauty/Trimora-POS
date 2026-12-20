@@ -18,9 +18,10 @@ import { fmt } from "../../lib/utils";
 import { MUTED_FG, MUTED, BORDER, FOREGROUND, DESTRUCTIVE } from "./theme";
 import {
   METHODS, METHOD_LABELS, STATUS_LABELS, STATUS_TONES, invoiceErrorMessage, outstanding, displayStatus, filterInvoices, summarize,
-  refundable, netPaid, hasProductLines, validateRefund, newIdempotencyKey, REFUND_PIN_REFUSED,
+  refundable, netPaid, hasProductLines, validateRefund, newIdempotencyKey, REFUND_PIN_REFUSED, canEditInvoice,
 } from "./invoiceData";
 import InvoiceDocument, { serviceDayOfIssue } from "./InvoiceDocument";
+import InvoiceEditModal from "./InvoiceEditModal";
 import ReceiptDocument from "./ReceiptDocument";
 import RefundDocument from "./RefundDocument";
 import { sortedPayments, latestPaymentId, receiptFor, sortedRefunds, refundReceiptFor } from "./receiptData";
@@ -39,6 +40,7 @@ export default function InvoicesPage({ openInvoiceId, onDetailClosed, initialSta
   var shownState = useState(PAGE); var shown = shownState[0]; var setShown = shownState[1];
   var detailState = useState(openInvoiceId || null); var detailId = detailState[0]; var setDetailId = detailState[1];
   var payState = useState({ method: "cash", amount: "", reference: "" }); var pay = payState[0]; var setPay = payState[1];
+  var editState = useState(false); var editing = editState[0]; var setEditing = editState[1];
   var voidState = useState(null); var voiding = voidState[0]; var setVoiding = voidState[1]; // {id, reason}
   var savingState = useState(false); var saving = savingState[0]; var setSaving = savingState[1];
   var errState = useState(""); var err = errState[0]; var setErr = errState[1];
@@ -67,11 +69,13 @@ export default function InvoicesPage({ openInvoiceId, onDetailClosed, initialSta
       db("GET", "pet_pets", null, "?select=id,name,species&limit=5000"),
       // Customer emails (for "Email invoice"). Optional: if this fails, sharing by email just opens a blank "To".
       db("GET", "pet_customer_profiles", null, "?select=customer_id,email&limit=2000"),
+      // Optional: null until migration 122 is applied. Then the "Edit invoice" button is simply hidden.
+      db("GET", "pet_invoice_edits", null, "?select=invoice_id&limit=1"),
     ]).then(function (res) {
       if (cancelled) return;
       // db() returns null when a request failed -- an error, not "no invoices".
       if (!res.slice(0, 3).every(Array.isArray)) { setLoadStatus("error"); return; }
-      setData({ invoices: res[0], customers: res[1], pets: res[2], profiles: Array.isArray(res[3]) ? res[3] : [] }); setLoadStatus("ready");
+      setData({ invoices: res[0], customers: res[1], pets: res[2], profiles: Array.isArray(res[3]) ? res[3] : [], editsReady: Array.isArray(res[4]) }); setLoadStatus("ready");
     });
     return function () { cancelled = true; };
   }, [tick]);
@@ -252,9 +256,13 @@ export default function InvoicesPage({ openInvoiceId, onDetailClosed, initialSta
         </div>
       )}
 
-      <Modal open={!!detail && !receiptId && !refundReceiptId} onClose={closeDetail} title={detail ? "Invoice " + detail.invoice_number : ""} width={720}
+      {editing && detail ? <InvoiceEditModal invoice={detail} onClose={function () { setEditing(false); }}
+        onSaved={function () { setEditing(false); setTick(tick + 1); }} /> : null}
+
+      <Modal open={!!detail && !receiptId && !refundReceiptId && !editing} onClose={closeDetail} title={detail ? "Invoice " + detail.invoice_number : ""} width={720}
         footer={detail ? <>
           <Button variant="ghost" onClick={closeDetail}>Close</Button>
+          {data.editsReady && canEditInvoice(detail) ? <Button variant="outline" onClick={function () { setErr(""); setEditing(true); }}>Edit invoice</Button> : null}
           {detail.status === "issued" ? <Button variant="ghost-danger" onClick={function () { setErr(""); setVoiding({ id: detail.id, reason: "" }); }}>Void invoice</Button> : null}
           {refundable(detail) > 0 ? <Button variant="ghost-danger" onClick={openRefund}>Refund</Button> : null}
           <Button variant="ghost-danger" onClick={function () { setErr(""); setDeleting({ id: detail.id, number: detail.invoice_number, typed: "", payments: (detail.pet_payments || []).length, refunds: sortedRefunds(detail).length, paid: Number(detail.amount_paid) || 0 }); }}>Delete permanently</Button>

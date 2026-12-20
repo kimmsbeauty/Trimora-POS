@@ -1,6 +1,6 @@
 import React from "react";
 import { invoiceSendConfig } from "./invoiceSend";
-import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import { render, screen, fireEvent, waitFor, cleanup } from "@testing-library/react";
 
 var mockDb = vi.fn();
 var mockRpc = vi.fn();
@@ -39,6 +39,7 @@ function setup(opts) {
     if (table === "pet_invoices") return Promise.resolve(opts.invoices || [inv()]);
     if (table === "customers") return Promise.resolve([{ id: "c1", name: "Wanjiru Kamau", phone: "0712345678" }]);
     if (table === "pet_pets") return Promise.resolve([{ id: "p1", name: "Simba", species: "Dog" }]);
+    if (table === "pet_invoice_edits") return Promise.resolve(opts.edits || null);   // null = migration 122 not applied yet
     if (table === "pet_invoice_messages") return Promise.resolve(opts.messages || []);
     if (table === "pet_customer_profiles") return Promise.resolve(opts.profiles || [{ customer_id: "c1", email: "wanjiru@example.com" }]);
     return Promise.resolve(null);
@@ -71,6 +72,29 @@ describe("InvoicesPage", function () {
     setup();
     await screen.findByText("INV-0001");
     expect(screen.getByLabelText("Filter by status").value).toBe("all");
+  });
+
+  it("hides Edit invoice until migration 122 is in place, and nothing else changes", async function () {
+    setup({ open: "i1" });
+    await screen.findByText("Full groom");
+    expect(screen.queryByRole("button", { name: "Edit invoice" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Void invoice" })).toBeTruthy();
+  });
+
+  it("offers Edit invoice on an unpaid or part-paid invoice, never on a paid, void or refunded one", async function () {
+    for (var c of [["issued", true], ["partial", true], ["paid", false], ["void", false], ["refunded", false]]) {
+      cleanup(); mockDb.mockReset(); mockRpc.mockReset();
+      setup({ open: "i1", edits: [], invoices: [inv({ status: c[0], amount_paid: c[0] === "paid" ? 3000 : c[0] === "partial" ? 1000 : 0 })] });
+      await screen.findByText("Full groom");
+      expect(!!screen.queryByRole("button", { name: "Edit invoice" })).toBe(c[1]);
+    }
+  });
+
+  it("Edit invoice opens the correction screen for that invoice", async function () {
+    setup({ open: "i1", edits: [] });
+    fireEvent.click(await screen.findByRole("button", { name: "Edit invoice" }));
+    expect(await screen.findByText("Edit invoice INV-0001")).toBeTruthy();
+    expect(screen.getByLabelText("Quantity of Full groom")).toBeTruthy();
   });
 
   it("shows an honest empty state", async function () {

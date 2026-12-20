@@ -1,6 +1,7 @@
 import {
   computeTotals, validateCheckout, paymentsSum, paymentRows, outstanding, isOverdue, displayStatus, filterInvoices, summarize,
   invoiceErrorMessage, newIdempotencyKey, refundable, netPaid, hasProductLines, validateRefund, STATUS_LABELS, REFUND_PIN_REFUSED, todayKey, bookingServiceDay,
+  canEditInvoice, editRowsFromInvoice, editTotals, validateEdit, editLinesPayload,
 } from "./invoiceData";
 
 describe("computeTotals", function () {
@@ -201,5 +202,61 @@ describe("service date (migration 120)", function () {
   it("explains the new database codes", function () {
     expect(invoiceErrorMessage("INVALID_SERVICE_DATE")).toMatch(/service date/i);
     expect(invoiceErrorMessage("BOOKING_NOT_READY")).toMatch(/cancelled or no-show/);
+  });
+});
+
+describe("correcting an invoice (migration 122)", function () {
+  var inv = { id: "i1", status: "issued", amount_paid: 0, pet_invoice_lines: [
+    { id: "b", item_id: null, description: "Nail clipping", quantity: 1, unit_price: 300, created_at: "2026-12-18T10:00:01Z" },
+    { id: "a", item_id: "it1", description: "Shampoo", quantity: 2, unit_price: 500, created_at: "2026-12-18T10:00:00Z" },
+  ] };
+  var ok = function (o) { return Object.assign({ rows: editRowsFromInvoice(inv), discountType: "amount", discountValue: "", serviceDate: "", reason: "Wrong quantity" }, o || {}); };
+
+  it("only unpaid and part-paid invoices can be edited", function () {
+    expect(canEditInvoice({ status: "issued" })).toBe(true);
+    expect(canEditInvoice({ status: "partial" })).toBe(true);
+    ["paid", "void", "refunded"].forEach(function (s) { expect(canEditInvoice({ status: s })).toBe(false); });
+    expect(canEditInvoice(null)).toBe(false);
+  });
+  it("starts from the invoice's own lines, in order, keeping their price and ids", function () {
+    var rows = editRowsFromInvoice(inv);
+    expect(rows.map(function (r) { return r.description + ":" + r.quantity + "@" + r.unit_price; })).toEqual(["Shampoo:2@500", "Nail clipping:1@300"]);
+    expect(rows[0]).toMatchObject({ line_id: "a", item_id: "it1" });
+  });
+  it("totals the way the database does", function () {
+    expect(editTotals(editRowsFromInvoice(inv), "amount", "")).toEqual({ subtotal: 1300, discount: 0, total: 1300 });
+    expect(editTotals(editRowsFromInvoice(inv), "percent", 10)).toEqual({ subtotal: 1300, discount: 130, total: 1170 });
+    expect(editTotals(editRowsFromInvoice(inv), "amount", 99999)).toEqual({ subtotal: 1300, discount: 1300, total: 0 });
+    expect(editTotals([{ quantity: "x", unit_price: 5 }], "amount", 0).subtotal).toBe(0);
+  });
+  it("accepts a sensible edit and refuses the obvious mistakes, in plain words", function () {
+    expect(validateEdit(inv, ok())).toBe("");
+    expect(validateEdit(inv, ok({ rows: [] }))).toMatch(/at least one line/);
+    var rows = editRowsFromInvoice(inv); rows[0].quantity = "0";
+    expect(validateEdit(inv, ok({ rows: rows }))).toMatch(/quantities/);
+    rows[0].quantity = "1.5"; expect(validateEdit(inv, ok({ rows: rows }))).toMatch(/quantities/);
+    expect(validateEdit(inv, ok({ discountType: "percent", discountValue: "120" }))).toMatch(/more than 100/);
+    expect(validateEdit(inv, ok({ discountValue: "-5" }))).toMatch(/negative/);
+    expect(validateEdit(inv, ok({ discountValue: "5000" }))).toMatch(/more than the subtotal/);
+    expect(validateEdit(inv, ok({ serviceDate: todayKey(new Date(Date.now() + 5 * 86400000)) }))).toMatch(/future/);
+    expect(validateEdit(inv, ok({ reason: "  " }))).toMatch(/Say why/);
+    expect(validateEdit(inv, ok({ reason: "x".repeat(201) }))).toMatch(/too long/);
+  });
+  it("will not let a part-paid invoice drop below what was already paid", function () {
+    var part = Object.assign({}, inv, { status: "partial", amount_paid: 1000 });
+    var rows = editRowsFromInvoice(part); rows[0].quantity = "1";                       // 500 + 300 = 800 < 1000
+    expect(validateEdit(part, ok({ rows: rows }))).toMatch(/already been paid/);
+    rows[0].quantity = "2";
+    expect(validateEdit(part, ok({ rows: rows }))).toBe("");
+  });
+  it("sends kept lines by id and new lines by catalogue id", function () {
+    var rows = editRowsFromInvoice(inv).concat([{ key: "n1", line_id: null, item_id: null, service_id: "svc", quantity: "2", unit_price: 800 }, { key: "n2", line_id: null, item_id: "it2", service_id: null, quantity: "1", unit_price: 400 }]);
+    expect(editLinesPayload(rows)).toEqual([{ line_id: "a", quantity: 2 }, { line_id: "b", quantity: 1 }, { service_id: "svc", quantity: 2 }, { item_id: "it2", quantity: 1 }]);
+  });
+  it("explains the new database codes", function () {
+    expect(invoiceErrorMessage("INVOICE_PAID_NOT_EDITABLE")).toMatch(/fully paid/);
+    expect(invoiceErrorMessage("INVOICE_NOT_EDITABLE")).toMatch(/void or refunded/);
+    expect(invoiceErrorMessage("EDIT_BELOW_PAID")).toMatch(/already been paid/);
+    expect(invoiceErrorMessage("REASON_REQUIRED")).toBe("Enter a reason.");
   });
 });

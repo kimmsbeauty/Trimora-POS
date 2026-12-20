@@ -2,8 +2,8 @@ import React from "react";
 import { render, screen, waitFor, fireEvent } from "@testing-library/react";
 import "@testing-library/jest-dom/vitest";
 
-var mockRpc = vi.fn();
-vi.mock("../../lib/db", function () { return { db: vi.fn(function () { return Promise.resolve([]); }), dbRpcAuth: function () { return mockRpc.apply(null, arguments); } }; });
+var mockRpc = vi.fn(); var mockDb = vi.fn(function () { return Promise.resolve([]); });
+vi.mock("../../lib/db", function () { return { db: function () { return mockDb.apply(null, arguments); }, dbRpcAuth: function () { return mockRpc.apply(null, arguments); } }; });
 import DaycareCheckoutModal from "./DaycareCheckoutModal";
 
 function iso(offsetMin) { return new Date(Date.now() + offsetMin * 60000).toISOString(); }
@@ -25,6 +25,24 @@ function setup(v, bill) {
   return onDone;
 }
 function checkoutCall() { return mockRpc.mock.calls.filter(function (c) { return c[0] === "pet_daycare_checkout"; })[0]; }
+
+describe("DaycareCheckoutModal: extra services (migration 122)", function () {
+  it("includes unbilled extra services in the total and lists them, and ignores ones already on an invoice", async function () {
+    mockDb.mockImplementation(function (m, table) {
+      if (table === "pet_visit_extras") return Promise.resolve([
+        { id: "x1", description: "Nail clipping", quantity: 2, unit_price: 300, pet_invoice_lines: null },
+        { id: "x2", description: "Full groom", quantity: 1, unit_price: 1500, pet_invoice_lines: { id: "l", pet_invoices: { invoice_number: "INV-0003", status: "issued" } } },
+      ]);
+      return Promise.resolve([]);
+    });
+    setup(visit("booked"));
+    await screen.findByRole("button", { name: "Check out & invoice" });
+    expect(await screen.findByText("Nail clipping × 2")).toBeInTheDocument();
+    expect(screen.queryByText("Full groom × 1")).toBeNull();
+    expect(screen.getAllByText(/2,600|2600/).length).toBeGreaterThan(0);          // 2000 booked + 600 nails
+    mockDb.mockImplementation(function () { return Promise.resolve([]); });
+  });
+});
 
 describe("DaycareCheckoutModal: billing at any stage with real times", function () {
   it("bills a past visit that was never checked in, sending the real drop-off and pick-up", async function () {

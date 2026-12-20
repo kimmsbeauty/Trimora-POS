@@ -5,14 +5,16 @@
 // discount, then pet_invoice_stay creates the invoice from the rate saved on the stay. Policy: the
 // full booked stay is always charged; each late day is one extra night.
 import React, { useEffect, useRef, useState } from "react";
-import { dbRpcAuth } from "../../lib/db";
+import { db, dbRpcAuth } from "../../lib/db";
 import { fmt } from "../../lib/utils";
 import { MUTED_FG, FOREGROUND } from "./theme";
 import { newIdempotencyKey } from "./invoiceData";
 import { clampLateDays, previewTotals, stayBillingErrorMessage } from "./stayBillingData";
+import { unbilledExtras, extrasTotal, lineTotal } from "./extrasData";
 import { Button, Field, ErrorLine, Modal, Badge, inputStyle } from "./ui";
 
 export default function StayInvoiceModal({ stay, petName, ownerName, onClose, onCreated }) {
+  var xS = useState([]); var extras = xS[0]; var setExtras = xS[1];   // extra services (groom, nail clipping...) still to bill
   var infoS = useState(null); var info = infoS[0]; var setInfo = infoS[1];
   var loadS = useState("loading"); var load = loadS[0]; var setLoad = loadS[1]; // loading | ready | error
   var lateS = useState("0"); var late = lateS[0]; var setLate = lateS[1];
@@ -33,10 +35,14 @@ export default function StayInvoiceModal({ stay, petName, ownerName, onClose, on
       if (res.error || !row) { setErr(stayBillingErrorMessage(res && res.error)); setLoad("error"); return; }
       setInfo(row); setLate(String(row.late_days)); setLoad("ready");
     });
+    // Optional: empty until migration 122 is applied.
+    db("GET", "pet_visit_extras", null, "?select=*,pet_invoice_lines(id,pet_invoices(invoice_number,status))&stay_id=eq." + stay.id + "&order=created_at.asc&limit=200").then(function (r) {
+      if (alive.current && Array.isArray(r)) setExtras(unbilledExtras(r));
+    });
     return function () { alive.current = false; };
   }, [stay.id]);
 
-  var t = info ? previewTotals({ nights: info.nights, rate: info.nightly_rate, lateDays: late, maxLateDays: info.late_days, discountType: dType, discountValue: dVal }) : null;
+  var t = info ? previewTotals({ nights: info.nights, rate: info.nightly_rate, lateDays: late, maxLateDays: info.late_days, extrasTotal: extrasTotal(extras), discountType: dType, discountValue: dVal }) : null;
 
   async function create() {
     setBusy(true); setErr("");
@@ -74,6 +80,7 @@ export default function StayInvoiceModal({ stay, petName, ownerName, onClose, on
           <div style={{ display: "grid", gridTemplateColumns: "1fr auto", gap: 6, fontSize: 14 }}>
             <span>{info.nights} {info.nights === 1 ? "night" : "nights"} x {fmt(info.nightly_rate)}</span><span>{fmt(t.nightsTotal)}</span>
             {info.late_days > 0 ? <><span>{t.lateDays} late {t.lateDays === 1 ? "day" : "days"} x {fmt(info.nightly_rate)}</span><span>{fmt(t.lateTotal)}</span></> : null}
+            {extras.map(function (x) { return <React.Fragment key={x.id}><span>{x.description} × {x.quantity}</span><span>{fmt(lineTotal(x))}</span></React.Fragment>; })}
             {t.discount > 0 ? <><span>Discount</span><span>- {fmt(t.discount)}</span></> : null}
             <strong>Total</strong><strong>{fmt(t.total)}</strong>
           </div>

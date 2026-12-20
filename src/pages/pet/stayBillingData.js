@@ -16,11 +16,12 @@ export function previewTotals(input) {
   var nights = Math.max(1, Math.floor(Number(input.nights) || 0));
   var rate = Math.max(0, Math.floor(Number(input.rate) || 0));
   var late = clampLateDays(input.lateDays, input.maxLateDays);
-  var subtotal = (nights + late) * rate;
+  var extras = Math.max(0, Math.floor(Number(input.extrasTotal) || 0));   // extra services added to the stay (groom, nail clipping...)
+  var subtotal = (nights + late) * rate + extras;
   var discount = 0;
   if (input.discountType === "percent") discount = Math.round(subtotal * Math.min(100, Math.max(0, Number(input.discountValue) || 0)) / 100);
   else discount = Math.min(subtotal, Math.max(0, Math.floor(Number(input.discountValue) || 0)));
-  return { nightsTotal: nights * rate, lateTotal: late * rate, subtotal: subtotal, discount: discount, total: subtotal - discount, lateDays: late };
+  return { nightsTotal: nights * rate, lateTotal: late * rate, extrasTotal: extras, subtotal: subtotal, discount: discount, total: subtotal - discount, lateDays: late };
 }
 
 // A stay that can be billed from the "to invoice" list: on site (invoice before check-out) or checked out, has a rate

@@ -2,8 +2,8 @@ import React from "react";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { vi } from "vitest";
 
-var mockRpc = vi.fn();
-vi.mock("../../lib/db", function () { return { dbRpcAuth: function () { return mockRpc.apply(null, arguments); } }; });
+var mockRpc = vi.fn(); var mockDb = vi.fn(function () { return Promise.resolve([]); });
+vi.mock("../../lib/db", function () { return { db: function () { return mockDb.apply(null, arguments); }, dbRpcAuth: function () { return mockRpc.apply(null, arguments); } }; });
 
 import StayInvoiceModal from "./StayInvoiceModal";
 
@@ -27,6 +27,21 @@ describe("StayInvoiceModal", function () {
     expect(screen.getByText(/3 late days x/)).toBeTruthy();
     expect(screen.getByLabelText(/Late days to charge/).value).toBe("3");
     expect(screen.getByText(/full booked stay is always charged/)).toBeTruthy();
+  });
+
+  it("includes unbilled extra services (groom, nail clipping) in the total and lists them", async function () {
+    mockDb.mockImplementation(function (m, table) {
+      if (table === "pet_visit_extras") return Promise.resolve([
+        { id: "x1", description: "Nail clipping", quantity: 2, unit_price: 300, pet_invoice_lines: null },
+        { id: "x2", description: "Full groom", quantity: 1, unit_price: 1500, pet_invoice_lines: { id: "l", pet_invoices: { invoice_number: "INV-0003", status: "paid" } } },
+      ]);
+      return Promise.resolve([]);
+    });
+    mount();
+    expect(await screen.findByText("Nail clipping × 2")).toBeTruthy();
+    expect(screen.queryByText("Full groom × 1")).toBeNull();
+    expect(screen.getAllByText(/14,600|14600/).length).toBeGreaterThan(0);        // 8000 nights + 6000 late + 600 nails
+    mockDb.mockImplementation(function () { return Promise.resolve([]); });
   });
 
   it("sends the late days staff chose and never more than the database allows", async function () {

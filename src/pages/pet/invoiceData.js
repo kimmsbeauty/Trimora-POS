@@ -47,6 +47,10 @@ var ERROR_TEXT = {
   PARTIAL_INVOICE_FULL_REFUND_ONLY: "This invoice is only part paid, so it can only be refunded in full.",
   RETURN_STOCK_NEEDS_FULL_REFUND: "Products can only be put back into stock on the refund that completes the invoice.",
   DUPLICATE_REFUND_REFERENCE: "A refund with that reference has already been recorded.",
+  INVOICE_PAID_NOT_EDITABLE: "This invoice is fully paid, so it can't be edited. Refund it to correct an amount, or bill an extra service on a new invoice.",
+  INVOICE_NOT_EDITABLE: "A void or refunded invoice can't be edited.",
+  EDIT_BELOW_PAID: "That would bring the invoice below what has already been paid. Refund the difference instead.",
+  SERVICE_SPECIES_MISMATCH: "One of the chosen services isn't offered for this kind of pet.",
   IDEMPOTENCY_CONFLICT: "This refund request doesn't match an earlier one. Close this window and start again.",
 };
 export var REFUND_PIN_REFUSED = "That admin PIN wasn't accepted. After 5 wrong tries it is locked for 15 minutes.";
@@ -180,4 +184,61 @@ export function todayKey(now) { return EAT_DAY.format(now || new Date()); }
 export function bookingServiceDay(startsAt, now) {
   var day = EAT_DAY.format(new Date(startsAt)); var t = todayKey(now);
   return day > t ? t : day;
+}
+
+// ---- Correcting an invoice that was already prepared (migration 122, pet_edit_invoice) ----
+
+// Only an unpaid or part-paid invoice can be edited. A fully paid one would earn loyalty points twice and rewrite money
+// that was taken, so it is refunded (or the extra is billed separately) instead.
+export function canEditInvoice(inv) { return !!inv && (inv.status === "issued" || inv.status === "partial"); }
+
+// The editable rows start as the invoice's own lines (they keep the price they had); catalogue rows are added later.
+export function editRowsFromInvoice(inv) {
+  return ((inv && inv.pet_invoice_lines) || []).slice().sort(function (a, b) {
+    return String(a.created_at || "").localeCompare(String(b.created_at || "")) || String(a.id).localeCompare(String(b.id));
+  }).map(function (l) {
+    return { key: l.id, line_id: l.id, item_id: l.item_id || null, service_id: null, description: l.description, unit_price: Number(l.unit_price) || 0, quantity: String(l.quantity) };
+  });
+}
+
+// Total of the edit as the database will compute it: whole shillings, the discount never above the subtotal.
+export function editTotals(rows, discountType, discountValue) {
+  var subtotal = (rows || []).reduce(function (sum, r) {
+    var q = Math.floor(Number(r.quantity)); if (!isFinite(q) || q < 0) q = 0;
+    return sum + q * (Number(r.unit_price) || 0);
+  }, 0);
+  var dv = Number(discountValue) || 0;
+  var discount = discountType === "percent" ? Math.round(subtotal * Math.min(100, Math.max(0, dv)) / 100) : Math.min(subtotal, Math.max(0, Math.floor(dv)));
+  return { subtotal: subtotal, discount: discount, total: subtotal - discount };
+}
+
+// "" when the edit can be saved, otherwise a plain message.
+export function validateEdit(inv, form) {
+  var rows = form.rows || [];
+  if (!rows.length) return "An invoice needs at least one line. To cancel it, void it instead.";
+  if (rows.length > 40) return "An invoice can have at most 40 lines.";
+  for (var i = 0; i < rows.length; i++) {
+    var q = Number(rows[i].quantity);
+    if (!isFinite(q) || Math.floor(q) !== q || q < 1 || q > 100) return "Check the quantities: whole numbers from 1 to 100.";
+  }
+  var dv = form.discountValue === "" || form.discountValue == null ? 0 : Number(form.discountValue);
+  if (!isFinite(dv) || dv < 0) return "The discount can't be negative.";
+  if (form.discountType === "percent" && dv > 100) return "A percent discount can't be more than 100.";
+  var t = editTotals(rows, form.discountType, form.discountValue);
+  if (form.discountType !== "percent" && dv > t.subtotal) return "The discount can't be more than the subtotal.";
+  if (inv && t.total < (Number(inv.amount_paid) || 0)) return "That would bring the invoice below what has already been paid (" + (Number(inv.amount_paid) || 0) + "). Refund the difference instead.";
+  if (form.serviceDate && form.serviceDate > todayKey()) return "The service date can't be in the future.";
+  if (!String(form.reason || "").trim()) return "Say why you are correcting this invoice.";
+  if (String(form.reason).trim().length > 200) return "The reason is too long (200 characters at most).";
+  return "";
+}
+
+// Rows -> the p_lines array the database expects: kept lines by id, new ones by catalogue id.
+export function editLinesPayload(rows) {
+  return rows.map(function (r) {
+    var q = Number(r.quantity);
+    if (r.line_id) return { line_id: r.line_id, quantity: q };
+    if (r.item_id) return { item_id: r.item_id, quantity: q };
+    return { service_id: r.service_id, quantity: q };
+  });
 }

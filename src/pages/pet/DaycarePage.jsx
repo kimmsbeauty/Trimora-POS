@@ -16,6 +16,7 @@ import {
   durationLabel, dashboardCounts, planOptions, emptyVisit, validateVisit, isBillable, billLabel, validateLog, daycareErrorMessage, unitsFor,
 } from "./daycareData";
 import DaycareCheckoutModal from "./DaycareCheckoutModal";
+import VisitExtrasModal from "./VisitExtrasModal";
 import { PageHeader, Card, Button, Field, Badge, Modal, ErrorLine, EmptyState, inputStyle } from "./ui";
 
 function addDay(key, n) { var d = new Date(key + "T12:00:00+03:00"); d.setUTCDate(d.getUTCDate() + n); return dayKey(d); }
@@ -33,7 +34,9 @@ async function fetchAll() {
   for (var i = 0; i < res.length; i++) if (!Array.isArray(res[i])) return null;
   var staff = await db("GET", "staff", null, "?select=id,name,active&order=name.asc");
   var inv = await db("GET", "pet_invoices", null, "?select=id,daycare_visit_id,invoice_number,status,total,amount_paid&daycare_visit_id=not.is.null&status=neq.void&limit=3000");
-  return { settings: res[0][0] || null, visits: res[1], customers: res[2], pets: res[3], vaccs: res[4], services: res[5],
+  // Extra services (groom, nail clipping...) on visits. Null until migration 122 is applied: then the "Services" button is hidden.
+  var visitExtras = await db("GET", "pet_visit_extras", null, "?select=id,daycare_visit_id&daycare_visit_id=not.is.null&limit=5000");
+  return { extras: Array.isArray(visitExtras) ? visitExtras : null, settings: res[0][0] || null, visits: res[1], customers: res[2], pets: res[3], vaccs: res[4], services: res[5],
     staff: Array.isArray(staff) ? staff.filter(function (s) { return s.active !== false; }) : [], invoices: Array.isArray(inv) ? inv : [] };
 }
 
@@ -55,6 +58,7 @@ export default function DaycarePage({ canEdit, onOpenInvoice }) {
   var nowS = useState(new Date()); var now = nowS[0]; var setNow = nowS[1];
   var formS = useState(null); var form = formS[0]; var setForm = formS[1]; // {mode, id, draft}
   var detailS = useState(null); var detailId = detailS[0]; var setDetailId = detailS[1];
+  var xS = useState(null); var extrasVisit = xS[0]; var setExtrasVisit = xS[1];
   var coS = useState(null); var checkoutVisit = coS[0]; var setCheckoutVisit = coS[1];
   var busyS = useState(false); var busy = busyS[0]; var setBusy = busyS[1];
   var errS = useState(""); var err = errS[0]; var setErr = errS[1];
@@ -291,16 +295,20 @@ export default function DaycarePage({ canEdit, onOpenInvoice }) {
         onStep={function (to) { return step(detail, to); }}
         onEdit={function () { setDetailId(null); openEdit(detail); setForm(function (f) { return Object.assign({}, f, { status: detail.status }); }); }}
         onCheckout={function () { setDetailId(null); setCheckoutVisit(detail); }}
+        extrasCount={data.extras ? data.extras.filter(function (r) { return r.daycare_visit_id === detail.id; }).length : null}
+        onExtras={function () { setDetailId(null); setExtrasVisit(detail); }}
         onOpenInvoice={onOpenInvoice}
         onLog={function (args) { return run("pet_daycare_add_log", Object.assign({ p_visit_id: detail.id }, args), "Care record added."); }} /> : null}
 
+      {extrasVisit ? <VisitExtrasModal kind="daycare" source={extrasVisit} pet={petById[extrasVisit.pet_id]} petName={pname(extrasVisit)} ownerName={oname(extrasVisit)}
+        onClose={function () { setExtrasVisit(null); }} onChanged={refresh} /> : null}
       {checkoutVisit ? <DaycareCheckoutModal visit={checkoutVisit} petName={pname(checkoutVisit)} ownerName={oname(checkoutVisit)}
         onClose={function () { setCheckoutVisit(null); }} onDone={function () { refresh(); setFlash("Saved."); }} onOpenInvoice={function (id) { setCheckoutVisit(null); onOpenInvoice(id); }} /> : null}
     </div>
   );
 }
 
-function VisitDetail({ v, pet, owner, staffById, invoice, vaccOverdue, now, grace, busy, err, onClose, onStep, onEdit, onCheckout, onOpenInvoice, onLog }) {
+function VisitDetail({ v, pet, owner, staffById, invoice, vaccOverdue, now, grace, busy, err, onClose, onStep, onEdit, onCheckout, onOpenInvoice, onLog, extrasCount, onExtras }) {
   var logsS = useState(null); var logs = logsS[0]; var setLogs = logsS[1];
   var draftS = useState({ kind: "feeding", details: "", medication_name: "", dose: "" }); var draft = draftS[0]; var setDraft = draftS[1];
   var lerrS = useState(""); var lerr = lerrS[0]; var setLerr = lerrS[1];
@@ -325,6 +333,7 @@ function VisitDetail({ v, pet, owner, staffById, invoice, vaccOverdue, now, grac
         {v.status === "booked" ? <><Button variant="ghost-danger" disabled={busy} onClick={function () { setConfirm("cancelled"); }}>Cancel booking</Button><Button variant="ghost-danger" disabled={busy} onClick={function () { setConfirm("no-show"); }}>No-show</Button></> : null}
         {v.status === "booked" || present ? <Button variant="outline" disabled={busy} onClick={onEdit}>Edit</Button> : null}
         {next ? <Button disabled={busy} onClick={function () { onStep(next.to); }}>{next.label}</Button> : null}
+        {extrasCount !== null && v.status !== "cancelled" && v.status !== "no-show" ? <Button variant="outline" disabled={busy} onClick={onExtras}>{"Services" + (extrasCount ? " (" + extrasCount + ")" : "")}</Button> : null}
         {isBillable(v, !!invoice) ? <Button variant={v.status === "ready-for-pickup" ? undefined : "outline"} disabled={busy} onClick={onCheckout}>{billLabel(v, !!invoice)}</Button> : null}
         {invoice ? <Button variant="outline" onClick={function () { onOpenInvoice(invoice.id); }}>Open invoice {invoice.invoice_number}</Button> : null}
       </>}>

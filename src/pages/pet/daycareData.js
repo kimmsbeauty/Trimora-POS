@@ -129,14 +129,15 @@ export function clampLateHours(v, max) {
 }
 
 // Preview of pet_daycare_checkout's maths (the database recomputes; this only shows the staff member).
-export function previewTotals(info, lateHours, discountType, discountValue) {
+export function previewTotals(info, lateHours, discountType, discountValue, extrasTotal) {
   var base = Number(info.units) * Number(info.unit_price);
   var late = clampLateHours(lateHours, info.late_hours);
   var lateTotal = late * Number(info.late_unit_price || 0);
-  var sub = base + lateTotal;
+  var extras = Math.max(0, Math.floor(Number(extrasTotal) || 0));   // extra services added to the visit (groom, nail clipping...)
+  var sub = base + lateTotal + extras;
   var dv = Number(discountValue) || 0;
   var discount = discountType === "percent" ? Math.round(sub * Math.min(Math.max(dv, 0), 100) / 100) : Math.min(Math.max(Math.floor(dv), 0), sub);
-  return { base: base, lateHours: late, lateTotal: lateTotal, subtotal: sub, discount: discount, total: sub - discount };
+  return { base: base, lateHours: late, lateTotal: lateTotal, extrasTotal: extras, subtotal: sub, discount: discount, total: sub - discount };
 }
 
 var ERROR_TEXT = {

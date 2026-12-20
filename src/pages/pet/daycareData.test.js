@@ -144,3 +144,13 @@ describe("drop-off before pick-up, any day (migration 120)", function () {
     expect(billLabel({ status: "in-daycare" }, true)).toBe("Record pick-up");
   });
 });
+
+describe("extra services in the daycare preview (migration 122)", function () {
+  var info = { units: 1, unit_price: 2000, late_hours: 2, late_unit_price: 300 };
+  it("add to the subtotal before the discount", function () {
+    expect(previewTotals(info, 0, "amount", 0, 1800)).toMatchObject({ extrasTotal: 1800, subtotal: 3800, total: 3800 });
+    expect(previewTotals(info, 2, "amount", 0, 300).total).toBe(2000 + 600 + 300);
+    expect(previewTotals(info, 0, "percent", 10, 1000).total).toBe(2700);
+    expect(previewTotals(info, 0, "amount", 0).extrasTotal).toBe(0);
+  });
+});

@@ -166,6 +166,9 @@ var KNOWN_CLIENT_QUERIED_SALON_SCOPED_TABLES = [
   "pet_daycare_settings", // added with migration 114 -- daycare capacity/rates mapping; READ-ONLY for the client (database function).
   "pet_daycare_visits", // ditto -- daycare visits; read-only, written only by pet_daycare_* functions.
   "pet_daycare_care_logs", // ditto -- append-only care log; read-only for the client.
+  "pet_visit_extras", // added with migration 122 -- extra services (groom, nail clipping) on a stay or daycare visit; salon_id on the
+                      // row; READ-ONLY for the client (written by pet_add_visit_extra / pet_remove_visit_extra).
+  "pet_invoice_edits", // ditto -- before/after history of invoice corrections; append-only, read-only for the client.
   "salon_phone_numbers", // added with migration 117 -- business phone numbers shown on invoices;
                          // salon_id + select-only policy; written only by salon_save_phone_numbers().
 ];

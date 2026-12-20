@@ -23,6 +23,7 @@ import {
 } from "./boardingData";
 import { cleanContactText, MAX_CONTACT_NUMBER } from "./contactText";
 import StayInvoiceModal from "./StayInvoiceModal";
+import VisitExtrasModal from "./VisitExtrasModal";
 import { stayNeedsInvoice } from "./stayBillingData";
 import { PageHeader, Card, Button, Field, Badge, Modal, ErrorLine, EmptyState, inputStyle } from "./ui";
 
@@ -51,7 +52,9 @@ async function fetchAll() {
   var profiles = await db("GET", "pet_customer_profiles", null, "?select=customer_id,emergency_contact_name,emergency_contact_phone&limit=5000");
   // Which stays already have a live invoice. Null until migration 107 is applied: then billing is simply hidden.
   var stayInvoices = await db("GET", "pet_invoices", null, "?select=stay_id&stay_id=not.is.null&status=not.in.(void,refunded)&limit=5000");
-  return { stayInvoices: Array.isArray(stayInvoices) ? stayInvoices : null, kennels: res[0], stays: res[1], customers: res[2], pets: res[3], vaccs: res[4], services: res[5], profiles: Array.isArray(profiles) ? profiles : [] };
+  // Extra services (groom, nail clipping...) on stays. Null until migration 122 is applied: then the "Services" button is hidden.
+  var stayExtras = await db("GET", "pet_visit_extras", null, "?select=id,stay_id&stay_id=not.is.null&limit=5000");
+  return { stayExtras: Array.isArray(stayExtras) ? stayExtras : null, stayInvoices: Array.isArray(stayInvoices) ? stayInvoices : null, kennels: res[0], stays: res[1], customers: res[2], pets: res[3], vaccs: res[4], services: res[5], profiles: Array.isArray(profiles) ? profiles : [] };
 }
 
 export default function BoardingPage({ canEdit }) {
@@ -61,6 +64,7 @@ export default function BoardingPage({ canEdit }) {
   var stayFormState = useState(null); var stayForm = stayFormState[0]; var setStayForm = stayFormState[1]; // {mode, id, draft}
   var kennelFormState = useState(null); var kennelForm = kennelFormState[0]; var setKennelForm = kennelFormState[1]; // {id, draft}
   var confirmState = useState(null); var confirm = confirmState[0]; var setConfirm = confirmState[1]; // {kind, stay?, house?}
+  var xState = useState(null); var extrasStay = xState[0]; var setExtrasStay = xState[1];
   var billState = useState(null); var billStay = billState[0]; var setBillStay = billState[1];
   var busyState = useState(false); var busy = busyState[0]; var setBusy = busyState[1];
   var errState = useState(""); var err = errState[0]; var setErr = errState[1];
@@ -99,6 +103,9 @@ export default function BoardingPage({ canEdit }) {
   var boardingServices = data.services.filter(function (s) { return s.category === "Boarding" && s.active; });
   var counts = kennelCounts(houses, stays, today);
   var arrivals = upcomingArrivals(stays, today);
+  var extrasReady = !!data.stayExtras;
+  var extraCount = {}; (data.stayExtras || []).forEach(function (r) { extraCount[r.stay_id] = (extraCount[r.stay_id] || 0) + 1; });
+  function servicesLabel(stay) { return "Services" + (extraCount[stay.id] ? " (" + extraCount[stay.id] + ")" : ""); }
   var billingReady = !!data.stayInvoices;
   var invoicedIds = {}; (data.stayInvoices || []).forEach(function (r) { invoicedIds[r.stay_id] = true; });
   var toInvoice = billingReady ? stays.filter(function (x) { return stayNeedsInvoice(x, invoicedIds); })
@@ -265,8 +272,10 @@ export default function BoardingPage({ canEdit }) {
                 </div>
                 <div style={{ display: "flex", flexWrap: "wrap", gap: 4, padding: "8px 12px", borderTop: "1px solid " + BORDER, justifyContent: "flex-end" }}>
                   {cur ? <Button size="sm" variant="outline" ariaLabel={"Check out " + petName(cur.pet_id)} onClick={function () { setErr(""); setConfirm({ kind: "checkout", stay: cur }); }}>Check out</Button> : null}
+                  {cur && extrasReady ? <Button size="sm" variant="outline" ariaLabel={"Services for " + petName(cur.pet_id)} onClick={function () { setErr(""); setExtrasStay(cur); }}>{servicesLabel(cur)}</Button> : null}
                   {cur ? <Button size="sm" variant="ghost" ariaLabel={"Edit stay for " + petName(cur.pet_id)} onClick={function () { openEditStay(cur); }}>Edit</Button> : null}
                   {!cur && nxt ? <Button size="sm" variant="outline" ariaLabel={"Check in " + petName(nxt.pet_id)} onClick={function () { setErr(""); setConfirm({ kind: "checkin", stay: nxt }); }}>Check in</Button> : null}
+                  {!cur && nxt && extrasReady ? <Button size="sm" variant="outline" ariaLabel={"Services for " + petName(nxt.pet_id)} onClick={function () { setErr(""); setExtrasStay(nxt); }}>{servicesLabel(nxt)}</Button> : null}
                   {!cur && nxt ? <Button size="sm" variant="ghost" ariaLabel={"Edit stay for " + petName(nxt.pet_id)} onClick={function () { openEditStay(nxt); }}>Edit</Button> : null}
                   {!cur && !nxt && st === "available" ? <Button size="sm" variant="outline" ariaLabel={"Check in a pet to " + k.name} onClick={function () { openNewStay(k.id, true); }}>Check in a pet</Button> : null}
                   {canEdit && !cur ? (
@@ -295,7 +304,10 @@ export default function BoardingPage({ canEdit }) {
                     <div style={{ fontWeight: 600, fontSize: 13 }}>{petName(x.pet_id)} <span style={{ fontWeight: 400, color: MUTED_FG }}>· {ownerName(x.customer_id)}</span></div>
                     <div style={{ color: MUTED_FG, fontSize: 12 }}>{formatDay(x.check_in_on)} → {formatDay(x.check_out_on)} · {stayLengthLabel(x)}</div>
                   </div>
-                  <Button size="sm" variant="outline" ariaLabel={"Bill the stay of " + petName(x.pet_id)} onClick={function () { setErr(""); setBillStay(x); }}>Bill stay</Button>
+                  <div style={{ display: "flex", gap: 6 }}>
+                    {extrasReady ? <Button size="sm" variant="ghost" ariaLabel={"Services for " + petName(x.pet_id)} onClick={function () { setErr(""); setExtrasStay(x); }}>{servicesLabel(x)}</Button> : null}
+                    <Button size="sm" variant="outline" ariaLabel={"Bill the stay of " + petName(x.pet_id)} onClick={function () { setErr(""); setBillStay(x); }}>Bill stay</Button>
+                  </div>
                 </div>
               );
             })}
@@ -419,6 +431,9 @@ export default function BoardingPage({ canEdit }) {
         ) : null}
       </Modal>
 
+      {extrasStay ? <VisitExtrasModal kind="stay" source={extrasStay} pet={(data.pets || []).filter(function (p) { return p.id === extrasStay.pet_id; })[0]}
+        petName={petName(extrasStay.pet_id)} ownerName={ownerName(extrasStay.customer_id)}
+        onClose={function () { setExtrasStay(null); }} onChanged={reload} /> : null}
       {billStay ? <StayInvoiceModal stay={billStay} petName={petName(billStay.pet_id)} ownerName={ownerName(billStay.customer_id)}
         onClose={function () { setBillStay(null); }} onCreated={reload} /> : null}
 
