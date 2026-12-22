@@ -67,6 +67,13 @@ describe("public/service-worker.js", function () {
     ["POST", "PATCH", "DELETE", "PUT"].forEach(function (m) { expect(sw.request(ORIGIN + "/x", { method: m }).responded.length).toBe(0); });
   });
 
+  it("always lets the network answer for the which-version-is-live file, so a new release is never hidden by the cache", function () {
+    var sw = boot();
+    expect(sw.request(ORIGIN + "/version.json").responded.length).toBe(0);
+    expect(sw.request(ORIGIN + "/version.json?t=123").responded.length).toBe(0);
+    expect(sw.request(ORIGIN + "/icon-192.png").responded.length).toBe(1);            // ordinary assets are still cached
+  });
+
   it("always lets the network answer for a web app manifest, so a changed manifest is never stale", function () {
     var sw = boot({ cached: { stale: true } });
     var r = sw.request(ORIGIN + "/happy-paws/pet.webmanifest", { mode: "cors" });

@@ -1,9 +1,23 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 
+// One stamp per build. It is compiled into the app (__BUILD_ID__) AND published as /version.json, so a running app can
+// ask the server "which version is live?" and tell staff when theirs is out of date (see src/lib/appVersion.js).
+// Vercel supplies the commit; anywhere else the build time is used.
+var BUILD_ID = process.env.VERCEL_GIT_COMMIT_SHA || String(Date.now());
+function versionFile() {
+  return {
+    name: "trimora-version-file",
+    generateBundle: function () {
+      this.emitFile({ type: "asset", fileName: "version.json", source: JSON.stringify({ id: BUILD_ID }) });
+    },
+  };
+}
+
 // https://vitejs.dev/config/
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), versionFile()],
+  define: { __BUILD_ID__: JSON.stringify(BUILD_ID) },
   // A handful of .js files under src/ contain JSX (src/index.js, and a
   // few *.test.js files using React Testing Library's render(<X/>)) --
   // CRA/babel transformed JSX in .js files transparently, but Vite's

@@ -52,6 +52,9 @@ self.addEventListener("fetch", function (event) {
   // updated manifest is never hidden behind a stale cached copy.
   if (url.pathname.endsWith(".webmanifest")) return;
 
+  // The "which version is live?" file must always come from the network: a cached copy would hide a new release.
+  if (url.pathname === "/version.json") return;
+
   // Network-first for navigation (so a fresh deploy is picked up
   // quickly), falling back to the cached app shell only if the
   // network is genuinely down. We never cache "/" itself (that's
