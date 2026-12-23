@@ -25,7 +25,7 @@ afterEach(cleanup);
 
 test("admin can open every Carwash screen from the sidebar", async function () {
   var nav = await open("admin");
-  var labels = ["Check-In", "Queue & Bays", "Customers", "Staff", "Services", "Reports", "Expenses", "Settings", "Marketing"];
+  var labels = ["Dashboard", "Check-In", "Queue & Bays", "Customers", "Staff", "Services", "Reports", "Expenses", "Settings", "Marketing"];
   expect(within(nav).getAllByRole("button", { hidden: true }).map(function (b) { return b.textContent; })).toEqual(labels);
   for (var label of labels) {
     var btn = within(nav).getByRole("button", { name: label, hidden: true });

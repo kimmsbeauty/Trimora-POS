@@ -30,6 +30,7 @@ import AutoSetupChecklist from "../components/AutoSetupChecklist";
 import { useSalon } from "../lib/SalonContext";
 import { db } from "../lib/db";
 import { INK, CHROME, PAPER, SIGNAL, ON_SIGNAL, MIST, FONT_HEADING } from "./auto/theme";
+import DashboardPage from "./auto/DashboardPage";
 import PetShell from "./pet/PetShell";
 import { DropIcon } from "./auto/LoginIcons";
 import "./pet/fonts";
@@ -77,7 +78,7 @@ function ModuleGate({ children }) {
 }
 
 var ICONS = {
-  checkin: "checkout", board: "calendar", customers: "customers", staff: "staff", services: "supplies",
+  dashboard: "overview", checkin: "checkout", board: "calendar", customers: "customers", staff: "staff", services: "supplies",
   reports: "reports", expenses: "invoices", settings: "settings", marketing: "reminders",
 };
 
@@ -114,6 +115,7 @@ function AutoStaffRoute() {
   }
 
   var TABS = [
+    { key: "dashboard", label: "Dashboard", adminOnly: true },
     { key: "checkin", label: "Check-In", adminOnly: false },
     { key: "board", label: "Queue & Bays", adminOnly: false },
     { key: "customers", label: "Customers", adminOnly: true },
@@ -127,7 +129,8 @@ function AutoStaffRoute() {
   var visibleTabs = TABS.filter(function (t) { return !t.adminOnly || isAdmin; });
 
   var page;
-  if (tab === "checkin") page = <CheckInPage onOpenBoard={function () { setTab("board"); }} />;
+  if (tab === "dashboard") page = <DashboardPage isAdmin={isAdmin} />;
+  else if (tab === "checkin") page = <CheckInPage onOpenBoard={function () { setTab("board"); }} />;
   else if (tab === "board") page = <BoardPage />;
   else if (tab === "customers") page = <CustomersPage />;
   else if (tab === "staff") page = <StaffPage isAdmin={isAdmin} />;
