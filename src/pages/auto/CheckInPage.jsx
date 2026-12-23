@@ -222,14 +222,14 @@ export default function CheckInPage() {
 
   var panelStyle = {
     background: STEEL, borderRadius: 16, padding: 20, marginBottom: 16,
-    border: "1px solid rgba(120,112,90,0.15)",
+    border: "1px solid rgba(91,104,117,0.15)",
   };
   var labelStyle = {
     fontSize: 11, fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase",
     color: CHROME, marginBottom: 8, display: "block",
   };
   var inputStyle = {
-    width: "100%", boxSizing: "border-box", borderRadius: 10, border: "1.5px solid rgba(120,112,90,0.25)",
+    width: "100%", boxSizing: "border-box", borderRadius: 10, border: "1.5px solid rgba(91,104,117,0.25)",
     background: "rgba(27,30,36,0.04)", padding: "12px 14px", fontSize: 15, color: PAPER,
     outline: "none", fontFamily: "inherit",
   };
@@ -244,7 +244,7 @@ export default function CheckInPage() {
           Vehicle is now waiting in the queue.
         </div>
         {lastVehicleId && (
-          <div style={{ width: "100%", maxWidth: 380, background: STEEL, borderRadius: 16, padding: 16, marginBottom: 20, border: "1px solid rgba(120,112,90,0.15)" }}>
+          <div style={{ width: "100%", maxWidth: 380, background: STEEL, borderRadius: 16, padding: 16, marginBottom: 20, border: "1px solid rgba(91,104,117,0.15)" }}>
             <VehiclePhotoUpload vehicleId={lastVehicleId} />
           </div>
         )}
@@ -266,7 +266,7 @@ export default function CheckInPage() {
           color: CHROME, marginBottom: 2 }}>
           {(salon && salon.name) || "Trimora Auto"}
         </div>
-        <div style={{ fontFamily: FONT_HEADING, fontSize: 26, fontWeight: 600, color: PAPER }}>Check In</div>
+        <div style={{ fontFamily: FONT_HEADING, fontSize: 26, fontWeight: 400, color: PAPER }}>Check In</div>
       </div>
 
       <div style={{ padding: 20, maxWidth: 800, margin: "0 auto" }}>
@@ -277,7 +277,7 @@ export default function CheckInPage() {
           <div style={{ display: "flex", gap: 10 }}>
             <div style={{
               flex: 1, display: "flex", alignItems: "stretch", borderRadius: 10,
-              border: "2px solid " + SIGNAL, overflow: "hidden", background: "rgba(225,172,65,0.06)",
+              border: "2px solid " + SIGNAL, overflow: "hidden", background: "rgba(0,130,151,0.06)",
             }}>
               <div style={{
                 display: "flex", alignItems: "center", justifyContent: "center", padding: "0 10px",
@@ -406,8 +406,8 @@ export default function CheckInPage() {
                   <div key={s.id} onClick={function () { toggleService(s.id); }} style={{
                     display: "flex", justifyContent: "space-between", alignItems: "center",
                     padding: "14px 16px", borderRadius: 10, cursor: "pointer",
-                    border: "1px solid " + (isOn ? SIGNAL : "rgba(120,112,90,0.2)"),
-                    background: isOn ? "rgba(225,172,65,0.1)" : "rgba(27,30,36,0.02)",
+                    border: "1px solid " + (isOn ? SIGNAL : "rgba(91,104,117,0.2)"),
+                    background: isOn ? "rgba(0,130,151,0.1)" : "rgba(27,30,36,0.02)",
                   }}>
                     <div>
                       <div style={{ fontSize: 14, fontWeight: 700, color: PAPER }}>{s.name}</div>
@@ -439,7 +439,7 @@ export default function CheckInPage() {
       {(searchStatus === "found" || searchStatus === "not_found") && (
         <div style={{
           position: "fixed", bottom: 0, left: 0, right: 0, background: STEEL,
-          borderTop: "1px solid rgba(120,112,90,0.2)", padding: 16,
+          borderTop: "1px solid rgba(91,104,117,0.2)", padding: 16,
           display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16,
         }}>
           <div>
@@ -450,7 +450,7 @@ export default function CheckInPage() {
             onClick={handleCheckIn}
             disabled={!canSubmit}
             style={{
-              flex: 1, maxWidth: 260, background: canSubmit ? SIGNAL : "rgba(120,112,90,0.2)",
+              flex: 1, maxWidth: 260, background: canSubmit ? SIGNAL : "rgba(91,104,117,0.2)",
               color: canSubmit ? ON_SIGNAL : CHROME, border: "none", borderRadius: 12, padding: "16px 0",
               fontSize: 15, fontWeight: 700, cursor: canSubmit ? "pointer" : "default",
             }}

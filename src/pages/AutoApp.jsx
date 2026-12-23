@@ -29,9 +29,10 @@ import AutoMarketingPage from "./auto/AutoMarketingPage";
 import AutoSetupChecklist from "../components/AutoSetupChecklist";
 import { useSalon } from "../lib/SalonContext";
 import { db } from "../lib/db";
-import { INK, CHROME, PAPER, SIGNAL } from "./auto/theme";
+import { INK, CHROME, PAPER, SIGNAL, ON_SIGNAL, MIST, FONT_HEADING } from "./auto/theme";
 import PetShell from "./pet/PetShell";
 import "./pet/fonts";
+import "@fontsource/dm-serif-display/400.css";
 
 function ModuleGate({ children }) {
   var salon = useSalon();
@@ -80,6 +81,11 @@ var ICONS = {
 };
 
 var AUTO_CSS = [
+  ".pet-shell { --shell-background: " + INK + "; --shell-primary: " + SIGNAL + "; --shell-primary-fg: " + ON_SIGNAL + "; --shell-sidebar: " + PAPER + "; --shell-sidebar-fg: #F5FAFC; --shell-sidebar-muted: #9AAAB8; --shell-font-heading: " + FONT_HEADING + "; --shell-avatar: rgba(184,232,232,0.16); font-synthesis: none; }",
+  ".pet-shell .pet-side, .pet-shell .pet-drawer { background-image: radial-gradient(ellipse at 0% 100%, rgba(0,127,149,0.35), transparent 55%); }",
+  ".pet-shell .pet-nav-item.active .pet-nav-icon, .pet-shell .pet-signed-in { color: " + MIST + " !important; }",
+  ".pet-shell .pet-nav-item.active::before { background: " + MIST + "; }",
+  ".pet-shell .pet-side-foot button { color: inherit; }",
   ".auto-ui button, .auto-ui input, .auto-ui select, .auto-ui textarea { font-family: inherit; }",
   ".auto-ui input, .auto-ui select, .auto-ui textarea { border-radius: 10px; }",
   ".auto-ui button { transition: filter .15s, background-color .15s; }",

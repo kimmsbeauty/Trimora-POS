@@ -243,7 +243,7 @@ export default function CustomersPage() {
 
   var panelStyle = {
     background: STEEL, borderRadius: 16, padding: 20, marginBottom: 16,
-    border: "1px solid rgba(120,112,90,0.15)",
+    border: "1px solid rgba(91,104,117,0.15)",
   };
 
   if (loading) {
@@ -332,7 +332,7 @@ export default function CustomersPage() {
                           var plan = plansById[e.target.value];
                           setSellForm(Object.assign({}, sellForm, { plan_id: e.target.value, amount_paid: plan ? String(plan.price) : "" }));
                         }}
-                        style={{ width: "100%", boxSizing: "border-box", background: "rgba(27,30,36,0.04)", color: PAPER, border: "1px solid rgba(120,112,90,0.3)", borderRadius: 8, padding: "10px 10px", fontSize: 13 }}>
+                        style={{ width: "100%", boxSizing: "border-box", background: "rgba(27,30,36,0.04)", color: PAPER, border: "1px solid rgba(91,104,117,0.3)", borderRadius: 8, padding: "10px 10px", fontSize: 13 }}>
                         <option value="">Choose a plan…</option>
                         {activePlans.map(function (p) {
                           var svc = servicesById[p.covered_service_id];
@@ -344,13 +344,13 @@ export default function CustomersPage() {
                       <div style={{ fontSize: 11, color: CHROME, marginBottom: 4 }}>Amount paid (KSh)</div>
                       <input type="number" value={sellForm.amount_paid}
                         onChange={function (e) { setSellForm(Object.assign({}, sellForm, { amount_paid: e.target.value })); }}
-                        style={{ width: "100%", boxSizing: "border-box", background: "rgba(27,30,36,0.04)", color: PAPER, border: "1px solid rgba(120,112,90,0.3)", borderRadius: 8, padding: "10px 10px", fontSize: 13 }} />
+                        style={{ width: "100%", boxSizing: "border-box", background: "rgba(27,30,36,0.04)", color: PAPER, border: "1px solid rgba(91,104,117,0.3)", borderRadius: 8, padding: "10px 10px", fontSize: 13 }} />
                     </div>
                     <div style={{ marginBottom: 16 }}>
                       <div style={{ fontSize: 11, color: CHROME, marginBottom: 4 }}>Sold by (optional)</div>
                       <select value={sellForm.sold_by_staff_id}
                         onChange={function (e) { setSellForm(Object.assign({}, sellForm, { sold_by_staff_id: e.target.value })); }}
-                        style={{ width: "100%", boxSizing: "border-box", background: "rgba(27,30,36,0.04)", color: PAPER, border: "1px solid rgba(120,112,90,0.3)", borderRadius: 8, padding: "10px 10px", fontSize: 13 }}>
+                        style={{ width: "100%", boxSizing: "border-box", background: "rgba(27,30,36,0.04)", color: PAPER, border: "1px solid rgba(91,104,117,0.3)", borderRadius: 8, padding: "10px 10px", fontSize: 13 }}>
                         <option value="">Unattributed</option>
                         {staff.map(function (s) { return <option key={s.id} value={s.id}>{s.name}</option>; })}
                       </select>
@@ -429,11 +429,11 @@ export default function CustomersPage() {
                   {showTopUpModal ? (
                     <input type="number" value={topUpForm.amount}
                       onChange={function (e) { setTopUpForm(Object.assign({}, topUpForm, { amount: e.target.value })); }}
-                      style={{ width: "100%", boxSizing: "border-box", background: "rgba(27,30,36,0.04)", color: PAPER, border: "1px solid rgba(120,112,90,0.3)", borderRadius: 8, padding: "10px", fontSize: 13 }} />
+                      style={{ width: "100%", boxSizing: "border-box", background: "rgba(27,30,36,0.04)", color: PAPER, border: "1px solid rgba(91,104,117,0.3)", borderRadius: 8, padding: "10px", fontSize: 13 }} />
                   ) : (
                     <input type="number" value={creditForm.amount}
                       onChange={function (e) { setCreditForm(Object.assign({}, creditForm, { amount: e.target.value })); }}
-                      style={{ width: "100%", boxSizing: "border-box", background: "rgba(27,30,36,0.04)", color: PAPER, border: "1px solid rgba(120,112,90,0.3)", borderRadius: 8, padding: "10px", fontSize: 13 }} />
+                      style={{ width: "100%", boxSizing: "border-box", background: "rgba(27,30,36,0.04)", color: PAPER, border: "1px solid rgba(91,104,117,0.3)", borderRadius: 8, padding: "10px", fontSize: 13 }} />
                   )}
                 </div>
                 {showTopUpModal && (
@@ -441,7 +441,7 @@ export default function CustomersPage() {
                     <div style={{ fontSize: 11, color: CHROME, marginBottom: 4 }}>Collected via</div>
                     <select value={topUpForm.payment_method}
                       onChange={function (e) { setTopUpForm(Object.assign({}, topUpForm, { payment_method: e.target.value })); }}
-                      style={{ width: "100%", boxSizing: "border-box", background: "rgba(27,30,36,0.04)", color: PAPER, border: "1px solid rgba(120,112,90,0.3)", borderRadius: 8, padding: "10px", fontSize: 13 }}>
+                      style={{ width: "100%", boxSizing: "border-box", background: "rgba(27,30,36,0.04)", color: PAPER, border: "1px solid rgba(91,104,117,0.3)", borderRadius: 8, padding: "10px", fontSize: 13 }}>
                       {((salon && salon.enabled_payment_methods) || ["Cash", "Till"]).map(function (m) { return <option key={m} value={m}>{m}</option>; })}
                     </select>
                   </div>
@@ -451,7 +451,7 @@ export default function CustomersPage() {
                     <div style={{ fontSize: 11, color: CHROME, marginBottom: 4 }}>Reason (optional, e.g. "Refund for job #123")</div>
                     <input value={creditForm.notes}
                       onChange={function (e) { setCreditForm(Object.assign({}, creditForm, { notes: e.target.value })); }}
-                      style={{ width: "100%", boxSizing: "border-box", background: "rgba(27,30,36,0.04)", color: PAPER, border: "1px solid rgba(120,112,90,0.3)", borderRadius: 8, padding: "10px", fontSize: 13 }} />
+                      style={{ width: "100%", boxSizing: "border-box", background: "rgba(27,30,36,0.04)", color: PAPER, border: "1px solid rgba(91,104,117,0.3)", borderRadius: 8, padding: "10px", fontSize: 13 }} />
                   </div>
                 )}
                 <div style={{ marginBottom: 16 }}>
@@ -461,7 +461,7 @@ export default function CustomersPage() {
                       if (showTopUpModal) setTopUpForm(Object.assign({}, topUpForm, { sold_by_staff_id: e.target.value }));
                       else setCreditForm(Object.assign({}, creditForm, { sold_by_staff_id: e.target.value }));
                     }}
-                    style={{ width: "100%", boxSizing: "border-box", background: "rgba(27,30,36,0.04)", color: PAPER, border: "1px solid rgba(120,112,90,0.3)", borderRadius: 8, padding: "10px", fontSize: 13 }}>
+                    style={{ width: "100%", boxSizing: "border-box", background: "rgba(27,30,36,0.04)", color: PAPER, border: "1px solid rgba(91,104,117,0.3)", borderRadius: 8, padding: "10px", fontSize: 13 }}>
                     <option value="">Unattributed</option>
                     {staff.map(function (s) { return <option key={s.id} value={s.id}>{s.name}</option>; })}
                   </select>
@@ -524,7 +524,7 @@ export default function CustomersPage() {
                             placeholder="Fleet/company name (optional)"
                             style={{
                               width: "100%", boxSizing: "border-box", background: "rgba(27,30,36,0.04)", color: PAPER,
-                              border: "1px solid rgba(120,112,90,0.3)", borderRadius: 8, padding: "8px 10px", fontSize: 12, marginBottom: 12,
+                              border: "1px solid rgba(91,104,117,0.3)", borderRadius: 8, padding: "8px 10px", fontSize: 12, marginBottom: 12,
                             }} />
                         )}
                         <VehiclePhotoUpload vehicleId={v.id} />
@@ -584,7 +584,7 @@ export default function CustomersPage() {
   return (
     <div style={{ minHeight: "60vh", background: "transparent", fontFamily: FONT_BODY, paddingBottom: 40 }}>
       <div style={{ padding: "20px 20px 4px" }}>
-        <div style={{ fontFamily: FONT_HEADING, fontSize: 26, fontWeight: 600, color: PAPER }}>Customers</div>
+        <div style={{ fontFamily: FONT_HEADING, fontSize: 26, fontWeight: 400, color: PAPER }}>Customers</div>
       </div>
       <div style={{ padding: 20, maxWidth: 800, margin: "0 auto" }}>
         <AutoBirthdayReminders
@@ -608,19 +608,19 @@ export default function CustomersPage() {
             <div style={{ marginBottom: 12, padding: 12, borderRadius: 10, border: "1px solid " + CHROME + "22", background: "rgba(27,30,36,0.02)" }}>
               <input value={planForm.name} onChange={function (e) { setPlanForm(Object.assign({}, planForm, { name: e.target.value })); }}
                 placeholder="Plan name (e.g. 3-Month Unlimited Basic Wash)"
-                style={{ width: "100%", boxSizing: "border-box", background: "rgba(27,30,36,0.04)", color: PAPER, border: "1px solid rgba(120,112,90,0.3)", borderRadius: 8, padding: "10px", fontSize: 13, marginBottom: 8 }} />
+                style={{ width: "100%", boxSizing: "border-box", background: "rgba(27,30,36,0.04)", color: PAPER, border: "1px solid rgba(91,104,117,0.3)", borderRadius: 8, padding: "10px", fontSize: 13, marginBottom: 8 }} />
               <select value={planForm.covered_service_id} onChange={function (e) { setPlanForm(Object.assign({}, planForm, { covered_service_id: e.target.value })); }}
-                style={{ width: "100%", boxSizing: "border-box", background: "rgba(27,30,36,0.04)", color: PAPER, border: "1px solid rgba(120,112,90,0.3)", borderRadius: 8, padding: "10px", fontSize: 13, marginBottom: 8 }}>
+                style={{ width: "100%", boxSizing: "border-box", background: "rgba(27,30,36,0.04)", color: PAPER, border: "1px solid rgba(91,104,117,0.3)", borderRadius: 8, padding: "10px", fontSize: 13, marginBottom: 8 }}>
                 <option value="">Covered service…</option>
                 {autoServices.map(function (s) { return <option key={s.id} value={s.id}>{s.name}</option>; })}
               </select>
               <div style={{ display: "flex", gap: 8, marginBottom: 8 }}>
                 <input type="number" value={planForm.term_days} onChange={function (e) { setPlanForm(Object.assign({}, planForm, { term_days: e.target.value })); }}
                   placeholder="Term (days)"
-                  style={{ flex: 1, background: "rgba(27,30,36,0.04)", color: PAPER, border: "1px solid rgba(120,112,90,0.3)", borderRadius: 8, padding: "10px", fontSize: 13 }} />
+                  style={{ flex: 1, background: "rgba(27,30,36,0.04)", color: PAPER, border: "1px solid rgba(91,104,117,0.3)", borderRadius: 8, padding: "10px", fontSize: 13 }} />
                 <input type="number" value={planForm.price} onChange={function (e) { setPlanForm(Object.assign({}, planForm, { price: e.target.value })); }}
                   placeholder="Price (KSh)"
-                  style={{ flex: 1, background: "rgba(27,30,36,0.04)", color: PAPER, border: "1px solid rgba(120,112,90,0.3)", borderRadius: 8, padding: "10px", fontSize: 13 }} />
+                  style={{ flex: 1, background: "rgba(27,30,36,0.04)", color: PAPER, border: "1px solid rgba(91,104,117,0.3)", borderRadius: 8, padding: "10px", fontSize: 13 }} />
               </div>
               <button onClick={savePlan} disabled={saving} style={{
                 width: "100%", background: SIGNAL, color: ON_SIGNAL, border: "none", borderRadius: 8, padding: "10px",
@@ -653,7 +653,7 @@ export default function CustomersPage() {
         <input value={search} onChange={function (e) { setSearch(e.target.value); }}
           placeholder="Search name, phone, or plate"
           style={{
-            width: "100%", boxSizing: "border-box", borderRadius: 10, border: "1.5px solid rgba(120,112,90,0.25)",
+            width: "100%", boxSizing: "border-box", borderRadius: 10, border: "1.5px solid rgba(91,104,117,0.25)",
             background: "rgba(27,30,36,0.04)", padding: "12px 14px", fontSize: 15, color: PAPER,
             outline: "none", fontFamily: "inherit", marginBottom: 10,
           }} />

@@ -105,7 +105,7 @@ export default function ExpensesPage({ isAdmin }) {
   var panelStyle = { background: STEEL, borderRadius: 16, padding: 16, border: "1px solid " + CHROME + "33", marginBottom: 14 };
   var inputStyle = {
     width: "100%", boxSizing: "border-box", background: "rgba(27,30,36,0.04)", color: PAPER,
-    border: "1px solid rgba(120,112,90,0.3)", borderRadius: 8, padding: "9px 12px", fontSize: 13,
+    border: "1px solid rgba(91,104,117,0.3)", borderRadius: 8, padding: "9px 12px", fontSize: 13,
   };
   var btnStyle = {
     background: SIGNAL, color: ON_SIGNAL, border: "none", borderRadius: 8,
@@ -120,7 +120,7 @@ export default function ExpensesPage({ isAdmin }) {
 
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
           <div>
-            <div style={{ fontFamily: FONT_HEADING, fontSize: 26, fontWeight: 600, color: PAPER }}>Expenses</div>
+            <div style={{ fontFamily: FONT_HEADING, fontSize: 26, fontWeight: 400, color: PAPER }}>Expenses</div>
             <div style={{ fontSize: 12, color: CHROME }}>Shared ledger — same as POS's own Expenses tab</div>
           </div>
           <span onClick={function () { setShowForm(!showForm); }} style={{ cursor: "pointer", color: SIGNAL_TEXT, fontSize: 12, fontWeight: 700 }}>

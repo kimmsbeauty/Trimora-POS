@@ -158,12 +158,12 @@ export default function AutoMarketingPage() {
     return <div style={{ minHeight: "60vh", background: "transparent" }} />;
   }
 
-  var sectionStyle = { background: STEEL, borderRadius: 16, padding: 18, border: "1px solid rgba(120,112,90,0.15)", marginBottom: 16 };
+  var sectionStyle = { background: STEEL, borderRadius: 16, padding: 18, border: "1px solid rgba(91,104,117,0.15)", marginBottom: 16 };
 
   return (
     <div style={{ minHeight: "60vh", background: "transparent", fontFamily: FONT_BODY, paddingBottom: 40 }}>
       <div style={{ padding: "20px 20px 4px" }}>
-        <div style={{ fontFamily: FONT_HEADING, fontSize: 26, fontWeight: 600, color: PAPER }}>Marketing</div>
+        <div style={{ fontFamily: FONT_HEADING, fontSize: 26, fontWeight: 400, color: PAPER }}>Marketing</div>
       </div>
       <div style={{ padding: 20, maxWidth: 800, margin: "0 auto" }}>
 

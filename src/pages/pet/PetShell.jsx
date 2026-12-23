@@ -8,9 +8,19 @@ import PetIcon from "./PetIcon";
 import { petInitials, groupPetNav } from "./petNav";
 import { formatBadgeCount } from "./useNewRequestCount";
 import {
-  PET_NAME, PET_BRAND_CAPTION, BACKGROUND, FOREGROUND, CARD, BORDER, PRIMARY, PRIMARY_FG,
-  SIDEBAR, SIDEBAR_FG, SIDEBAR_MUTED, FONT_BODY, FONT_HEADING,
+  PET_NAME, PET_BRAND_CAPTION, BACKGROUND as PET_BACKGROUND, FOREGROUND, CARD, BORDER, PRIMARY as PET_PRIMARY, PRIMARY_FG as PET_PRIMARY_FG,
+  SIDEBAR as PET_SIDEBAR, SIDEBAR_FG as PET_SIDEBAR_FG, SIDEBAR_MUTED as PET_SIDEBAR_MUTED, FONT_BODY, FONT_HEADING as PET_FONT_HEADING,
 } from "./theme";
+
+// Another module can restyle this shell by setting these variables; Pet sets none.
+var BACKGROUND = "var(--shell-background, " + PET_BACKGROUND + ")";
+var PRIMARY = "var(--shell-primary, " + PET_PRIMARY + ")";
+var PRIMARY_FG = "var(--shell-primary-fg, " + PET_PRIMARY_FG + ")";
+var SIDEBAR = "var(--shell-sidebar, " + PET_SIDEBAR + ")";
+var SIDEBAR_FG = "var(--shell-sidebar-fg, " + PET_SIDEBAR_FG + ")";
+var SIDEBAR_MUTED = "var(--shell-sidebar-muted, " + PET_SIDEBAR_MUTED + ")";
+var FONT_HEADING = "var(--shell-font-heading, " + PET_FONT_HEADING + ")";
+
 
 // Geometry below mirrors the approved prototype's app-shell (Tailwind sizes
 // converted to px): sidebar w-64, drawer w-72, top bar h-14, nav gap/space-y-1,
@@ -91,7 +101,7 @@ function SideContents({ nav, active, onSelect, businessName, roleLabel, onLogout
       </nav>
       <div className="pet-side-foot">
         <div style={{ display: "flex", alignItems: "center", gap: 12, borderRadius: 8, background: "rgba(255,255,255,0.042)", padding: "10px 12px", marginBottom: 12 }}>
-          <div style={{ width: 36, height: 36, borderRadius: "50%", background: "rgba(225,172,65,0.25)", color: PRIMARY, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: FONT_HEADING, fontWeight: 600, fontSize: 14, flexShrink: 0 }}>
+          <div style={{ width: 36, height: 36, borderRadius: "50%", background: "var(--shell-avatar, rgba(225,172,65,0.25))", color: PRIMARY, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: FONT_HEADING, fontWeight: 600, fontSize: 14, flexShrink: 0 }}>
             {petInitials(businessName)}
           </div>
           <div style={{ minWidth: 0, flex: 1 }}>

@@ -51,7 +51,7 @@ var labelStyle = {
 
 var sectionStyle = {
   background: STEEL, borderRadius: 16, padding: "18px 16px", marginBottom: 14,
-  border: "1px solid rgba(120,112,90,0.15)",
+  border: "1px solid rgba(91,104,117,0.15)",
 };
 
 var sectionTitleStyle = {
@@ -568,7 +568,7 @@ export default function AutoSettingsPage() {
   return (
     <div style={{ minHeight: "60vh", background: "transparent", fontFamily: FONT_BODY, paddingBottom: 40 }}>
       <div style={{ padding: "20px 20px 4px" }}>
-        <div style={{ fontFamily: FONT_HEADING, fontSize: 26, fontWeight: 600, color: PAPER }}>Settings</div>
+        <div style={{ fontFamily: FONT_HEADING, fontSize: 26, fontWeight: 400, color: PAPER }}>Settings</div>
         <div style={{ fontSize: 12, color: CHROME, marginTop: 2 }}>
           Branding, Contact & Payments, M-Pesa, PIN Management, Business Info, Preferences, Referrals, Tax (VAT), Receipt, Coupons, Subscription.
         </div>
@@ -837,15 +837,15 @@ export default function AutoSettingsPage() {
               <input value={couponForm.code}
                 onChange={function (e) { setCouponForm(Object.assign({}, couponForm, { code: e.target.value.toUpperCase() })); }}
                 placeholder="CODE (e.g. WELCOME10)"
-                style={{ width: "100%", boxSizing: "border-box", background: "rgba(27,30,36,0.04)", color: PAPER, border: "1px solid rgba(120,112,90,0.3)", borderRadius: 8, padding: "10px", fontSize: 13, marginBottom: 8, textTransform: "uppercase" }} />
+                style={{ width: "100%", boxSizing: "border-box", background: "rgba(27,30,36,0.04)", color: PAPER, border: "1px solid rgba(91,104,117,0.3)", borderRadius: 8, padding: "10px", fontSize: 13, marginBottom: 8, textTransform: "uppercase" }} />
               <div style={{ display: "flex", gap: 8, marginBottom: 8 }}>
                 <input type="number" value={couponForm.discount_pct}
                   onChange={function (e) { setCouponForm(Object.assign({}, couponForm, { discount_pct: e.target.value })); }}
                   placeholder="% off"
-                  style={{ flex: 1, background: "rgba(27,30,36,0.04)", color: PAPER, border: "1px solid rgba(120,112,90,0.3)", borderRadius: 8, padding: "10px", fontSize: 13 }} />
+                  style={{ flex: 1, background: "rgba(27,30,36,0.04)", color: PAPER, border: "1px solid rgba(91,104,117,0.3)", borderRadius: 8, padding: "10px", fontSize: 13 }} />
                 <input type="date" value={couponForm.expires_at}
                   onChange={function (e) { setCouponForm(Object.assign({}, couponForm, { expires_at: e.target.value })); }}
-                  style={{ flex: 1, background: "rgba(27,30,36,0.04)", color: PAPER, border: "1px solid rgba(120,112,90,0.3)", borderRadius: 8, padding: "10px", fontSize: 13 }} />
+                  style={{ flex: 1, background: "rgba(27,30,36,0.04)", color: PAPER, border: "1px solid rgba(91,104,117,0.3)", borderRadius: 8, padding: "10px", fontSize: 13 }} />
               </div>
               <div style={{ fontSize: 10, color: CHROME, marginBottom: 8 }}>Leave the date blank for a coupon that never expires.</div>
               {couponError && <div style={{ fontSize: 12, color: ALERT, marginBottom: 8 }}>{couponError}</div>}
@@ -882,7 +882,7 @@ export default function AutoSettingsPage() {
         </div>
 
         {/* ── SUBSCRIPTION ─────────────────────────────────────── */}
-        <div style={Object.assign({}, sectionStyle, { background: "#F3ECDB", border: "1.5px solid #E1AC4155" })}>
+        <div style={Object.assign({}, sectionStyle, { background: "#EAF7FC", border: "1.5px solid #00829755" })}>
           <div style={sectionTitleStyle}><span>💳</span> Subscription</div>
 
           {salon && salon.subscription_plan ? (
