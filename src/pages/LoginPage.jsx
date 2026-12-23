@@ -10,6 +10,7 @@ import { useParams } from "react-router-dom";
 import { useSalon, fetchPublicSalonBranding } from "../lib/SalonContext";
 import { persistSession } from "../lib/deviceAuth";
 import PetLoginView from "./pet/PetLoginView";
+import AutoLoginView from "./auto/AutoLoginView";
 import { SIDEBAR as PET_BG, PRIMARY as PET_GOLD, PRIMARY_FG as PET_GOLD_FG, SIDEBAR_FG as PET_FG, SIDEBAR_MUTED as PET_MUTED, DESTRUCTIVE as PET_RED } from "./pet/theme";
 
 var MAX_ATTEMPTS  = 3;
@@ -220,6 +221,27 @@ export default function LoginPage({ onLogin, isAuto, isPet }) {
   if (isPet) {
     return (
       <PetLoginView
+        salon={salon}
+        role={role}
+        onRoleChange={switchRole}
+        pin={pin}
+        onPinChange={function(v) { setPin(v); setError(""); }}
+        onSubmit={handleLogin}
+        error={error}
+        attempts={attempts}
+        locked={locked}
+        countdown={countdown}
+        loading={loading}
+        shake={shake}
+        forgotHref={(salon && salon.slug) ? "/" + salon.slug + "/forgot-pin" : "/forgot-pin"}
+      />
+    );
+  }
+
+  // Carwash has its own layout too (auto/AutoLoginView.jsx), sharing the same state and handlers.
+  if (isAuto) {
+    return (
+      <AutoLoginView
         salon={salon}
         role={role}
         onRoleChange={switchRole}
