@@ -23,7 +23,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { getRevenueSummary, getCustomerSummary, getTopServices, getCommissionSummary } from "../lib/ai/AutoAIService";
 import { rangeKeywordToDates } from "./AutoAskTrimora";
-import { STEEL, CHROME, SIGNAL, PAPER, INK } from "../pages/auto/theme";
+import { STEEL, CHROME, SIGNAL, PAPER, INK, ON_SIGNAL } from "../pages/auto/theme";
 
 function money(n) {
   return "KSh " + Math.round(n || 0).toLocaleString();
@@ -91,16 +91,16 @@ export default function AutoInsightSummary() {
   useEffect(function () { load(); }, [load]);
 
   return (
-    <div style={{ background: STEEL, borderRadius: 14, padding: 16, marginBottom: 16, border: "1px solid " + CHROME + "33" }}>
+    <div style={{ background: STEEL, borderRadius: 16, padding: 16, marginBottom: 16, border: "1px solid " + CHROME + "33" }}>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 10 }}>
-        <div style={{ fontWeight: 800, fontSize: 13, color: PAPER }}>✨ Daily Insight</div>
+        <div style={{ fontWeight: 700, fontSize: 13, color: PAPER }}>✨ Daily Insight</div>
         <div style={{ display: "flex", gap: 6 }}>
           {[{ key: "today", label: "Today" }, { key: "week", label: "This week" }].map(function (r) {
             var active = r.key === rangeKey;
             return (
               <button key={r.key} onClick={function () { setRangeKey(r.key); }} style={{
-                padding: "4px 10px", borderRadius: 14, border: "1.5px solid " + (active ? SIGNAL : CHROME + "55"),
-                background: active ? SIGNAL : "transparent", color: active ? INK : CHROME,
+                padding: "4px 10px", borderRadius: 16, border: "1px solid " + (active ? SIGNAL : CHROME + "55"),
+                background: active ? SIGNAL : "transparent", color: active ? ON_SIGNAL : CHROME,
                 fontSize: 11, fontWeight: 700, cursor: "pointer",
               }}>
                 {r.label}

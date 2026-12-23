@@ -36,26 +36,26 @@ import { useSalon } from "../../lib/SalonContext";
 import { SUPABASE_URL, SUPABASE_KEY } from "../../lib/constants";
 import { getValidAccessToken } from "../../lib/deviceAuth";
 import { changeSalonPins } from "../../lib/pinApi";
-import { INK, STEEL, CHROME, SIGNAL, ALERT, PAPER } from "./theme";
+import { INK, STEEL, CHROME, SIGNAL, ALERT, PAPER, ON_SIGNAL, SIGNAL_TEXT, FONT_BODY, FONT_HEADING } from "./theme";
 
 var inputStyle = {
   width: "100%", boxSizing: "border-box", borderRadius: 10,
-  border: "1.5px solid " + CHROME + "55", background: "rgba(255,255,255,0.04)",
+  border: "1px solid " + CHROME + "55", background: "rgba(27,30,36,0.04)",
   padding: "11px 13px", fontSize: 13, fontFamily: "inherit", outline: "none", color: PAPER,
 };
 
 var labelStyle = {
-  fontSize: 11, fontWeight: 800, color: CHROME, textTransform: "uppercase",
+  fontSize: 11, fontWeight: 700, color: CHROME, textTransform: "uppercase",
   letterSpacing: "0.08em", marginBottom: 5, display: "block",
 };
 
 var sectionStyle = {
-  background: STEEL, borderRadius: 14, padding: "18px 16px", marginBottom: 14,
-  border: "1px solid rgba(143,166,184,0.15)",
+  background: STEEL, borderRadius: 16, padding: "18px 16px", marginBottom: 14,
+  border: "1px solid rgba(120,112,90,0.15)",
 };
 
 var sectionTitleStyle = {
-  fontSize: 14, fontWeight: 800, color: PAPER, marginBottom: 14,
+  fontSize: 14, fontWeight: 700, color: PAPER, marginBottom: 14,
   display: "flex", alignItems: "center", gap: 8,
 };
 
@@ -74,8 +74,8 @@ function SaveBtn({ onClick, saving, saved, disabled }) {
       onClick={onClick}
       disabled={saving || disabled}
       style={{
-        width: "100%", background: saved ? "#22C55E" : SIGNAL, color: INK, border: "none",
-        borderRadius: 10, padding: "13px 0", fontWeight: 900, fontSize: 14,
+        width: "100%", background: saved ? "#14874E" : SIGNAL, color: ON_SIGNAL, border: "none",
+        borderRadius: 10, padding: "13px 0", fontWeight: 700, fontSize: 14,
         cursor: saving || disabled ? "not-allowed" : "pointer", marginTop: 4,
         opacity: saving || disabled ? 0.6 : 1, transition: "background 0.3s",
       }}
@@ -91,7 +91,7 @@ function ColorPicker({ label, value, onChange }) {
       <label style={labelStyle}>{label}</label>
       <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
         <input type="color" value={value} onChange={function (e) { onChange(e.target.value); }}
-          style={{ width: 44, height: 44, borderRadius: 8, border: "1.5px solid " + CHROME + "66", cursor: "pointer", padding: 2, background: "rgba(255,255,255,0.04)" }} />
+          style={{ width: 44, height: 44, borderRadius: 8, border: "1px solid " + CHROME + "66", cursor: "pointer", padding: 2, background: "rgba(27,30,36,0.04)" }} />
         <input value={value} onChange={function (e) { onChange(e.target.value); }} placeholder="#C9A84C"
           style={Object.assign({}, inputStyle, { flex: 1 })} />
       </div>
@@ -566,14 +566,14 @@ export default function AutoSettingsPage() {
   }
 
   return (
-    <div style={{ minHeight: "100vh", background: INK, fontFamily: "system-ui, -apple-system, sans-serif", paddingBottom: 40 }}>
+    <div style={{ minHeight: "60vh", background: "transparent", fontFamily: FONT_BODY, paddingBottom: 40 }}>
       <div style={{ padding: "20px 20px 4px" }}>
-        <div style={{ fontSize: 20, fontWeight: 800, color: PAPER }}>Settings</div>
+        <div style={{ fontFamily: FONT_HEADING, fontSize: 26, fontWeight: 600, color: PAPER }}>Settings</div>
         <div style={{ fontSize: 12, color: CHROME, marginTop: 2 }}>
           Branding, Contact & Payments, M-Pesa, PIN Management, Business Info, Preferences, Referrals, Tax (VAT), Receipt, Coupons, Subscription.
         </div>
       </div>
-      <div style={{ padding: 20, maxWidth: 480, margin: "0 auto" }}>
+      <div style={{ padding: 20, maxWidth: 800, margin: "0 auto" }}>
 
         {/* ── BRANDING ─────────────────────────────────────────── */}
         <div style={sectionStyle}>
@@ -649,9 +649,9 @@ export default function AutoSettingsPage() {
                   <button key={m} onClick={function () { togglePaymentMethod(m); }} disabled={isCash}
                     style={{
                       padding: "7px 12px", borderRadius: 8, fontSize: 12, fontWeight: 700,
-                      border: "1.5px solid " + (isOn ? SIGNAL : CHROME + "55"),
+                      border: "1px solid " + (isOn ? SIGNAL : CHROME + "55"),
                       background: isOn ? SIGNAL + "22" : "transparent",
-                      color: isOn ? SIGNAL : CHROME,
+                      color: isOn ? SIGNAL_TEXT : CHROME,
                       cursor: isCash ? "default" : "pointer", opacity: isCash ? 0.7 : 1,
                     }}>
                     {m}{isCash ? " (always on)" : ""}
@@ -827,31 +827,31 @@ export default function AutoSettingsPage() {
         <div style={sectionStyle}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: coupons.length > 0 || showCouponEditor ? 10 : 0 }}>
             <div style={sectionTitleStyle}><span>🎟️</span> Coupons</div>
-            <div onClick={function () { setShowCouponEditor(!showCouponEditor); setCouponError(""); }} style={{ fontSize: 12, color: SIGNAL, fontWeight: 700, cursor: "pointer" }}>
+            <div onClick={function () { setShowCouponEditor(!showCouponEditor); setCouponError(""); }} style={{ fontSize: 12, color: SIGNAL_TEXT, fontWeight: 700, cursor: "pointer" }}>
               {showCouponEditor ? "Cancel" : "+ New Coupon"}
             </div>
           </div>
 
           {showCouponEditor && (
-            <div style={{ marginBottom: 12, padding: 12, borderRadius: 10, border: "1px solid " + CHROME + "22", background: "rgba(255,255,255,0.02)" }}>
+            <div style={{ marginBottom: 12, padding: 12, borderRadius: 10, border: "1px solid " + CHROME + "22", background: "rgba(27,30,36,0.02)" }}>
               <input value={couponForm.code}
                 onChange={function (e) { setCouponForm(Object.assign({}, couponForm, { code: e.target.value.toUpperCase() })); }}
                 placeholder="CODE (e.g. WELCOME10)"
-                style={{ width: "100%", boxSizing: "border-box", background: "rgba(255,255,255,0.04)", color: PAPER, border: "1px solid rgba(143,166,184,0.3)", borderRadius: 8, padding: "10px", fontSize: 13, marginBottom: 8, textTransform: "uppercase" }} />
+                style={{ width: "100%", boxSizing: "border-box", background: "rgba(27,30,36,0.04)", color: PAPER, border: "1px solid rgba(120,112,90,0.3)", borderRadius: 8, padding: "10px", fontSize: 13, marginBottom: 8, textTransform: "uppercase" }} />
               <div style={{ display: "flex", gap: 8, marginBottom: 8 }}>
                 <input type="number" value={couponForm.discount_pct}
                   onChange={function (e) { setCouponForm(Object.assign({}, couponForm, { discount_pct: e.target.value })); }}
                   placeholder="% off"
-                  style={{ flex: 1, background: "rgba(255,255,255,0.04)", color: PAPER, border: "1px solid rgba(143,166,184,0.3)", borderRadius: 8, padding: "10px", fontSize: 13 }} />
+                  style={{ flex: 1, background: "rgba(27,30,36,0.04)", color: PAPER, border: "1px solid rgba(120,112,90,0.3)", borderRadius: 8, padding: "10px", fontSize: 13 }} />
                 <input type="date" value={couponForm.expires_at}
                   onChange={function (e) { setCouponForm(Object.assign({}, couponForm, { expires_at: e.target.value })); }}
-                  style={{ flex: 1, background: "rgba(255,255,255,0.04)", color: PAPER, border: "1px solid rgba(143,166,184,0.3)", borderRadius: 8, padding: "10px", fontSize: 13 }} />
+                  style={{ flex: 1, background: "rgba(27,30,36,0.04)", color: PAPER, border: "1px solid rgba(120,112,90,0.3)", borderRadius: 8, padding: "10px", fontSize: 13 }} />
               </div>
               <div style={{ fontSize: 10, color: CHROME, marginBottom: 8 }}>Leave the date blank for a coupon that never expires.</div>
               {couponError && <div style={{ fontSize: 12, color: ALERT, marginBottom: 8 }}>{couponError}</div>}
               <button onClick={createCoupon} disabled={couponSaving} style={{
-                width: "100%", background: SIGNAL, color: INK, border: "none", borderRadius: 8, padding: "10px",
-                fontSize: 13, fontWeight: 800, cursor: "pointer", opacity: couponSaving ? 0.6 : 1,
+                width: "100%", background: SIGNAL, color: ON_SIGNAL, border: "none", borderRadius: 8, padding: "10px",
+                fontSize: 13, fontWeight: 700, cursor: "pointer", opacity: couponSaving ? 0.6 : 1,
               }}>
                 Create coupon
               </button>
@@ -863,7 +863,7 @@ export default function AutoSettingsPage() {
               {coupons.map(function (c) {
                 var expired = c.expires_at && new Date(c.expires_at) < new Date();
                 return (
-                  <div key={c.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "8px 10px", borderRadius: 8, background: "rgba(255,255,255,0.02)", opacity: (c.active && !expired) ? 1 : 0.5 }}>
+                  <div key={c.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "8px 10px", borderRadius: 8, background: "rgba(27,30,36,0.02)", opacity: (c.active && !expired) ? 1 : 0.5 }}>
                     <div>
                       <div style={{ fontSize: 12, fontWeight: 700, color: PAPER, fontFamily: "monospace" }}>{c.code}</div>
                       <div style={{ fontSize: 10, color: CHROME }}>
@@ -882,14 +882,14 @@ export default function AutoSettingsPage() {
         </div>
 
         {/* ── SUBSCRIPTION ─────────────────────────────────────── */}
-        <div style={Object.assign({}, sectionStyle, { background: "#2A2410", border: "1.5px solid #92400E55" })}>
+        <div style={Object.assign({}, sectionStyle, { background: "#F3ECDB", border: "1.5px solid #E1AC4155" })}>
           <div style={sectionTitleStyle}><span>💳</span> Subscription</div>
 
           {salon && salon.subscription_plan ? (
             <div style={{ marginBottom: 14 }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                 <div>
-                  <div style={{ fontSize: 14, fontWeight: 900, color: PAPER, textTransform: "capitalize" }}>
+                  <div style={{ fontSize: 14, fontWeight: 700, color: PAPER, textTransform: "capitalize" }}>
                     {(salon.subscription_plan || "").replace("_", " ")} Plan
                   </div>
                   <div style={{ fontSize: 11, color: CHROME, marginTop: 2 }}>
@@ -903,19 +903,19 @@ export default function AutoSettingsPage() {
                   </div>
                 </div>
                 <div style={{
-                  background: salon.subscription_status === "lifetime" ? "#FCD34D22" :
-                    salon.subscription_status === "active" ? "#22C55E22" :
-                    salon.subscription_status === "grace" ? "#F59E0B22" : ALERT + "22",
-                  color: salon.subscription_status === "lifetime" ? "#FCD34D" :
-                    salon.subscription_status === "active" ? "#22C55E" :
-                    salon.subscription_status === "grace" ? "#F59E0B" : ALERT,
-                  borderRadius: 20, padding: "4px 12px", fontSize: 11, fontWeight: 800, textTransform: "uppercase",
+                  background: salon.subscription_status === "lifetime" ? "#92600A22" :
+                    salon.subscription_status === "active" ? "#14874E22" :
+                    salon.subscription_status === "grace" ? "#B4530922" : ALERT + "22",
+                  color: salon.subscription_status === "lifetime" ? "#92600A" :
+                    salon.subscription_status === "active" ? "#14874E" :
+                    salon.subscription_status === "grace" ? "#B45309" : ALERT,
+                  borderRadius: 20, padding: "4px 12px", fontSize: 11, fontWeight: 700, textTransform: "uppercase",
                 }}>
                   {salon.subscription_status || "active"}
                 </div>
               </div>
               {salon.subscription_grace && (
-                <div style={{ background: "#F59E0B22", borderRadius: 8, padding: "8px 12px", fontSize: 11, color: "#F59E0B", marginTop: 8 }}>
+                <div style={{ background: "#B4530922", borderRadius: 8, padding: "8px 12px", fontSize: 11, color: "#B45309", marginTop: 8 }}>
                   ⏰ Grace period: {salon.subscription_days_overdue} day{salon.subscription_days_overdue !== 1 ? "s" : ""} overdue.
                 </div>
               )}
@@ -926,7 +926,7 @@ export default function AutoSettingsPage() {
 
           {salon && salon.subscription_status !== "lifetime" && (
             <div>
-              <div style={{ fontSize: 11, fontWeight: 800, color: "#F59E0B", textTransform: "uppercase", marginBottom: 8 }}>
+              <div style={{ fontSize: 11, fontWeight: 700, color: "#B45309", textTransform: "uppercase", marginBottom: 8 }}>
                 {salon.subscription_plan ? "Renew or Upgrade" : "Choose a Plan"}
               </div>
               {planPrices === null ? (
@@ -935,18 +935,18 @@ export default function AutoSettingsPage() {
                 Object.values(planPrices).map(function (plan) {
                   return (
                     <div key={plan.key} onClick={function () { setSelectedPlan(plan.key === selectedPlan ? "" : plan.key); }} style={{
-                      background: selectedPlan === plan.key ? "#FCD34D18" : "rgba(255,255,255,0.03)",
-                      border: "1.5px solid " + (selectedPlan === plan.key ? "#FCD34D" : CHROME + "33"),
+                      background: selectedPlan === plan.key ? "#92600A18" : "rgba(27,30,36,0.03)",
+                      border: "1px solid " + (selectedPlan === plan.key ? "#92600A" : CHROME + "33"),
                       borderRadius: 10, padding: "10px 14px", marginBottom: 8,
                       cursor: "pointer", display: "flex", justifyContent: "space-between", alignItems: "center",
                     }}>
                       <div>
-                        <div style={{ fontSize: 13, fontWeight: 800, color: PAPER }}>{plan.label}</div>
+                        <div style={{ fontSize: 13, fontWeight: 700, color: PAPER }}>{plan.label}</div>
                         <div style={{ fontSize: 11, color: CHROME }}>{plan.period_days ? plan.period_days + " days" : "Forever"}</div>
                       </div>
                       <div style={{ textAlign: "right" }}>
-                        <div style={{ fontSize: 14, fontWeight: 900, color: "#FCD34D" }}>KES {plan.price_kes.toLocaleString()}</div>
-                        {plan.save_label && <div style={{ fontSize: 10, color: "#22C55E", fontWeight: 700 }}>{plan.save_label}</div>}
+                        <div style={{ fontSize: 14, fontWeight: 700, color: "#92600A" }}>KES {plan.price_kes.toLocaleString()}</div>
+                        {plan.save_label && <div style={{ fontSize: 10, color: "#14874E", fontWeight: 700 }}>{plan.save_label}</div>}
                       </div>
                     </div>
                   );
@@ -954,18 +954,18 @@ export default function AutoSettingsPage() {
               )}
 
               {selectedPlan && (
-                <div style={{ background: "#22C55E18", border: "1.5px solid #22C55E55", borderRadius: 12, padding: 14, marginTop: 6 }}>
-                  <div style={{ fontSize: 13, fontWeight: 800, color: "#22C55E", marginBottom: 8 }}>Pay via M-Pesa to activate</div>
-                  <div style={{ fontSize: 12, color: "#86EFAC", marginBottom: 4 }}>📱 <b>Lipa na M-Pesa → Buy Goods</b></div>
-                  <div style={{ fontSize: 12, color: "#86EFAC", marginBottom: 4 }}>Till Number: <b style={{ fontSize: 14 }}>— Contact admin —</b></div>
-                  <div style={{ fontSize: 12, color: "#86EFAC", marginBottom: 10 }}>
+                <div style={{ background: "#14874E18", border: "1.5px solid #14874E55", borderRadius: 12, padding: 14, marginTop: 6 }}>
+                  <div style={{ fontSize: 13, fontWeight: 700, color: "#14874E", marginBottom: 8 }}>Pay via M-Pesa to activate</div>
+                  <div style={{ fontSize: 12, color: "#14874E", marginBottom: 4 }}>📱 <b>Lipa na M-Pesa → Buy Goods</b></div>
+                  <div style={{ fontSize: 12, color: "#14874E", marginBottom: 4 }}>Till Number: <b style={{ fontSize: 14 }}>— Contact admin —</b></div>
+                  <div style={{ fontSize: 12, color: "#14874E", marginBottom: 10 }}>
                     Amount: <b>KES {planPrices && planPrices[selectedPlan] ? planPrices[selectedPlan].price_kes.toLocaleString() : "—"}</b>
                   </div>
                   <div style={{ fontSize: 11, color: CHROME, lineHeight: 1.6, marginBottom: 10 }}>
                     After payment, send your M-Pesa confirmation SMS screenshot to <b>admin@trimorasystems.com</b> or WhatsApp us. We'll activate your subscription within 2 hours.
                   </div>
                   <a href={"mailto:admin@trimorasystems.com?subject=Subscription Payment — " + (salon && salon.name) + "&body=Hi Trimora Team,%0D%0A%0D%0AI have made a payment for the " + selectedPlan.replace("_", " ") + " plan.%0D%0A%0D%0ASalon: " + (salon && salon.name) + "%0D%0APlan: " + selectedPlan.replace("_", " ") + "%0D%0A%0D%0APlease find my M-Pesa confirmation attached.%0D%0A%0D%0AThank you."}
-                    style={{ display: "block", background: "#22C55E", color: INK, borderRadius: 10, padding: "11px 0", fontWeight: 900, fontSize: 13, textAlign: "center", textDecoration: "none" }}>
+                    style={{ display: "block", background: "#14874E", color: ON_SIGNAL, borderRadius: 10, padding: "11px 0", fontWeight: 700, fontSize: 13, textAlign: "center", textDecoration: "none" }}>
                     📧 Notify Trimora of Payment
                   </a>
                 </div>
@@ -973,8 +973,8 @@ export default function AutoSettingsPage() {
             </div>
           )}
 
-          <div style={{ marginTop: 12, fontSize: 11, color: "#F59E0B", lineHeight: 1.5 }}>
-            Questions? Contact: <a href="mailto:admin@trimorasystems.com" style={{ color: "#FCD34D", fontWeight: 800 }}>admin@trimorasystems.com</a>
+          <div style={{ marginTop: 12, fontSize: 11, color: "#B45309", lineHeight: 1.5 }}>
+            Questions? Contact: <a href="mailto:admin@trimorasystems.com" style={{ color: "#92600A", fontWeight: 700 }}>admin@trimorasystems.com</a>
           </div>
         </div>
 
@@ -1017,12 +1017,12 @@ export default function AutoSettingsPage() {
         </div>
 
         {/* ── SALON INFO ───────────────────────────────────────── */}
-        <div style={Object.assign({}, sectionStyle, { background: "rgba(255,255,255,0.03)" })}>
+        <div style={Object.assign({}, sectionStyle, { background: "rgba(27,30,36,0.03)" })}>
           <div style={sectionTitleStyle}><span>ℹ️</span> Business Info</div>
           <div style={{ fontSize: 12, color: CHROME, lineHeight: 1.8 }}>
             <div><b style={{ color: PAPER }}>Salon ID:</b> <span style={{ fontFamily: "monospace", fontSize: 11 }}>{salon && salon.id}</span></div>
             <div><b style={{ color: PAPER }}>Slug:</b> <span style={{ fontFamily: "monospace", fontSize: 11 }}>{salon && salon.slug}</span></div>
-            <div><b style={{ color: PAPER }}>Auto URL:</b> <a href={"/" + (salon && salon.slug) + "/auto"} target="_blank" rel="noreferrer" style={{ color: SIGNAL, fontSize: 11 }}>/{salon && salon.slug}/auto</a></div>
+            <div><b style={{ color: PAPER }}>Auto URL:</b> <a href={"/" + (salon && salon.slug) + "/auto"} target="_blank" rel="noreferrer" style={{ color: SIGNAL_TEXT, fontSize: 11 }}>/{salon && salon.slug}/auto</a></div>
           </div>
         </div>
 

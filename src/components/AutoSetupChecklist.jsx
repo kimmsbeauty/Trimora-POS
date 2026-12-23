@@ -14,7 +14,7 @@
 
 import { useState, useEffect } from "react";
 import { db } from "../lib/db";
-import { STEEL, CHROME, SIGNAL, PAPER, ALERT } from "../pages/auto/theme";
+import { STEEL, CHROME, SIGNAL, PAPER, ALERT, ON_SIGNAL, SIGNAL_TEXT } from "../pages/auto/theme";
 
 export default function AutoSetupChecklist({ onNavigate }) {
   var dismissedState = useState(false); var dismissed = dismissedState[0]; var setDismissed = dismissedState[1];
@@ -52,12 +52,12 @@ export default function AutoSetupChecklist({ onNavigate }) {
 
   return (
     <div style={{
-      background: STEEL, border: "1.5px solid " + SIGNAL + "88", borderRadius: 14,
+      background: STEEL, border: "1px solid " + SIGNAL + "88", borderRadius: 16,
       padding: "14px 16px", margin: "16px", marginBottom: 0,
     }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 12 }}>
         <div>
-          <div style={{ fontSize: 13, fontWeight: 900, color: PAPER }}>🚀 Finish setting up Trimora Auto</div>
+          <div style={{ fontSize: 13, fontWeight: 700, color: PAPER }}>🚀 Finish setting up Trimora Auto</div>
           <div style={{ fontSize: 11, color: CHROME, marginTop: 2 }}>{doneCount} of {checks.length} steps complete</div>
         </div>
         <span onClick={function () { setDismissed(true); }} style={{ cursor: "pointer", fontSize: 16, color: CHROME, padding: "0 4px" }}>×</span>
@@ -78,7 +78,7 @@ export default function AutoSetupChecklist({ onNavigate }) {
             <div style={{
               width: 22, height: 22, borderRadius: "50%", flexShrink: 0,
               background: c.done ? SIGNAL : ALERT + "22", display: "flex", alignItems: "center", justifyContent: "center",
-              fontSize: 11, fontWeight: 900, color: c.done ? STEEL : ALERT,
+              fontSize: 11, fontWeight: 700, color: c.done ? ON_SIGNAL : ALERT,
             }}>
               {c.done ? "✓" : c.icon}
             </div>
@@ -86,7 +86,7 @@ export default function AutoSetupChecklist({ onNavigate }) {
               <div style={{ fontSize: 12, fontWeight: 700, color: PAPER, textDecoration: c.done ? "line-through" : "none" }}>{c.label}</div>
               {!c.done && <div style={{ fontSize: 10, color: CHROME }}>{c.detail}</div>}
             </div>
-            {!c.done && <div style={{ fontSize: 11, color: SIGNAL, fontWeight: 800 }}>Go →</div>}
+            {!c.done && <div style={{ fontSize: 11, color: SIGNAL_TEXT, fontWeight: 700 }}>Go →</div>}
           </div>
         );
       })}

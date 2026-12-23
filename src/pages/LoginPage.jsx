@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import SalonBrandmark from "../components/SalonBrandmark";
 import GoldBtn from "../components/GoldBtn";
 import { SUPABASE_URL, SUPABASE_KEY, GOLD, BLACK, DARK, WHITE, RED } from "../lib/constants.js";
-import { INK, STEEL, CHROME, SIGNAL, ALERT, PAPER } from "./auto/theme";
+import { INK, STEEL, CHROME, SIGNAL, ALERT, PAPER, ON_SIGNAL } from "./auto/theme";
 import { lighten, darken } from "../lib/colorUtils";
 import { useParams } from "react-router-dom";
 import { useSalon, fetchPublicSalonBranding } from "../lib/SalonContext";
@@ -116,7 +116,7 @@ export default function LoginPage({ onLogin, isAuto, isPet }) {
   var dimColor   = isAuto ? CHROME : isPet ? PET_MUTED : "rgba(255,255,255,0.5)";
   var faintColor = isAuto ? CHROME + "88" : isPet ? PET_MUTED + "99" : "rgba(255,255,255,0.25)";
   var inputBg    = isAuto ? "rgba(255,255,255,0.04)" : "rgba(255,255,255,0.06)";
-  var buttonTextColor = isAuto ? INK : isPet ? PET_GOLD_FG : BLACK;
+  var buttonTextColor = isAuto ? ON_SIGNAL : isPet ? PET_GOLD_FG : BLACK;
   var fixedTheme = !!(isAuto || isPet);
 
   var pinState     = useState("");

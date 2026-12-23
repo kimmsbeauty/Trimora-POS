@@ -30,7 +30,7 @@ import { useSalon } from "../../lib/SalonContext";
 import LoyaltyBadge from "../../components/LoyaltyBadge";
 import VehiclePhotoUpload from "../../components/VehiclePhotoUpload";
 import AutoBirthdayReminders from "../../components/AutoBirthdayReminders";
-import { INK, STEEL, CHROME, SIGNAL, PAPER, ALERT } from "./theme";
+import { INK, STEEL, CHROME, SIGNAL, PAPER, ALERT, ON_SIGNAL, SIGNAL_TEXT, FONT_BODY, FONT_HEADING } from "./theme";
 
 function money(n) {
   return "KSh " + Math.round(n || 0).toLocaleString();
@@ -242,27 +242,27 @@ export default function CustomersPage() {
   }
 
   var panelStyle = {
-    background: STEEL, borderRadius: 14, padding: 20, marginBottom: 16,
-    border: "1px solid rgba(143,166,184,0.15)",
+    background: STEEL, borderRadius: 16, padding: 20, marginBottom: 16,
+    border: "1px solid rgba(120,112,90,0.15)",
   };
 
   if (loading) {
-    return <div style={{ minHeight: "100vh", background: INK }} />;
+    return <div style={{ minHeight: "60vh", background: "transparent" }} />;
   }
 
   // Detail view
   if (selected) {
     return (
-      <div style={{ minHeight: "100vh", background: INK, fontFamily: "system-ui, -apple-system, sans-serif", paddingBottom: 40 }}>
-        <div style={{ padding: 20, maxWidth: 560, margin: "0 auto" }}>
-          <div onClick={function () { setSelectedId(null); setSelectedVehicleId(null); }} style={{ fontSize: 13, color: SIGNAL, fontWeight: 700, cursor: "pointer", marginBottom: 16 }}>
+      <div style={{ minHeight: "60vh", background: "transparent", fontFamily: FONT_BODY, paddingBottom: 40 }}>
+        <div style={{ padding: 20, maxWidth: 800, margin: "0 auto" }}>
+          <div onClick={function () { setSelectedId(null); setSelectedVehicleId(null); }} style={{ fontSize: 13, color: SIGNAL_TEXT, fontWeight: 700, cursor: "pointer", marginBottom: 16 }}>
             ← All customers
           </div>
 
           <div style={panelStyle}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
               <div>
-                <div style={{ fontSize: 18, fontWeight: 800, color: PAPER }}>{selected.customer.name}</div>
+                <div style={{ fontSize: 18, fontWeight: 700, color: PAPER }}>{selected.customer.name}</div>
                 <div style={{ fontSize: 13, color: CHROME }}>{selected.customer.phone}</div>
               </div>
               <LoyaltyBadge customer={selected.customer} size="md" />
@@ -270,15 +270,15 @@ export default function CustomersPage() {
             <div style={{ display: "flex", gap: 16, marginTop: 14 }}>
               <div>
                 <div style={{ fontSize: 10, color: CHROME, textTransform: "uppercase" }}>Visits</div>
-                <div style={{ fontSize: 15, fontWeight: 800, color: PAPER }}>{selected.customer.visit_count || 0}</div>
+                <div style={{ fontSize: 15, fontWeight: 700, color: PAPER }}>{selected.customer.visit_count || 0}</div>
               </div>
               <div>
                 <div style={{ fontSize: 10, color: CHROME, textTransform: "uppercase" }}>Total spend</div>
-                <div style={{ fontSize: 15, fontWeight: 800, color: PAPER }}>{money(selected.customer.total_spend)}</div>
+                <div style={{ fontSize: 15, fontWeight: 700, color: PAPER }}>{money(selected.customer.total_spend)}</div>
               </div>
               <div>
                 <div style={{ fontSize: 10, color: CHROME, textTransform: "uppercase" }}>Last visit</div>
-                <div style={{ fontSize: 15, fontWeight: 800, color: PAPER }}>{selected.customer.last_visit || "—"}</div>
+                <div style={{ fontSize: 15, fontWeight: 700, color: PAPER }}>{selected.customer.last_visit || "—"}</div>
               </div>
             </div>
           </div>
@@ -288,7 +288,7 @@ export default function CustomersPage() {
               <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase", color: CHROME }}>
                 Membership
               </div>
-              <div onClick={function () { setShowSellModal(true); }} style={{ fontSize: 12, color: SIGNAL, fontWeight: 700, cursor: "pointer" }}>
+              <div onClick={function () { setShowSellModal(true); }} style={{ fontSize: 12, color: SIGNAL_TEXT, fontWeight: 700, cursor: "pointer" }}>
                 + Sell membership
               </div>
             </div>
@@ -301,10 +301,10 @@ export default function CustomersPage() {
                 var status = membershipStatusLabel(m);
                 var statusColor = status === "active" ? SIGNAL : CHROME;
                 return (
-                  <div key={m.id} style={{ padding: "10px 12px", borderRadius: 10, border: "1px solid " + CHROME + "22", background: "rgba(255,255,255,0.02)" }}>
+                  <div key={m.id} style={{ padding: "10px 12px", borderRadius: 10, border: "1px solid " + CHROME + "22", background: "rgba(27,30,36,0.02)" }}>
                     <div style={{ display: "flex", justifyContent: "space-between" }}>
                       <span style={{ fontSize: 13, fontWeight: 700, color: PAPER }}>{plan.name || "Membership"}</span>
-                      <span style={{ fontSize: 11, fontWeight: 800, color: statusColor, textTransform: "uppercase" }}>{status}</span>
+                      <span style={{ fontSize: 11, fontWeight: 700, color: statusColor, textTransform: "uppercase" }}>{status}</span>
                     </div>
                     <div style={{ fontSize: 11, color: CHROME, marginTop: 4 }}>
                       {new Date(m.started_at).toLocaleDateString("en-KE")} – {new Date(m.expires_at).toLocaleDateString("en-KE")} · {money(m.amount_paid)} paid
@@ -316,9 +316,9 @@ export default function CustomersPage() {
           </div>
 
           {showSellModal && (
-            <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.6)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 100, padding: 20 }}>
+            <div style={{ position: "fixed", inset: 0, background: "rgba(27,30,36,0.6)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 100, padding: 20 }}>
               <div style={Object.assign({}, panelStyle, { width: "100%", maxWidth: 420, marginBottom: 0 })}>
-                <div style={{ fontSize: 15, fontWeight: 800, color: PAPER, marginBottom: 12 }}>Sell membership to {selected.customer.name}</div>
+                <div style={{ fontSize: 15, fontWeight: 700, color: PAPER, marginBottom: 12 }}>Sell membership to {selected.customer.name}</div>
                 {activePlans.length === 0 ? (
                   <div style={{ fontSize: 13, color: CHROME, marginBottom: 12 }}>
                     No membership plans have been created yet. Close this and use "Manage Plans" from the customer list to create one.
@@ -332,7 +332,7 @@ export default function CustomersPage() {
                           var plan = plansById[e.target.value];
                           setSellForm(Object.assign({}, sellForm, { plan_id: e.target.value, amount_paid: plan ? String(plan.price) : "" }));
                         }}
-                        style={{ width: "100%", boxSizing: "border-box", background: "rgba(255,255,255,0.04)", color: PAPER, border: "1px solid rgba(143,166,184,0.3)", borderRadius: 8, padding: "10px 10px", fontSize: 13 }}>
+                        style={{ width: "100%", boxSizing: "border-box", background: "rgba(27,30,36,0.04)", color: PAPER, border: "1px solid rgba(120,112,90,0.3)", borderRadius: 8, padding: "10px 10px", fontSize: 13 }}>
                         <option value="">Choose a plan…</option>
                         {activePlans.map(function (p) {
                           var svc = servicesById[p.covered_service_id];
@@ -344,13 +344,13 @@ export default function CustomersPage() {
                       <div style={{ fontSize: 11, color: CHROME, marginBottom: 4 }}>Amount paid (KSh)</div>
                       <input type="number" value={sellForm.amount_paid}
                         onChange={function (e) { setSellForm(Object.assign({}, sellForm, { amount_paid: e.target.value })); }}
-                        style={{ width: "100%", boxSizing: "border-box", background: "rgba(255,255,255,0.04)", color: PAPER, border: "1px solid rgba(143,166,184,0.3)", borderRadius: 8, padding: "10px 10px", fontSize: 13 }} />
+                        style={{ width: "100%", boxSizing: "border-box", background: "rgba(27,30,36,0.04)", color: PAPER, border: "1px solid rgba(120,112,90,0.3)", borderRadius: 8, padding: "10px 10px", fontSize: 13 }} />
                     </div>
                     <div style={{ marginBottom: 16 }}>
                       <div style={{ fontSize: 11, color: CHROME, marginBottom: 4 }}>Sold by (optional)</div>
                       <select value={sellForm.sold_by_staff_id}
                         onChange={function (e) { setSellForm(Object.assign({}, sellForm, { sold_by_staff_id: e.target.value })); }}
-                        style={{ width: "100%", boxSizing: "border-box", background: "rgba(255,255,255,0.04)", color: PAPER, border: "1px solid rgba(143,166,184,0.3)", borderRadius: 8, padding: "10px 10px", fontSize: 13 }}>
+                        style={{ width: "100%", boxSizing: "border-box", background: "rgba(27,30,36,0.04)", color: PAPER, border: "1px solid rgba(120,112,90,0.3)", borderRadius: 8, padding: "10px 10px", fontSize: 13 }}>
                         <option value="">Unattributed</option>
                         {staff.map(function (s) { return <option key={s.id} value={s.id}>{s.name}</option>; })}
                       </select>
@@ -359,12 +359,12 @@ export default function CustomersPage() {
                 )}
                 <div style={{ display: "flex", gap: 10 }}>
                   <button onClick={function () { setShowSellModal(false); setSellForm({ plan_id: "", amount_paid: "", sold_by_staff_id: "" }); }}
-                    style={{ flex: 1, background: "transparent", color: CHROME, border: "1.5px solid " + CHROME + "55", borderRadius: 8, padding: "10px", fontSize: 13, fontWeight: 700, cursor: "pointer" }}>
+                    style={{ flex: 1, background: "transparent", color: CHROME, border: "1px solid " + CHROME + "55", borderRadius: 8, padding: "10px", fontSize: 13, fontWeight: 700, cursor: "pointer" }}>
                     Cancel
                   </button>
                   {activePlans.length > 0 && (
                     <button onClick={sellMembership} disabled={saving || !sellForm.plan_id}
-                      style={{ flex: 1, background: SIGNAL, color: INK, border: "none", borderRadius: 8, padding: "10px", fontSize: 13, fontWeight: 800, cursor: "pointer", opacity: (saving || !sellForm.plan_id) ? 0.6 : 1 }}>
+                      style={{ flex: 1, background: SIGNAL, color: ON_SIGNAL, border: "none", borderRadius: 8, padding: "10px", fontSize: 13, fontWeight: 700, cursor: "pointer", opacity: (saving || !sellForm.plan_id) ? 0.6 : 1 }}>
                       Confirm sale
                     </button>
                   )}
@@ -379,7 +379,7 @@ export default function CustomersPage() {
                 Wallet
               </div>
               <div style={{ display: "flex", gap: 14 }}>
-                <span onClick={function () { setWalletError(""); setShowTopUpModal(true); }} style={{ fontSize: 12, color: SIGNAL, fontWeight: 700, cursor: "pointer" }}>
+                <span onClick={function () { setWalletError(""); setShowTopUpModal(true); }} style={{ fontSize: 12, color: SIGNAL_TEXT, fontWeight: 700, cursor: "pointer" }}>
                   + Top up
                 </span>
                 <span onClick={function () { setWalletError(""); setShowCreditModal(true); }} style={{ fontSize: 12, color: CHROME, fontWeight: 700, cursor: "pointer" }}>
@@ -387,7 +387,7 @@ export default function CustomersPage() {
                 </span>
               </div>
             </div>
-            <div style={{ fontSize: 22, fontWeight: 800, color: PAPER, marginBottom: 10 }}>
+            <div style={{ fontSize: 22, fontWeight: 700, color: PAPER, marginBottom: 10 }}>
               {money(selected.customer.wallet_balance || 0)}
             </div>
             {theirWalletTransactions.length === 0 ? (
@@ -405,7 +405,7 @@ export default function CustomersPage() {
                         <div style={{ fontSize: 12, color: PAPER }}>{label}</div>
                         <div style={{ fontSize: 10, color: CHROME }}>{new Date(t.created_at).toLocaleString("en-KE")}</div>
                       </div>
-                      <span style={{ fontSize: 13, fontWeight: 700, color: isCredit ? SIGNAL : CHROME }}>
+                      <span style={{ fontSize: 13, fontWeight: 700, color: isCredit ? SIGNAL_TEXT : CHROME }}>
                         {isCredit ? "+" : "−"}{money(Math.abs(t.change_amount))}
                       </span>
                     </div>
@@ -416,9 +416,9 @@ export default function CustomersPage() {
           </div>
 
           {(showTopUpModal || showCreditModal) && (
-            <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.6)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 100, padding: 20 }}>
+            <div style={{ position: "fixed", inset: 0, background: "rgba(27,30,36,0.6)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 100, padding: 20 }}>
               <div style={Object.assign({}, panelStyle, { width: "100%", maxWidth: 420, marginBottom: 0 })}>
-                <div style={{ fontSize: 15, fontWeight: 800, color: PAPER, marginBottom: 12 }}>
+                <div style={{ fontSize: 15, fontWeight: 700, color: PAPER, marginBottom: 12 }}>
                   {showTopUpModal ? "Top up wallet — " + selected.customer.name : "Add credit — " + selected.customer.name}
                 </div>
                 {walletError && (
@@ -429,11 +429,11 @@ export default function CustomersPage() {
                   {showTopUpModal ? (
                     <input type="number" value={topUpForm.amount}
                       onChange={function (e) { setTopUpForm(Object.assign({}, topUpForm, { amount: e.target.value })); }}
-                      style={{ width: "100%", boxSizing: "border-box", background: "rgba(255,255,255,0.04)", color: PAPER, border: "1px solid rgba(143,166,184,0.3)", borderRadius: 8, padding: "10px", fontSize: 13 }} />
+                      style={{ width: "100%", boxSizing: "border-box", background: "rgba(27,30,36,0.04)", color: PAPER, border: "1px solid rgba(120,112,90,0.3)", borderRadius: 8, padding: "10px", fontSize: 13 }} />
                   ) : (
                     <input type="number" value={creditForm.amount}
                       onChange={function (e) { setCreditForm(Object.assign({}, creditForm, { amount: e.target.value })); }}
-                      style={{ width: "100%", boxSizing: "border-box", background: "rgba(255,255,255,0.04)", color: PAPER, border: "1px solid rgba(143,166,184,0.3)", borderRadius: 8, padding: "10px", fontSize: 13 }} />
+                      style={{ width: "100%", boxSizing: "border-box", background: "rgba(27,30,36,0.04)", color: PAPER, border: "1px solid rgba(120,112,90,0.3)", borderRadius: 8, padding: "10px", fontSize: 13 }} />
                   )}
                 </div>
                 {showTopUpModal && (
@@ -441,7 +441,7 @@ export default function CustomersPage() {
                     <div style={{ fontSize: 11, color: CHROME, marginBottom: 4 }}>Collected via</div>
                     <select value={topUpForm.payment_method}
                       onChange={function (e) { setTopUpForm(Object.assign({}, topUpForm, { payment_method: e.target.value })); }}
-                      style={{ width: "100%", boxSizing: "border-box", background: "rgba(255,255,255,0.04)", color: PAPER, border: "1px solid rgba(143,166,184,0.3)", borderRadius: 8, padding: "10px", fontSize: 13 }}>
+                      style={{ width: "100%", boxSizing: "border-box", background: "rgba(27,30,36,0.04)", color: PAPER, border: "1px solid rgba(120,112,90,0.3)", borderRadius: 8, padding: "10px", fontSize: 13 }}>
                       {((salon && salon.enabled_payment_methods) || ["Cash", "Till"]).map(function (m) { return <option key={m} value={m}>{m}</option>; })}
                     </select>
                   </div>
@@ -451,7 +451,7 @@ export default function CustomersPage() {
                     <div style={{ fontSize: 11, color: CHROME, marginBottom: 4 }}>Reason (optional, e.g. "Refund for job #123")</div>
                     <input value={creditForm.notes}
                       onChange={function (e) { setCreditForm(Object.assign({}, creditForm, { notes: e.target.value })); }}
-                      style={{ width: "100%", boxSizing: "border-box", background: "rgba(255,255,255,0.04)", color: PAPER, border: "1px solid rgba(143,166,184,0.3)", borderRadius: 8, padding: "10px", fontSize: 13 }} />
+                      style={{ width: "100%", boxSizing: "border-box", background: "rgba(27,30,36,0.04)", color: PAPER, border: "1px solid rgba(120,112,90,0.3)", borderRadius: 8, padding: "10px", fontSize: 13 }} />
                   </div>
                 )}
                 <div style={{ marginBottom: 16 }}>
@@ -461,7 +461,7 @@ export default function CustomersPage() {
                       if (showTopUpModal) setTopUpForm(Object.assign({}, topUpForm, { sold_by_staff_id: e.target.value }));
                       else setCreditForm(Object.assign({}, creditForm, { sold_by_staff_id: e.target.value }));
                     }}
-                    style={{ width: "100%", boxSizing: "border-box", background: "rgba(255,255,255,0.04)", color: PAPER, border: "1px solid rgba(143,166,184,0.3)", borderRadius: 8, padding: "10px", fontSize: 13 }}>
+                    style={{ width: "100%", boxSizing: "border-box", background: "rgba(27,30,36,0.04)", color: PAPER, border: "1px solid rgba(120,112,90,0.3)", borderRadius: 8, padding: "10px", fontSize: 13 }}>
                     <option value="">Unattributed</option>
                     {staff.map(function (s) { return <option key={s.id} value={s.id}>{s.name}</option>; })}
                   </select>
@@ -472,11 +472,11 @@ export default function CustomersPage() {
                     setTopUpForm({ amount: "", payment_method: "Cash", sold_by_staff_id: "" });
                     setCreditForm({ amount: "", notes: "", sold_by_staff_id: "" });
                     setWalletError("");
-                  }} style={{ flex: 1, background: "transparent", color: CHROME, border: "1.5px solid " + CHROME + "55", borderRadius: 8, padding: "10px", fontSize: 13, fontWeight: 700, cursor: "pointer" }}>
+                  }} style={{ flex: 1, background: "transparent", color: CHROME, border: "1px solid " + CHROME + "55", borderRadius: 8, padding: "10px", fontSize: 13, fontWeight: 700, cursor: "pointer" }}>
                     Cancel
                   </button>
                   <button onClick={showTopUpModal ? topUpWallet : addWalletCredit} disabled={saving}
-                    style={{ flex: 1, background: SIGNAL, color: INK, border: "none", borderRadius: 8, padding: "10px", fontSize: 13, fontWeight: 800, cursor: "pointer", opacity: saving ? 0.6 : 1 }}>
+                    style={{ flex: 1, background: SIGNAL, color: ON_SIGNAL, border: "none", borderRadius: 8, padding: "10px", fontSize: 13, fontWeight: 700, cursor: "pointer", opacity: saving ? 0.6 : 1 }}>
                     Confirm
                   </button>
                 </div>
@@ -494,11 +494,11 @@ export default function CustomersPage() {
                 return (
                   <div key={v.id} style={{ borderRadius: 10, border: "1px solid " + CHROME + "22", overflow: "hidden" }}>
                     <div onClick={function () { setSelectedVehicleId(isExpanded ? null : v.id); }}
-                      style={{ padding: "10px 12px", cursor: "pointer", display: "flex", justifyContent: "space-between", alignItems: "center", background: "rgba(255,255,255,0.02)" }}>
+                      style={{ padding: "10px 12px", cursor: "pointer", display: "flex", justifyContent: "space-between", alignItems: "center", background: "rgba(27,30,36,0.02)" }}>
                       <div style={{ fontSize: 13, fontWeight: 700, color: PAPER, display: "flex", alignItems: "center", gap: 8 }}>
                         {[v.reg_number, v.make, v.model, v.color].filter(Boolean).join(" · ")}
                         {v.is_fleet && (
-                          <span style={{ fontSize: 9, fontWeight: 800, color: INK, background: SIGNAL, borderRadius: 4, padding: "2px 6px" }}>
+                          <span style={{ fontSize: 9, fontWeight: 700, color: ON_SIGNAL, background: SIGNAL, borderRadius: 4, padding: "2px 6px" }}>
                             FLEET{v.fleet_name ? " · " + v.fleet_name : ""}
                           </span>
                         )}
@@ -523,8 +523,8 @@ export default function CustomersPage() {
                             onBlur={function () { saveFleetName(v); }}
                             placeholder="Fleet/company name (optional)"
                             style={{
-                              width: "100%", boxSizing: "border-box", background: "rgba(255,255,255,0.04)", color: PAPER,
-                              border: "1px solid rgba(143,166,184,0.3)", borderRadius: 8, padding: "8px 10px", fontSize: 12, marginBottom: 12,
+                              width: "100%", boxSizing: "border-box", background: "rgba(27,30,36,0.04)", color: PAPER,
+                              border: "1px solid rgba(120,112,90,0.3)", borderRadius: 8, padding: "8px 10px", fontSize: 12, marginBottom: 12,
                             }} />
                         )}
                         <VehiclePhotoUpload vehicleId={v.id} />
@@ -554,7 +554,7 @@ export default function CustomersPage() {
                 var discountAmount = j.discount_amount || 0;
                 var payable = (j.total_price || 0) - discountAmount;
                 return (
-                  <div key={j.id} style={{ padding: "10px 12px", borderRadius: 10, border: "1px solid " + CHROME + "22", background: "rgba(255,255,255,0.02)" }}>
+                  <div key={j.id} style={{ padding: "10px 12px", borderRadius: 10, border: "1px solid " + CHROME + "22", background: "rgba(27,30,36,0.02)" }}>
                     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
                       <div>
                         <div style={{ fontSize: 13, fontWeight: 700, color: PAPER }}>{vehicleText}</div>
@@ -563,7 +563,7 @@ export default function CustomersPage() {
                         </div>
                       </div>
                       <div style={{ textAlign: "right" }}>
-                        <div style={{ fontSize: 13, fontWeight: 800, color: SIGNAL }}>{money(payable)}</div>
+                        <div style={{ fontSize: 13, fontWeight: 700, color: SIGNAL_TEXT }}>{money(payable)}</div>
                         <div style={{ fontSize: 10, color: CHROME }}>{j.payment_method || "—"}</div>
                       </div>
                     </div>
@@ -582,11 +582,11 @@ export default function CustomersPage() {
 
   // List view
   return (
-    <div style={{ minHeight: "100vh", background: INK, fontFamily: "system-ui, -apple-system, sans-serif", paddingBottom: 40 }}>
+    <div style={{ minHeight: "60vh", background: "transparent", fontFamily: FONT_BODY, paddingBottom: 40 }}>
       <div style={{ padding: "20px 20px 4px" }}>
-        <div style={{ fontSize: 20, fontWeight: 800, color: PAPER }}>Customers</div>
+        <div style={{ fontFamily: FONT_HEADING, fontSize: 26, fontWeight: 600, color: PAPER }}>Customers</div>
       </div>
-      <div style={{ padding: 20, maxWidth: 560, margin: "0 auto" }}>
+      <div style={{ padding: 20, maxWidth: 800, margin: "0 auto" }}>
         <AutoBirthdayReminders
           customers={customerRows.map(function (row) { return row.customer; })}
           salonName={salon && salon.name}
@@ -599,32 +599,32 @@ export default function CustomersPage() {
             <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase", color: CHROME }}>
               Membership Plans
             </div>
-            <div onClick={function () { setShowPlanEditor(!showPlanEditor); }} style={{ fontSize: 12, color: SIGNAL, fontWeight: 700, cursor: "pointer" }}>
+            <div onClick={function () { setShowPlanEditor(!showPlanEditor); }} style={{ fontSize: 12, color: SIGNAL_TEXT, fontWeight: 700, cursor: "pointer" }}>
               {showPlanEditor ? "Cancel" : "+ New Plan"}
             </div>
           </div>
 
           {showPlanEditor && (
-            <div style={{ marginBottom: 12, padding: 12, borderRadius: 10, border: "1px solid " + CHROME + "22", background: "rgba(255,255,255,0.02)" }}>
+            <div style={{ marginBottom: 12, padding: 12, borderRadius: 10, border: "1px solid " + CHROME + "22", background: "rgba(27,30,36,0.02)" }}>
               <input value={planForm.name} onChange={function (e) { setPlanForm(Object.assign({}, planForm, { name: e.target.value })); }}
                 placeholder="Plan name (e.g. 3-Month Unlimited Basic Wash)"
-                style={{ width: "100%", boxSizing: "border-box", background: "rgba(255,255,255,0.04)", color: PAPER, border: "1px solid rgba(143,166,184,0.3)", borderRadius: 8, padding: "10px", fontSize: 13, marginBottom: 8 }} />
+                style={{ width: "100%", boxSizing: "border-box", background: "rgba(27,30,36,0.04)", color: PAPER, border: "1px solid rgba(120,112,90,0.3)", borderRadius: 8, padding: "10px", fontSize: 13, marginBottom: 8 }} />
               <select value={planForm.covered_service_id} onChange={function (e) { setPlanForm(Object.assign({}, planForm, { covered_service_id: e.target.value })); }}
-                style={{ width: "100%", boxSizing: "border-box", background: "rgba(255,255,255,0.04)", color: PAPER, border: "1px solid rgba(143,166,184,0.3)", borderRadius: 8, padding: "10px", fontSize: 13, marginBottom: 8 }}>
+                style={{ width: "100%", boxSizing: "border-box", background: "rgba(27,30,36,0.04)", color: PAPER, border: "1px solid rgba(120,112,90,0.3)", borderRadius: 8, padding: "10px", fontSize: 13, marginBottom: 8 }}>
                 <option value="">Covered service…</option>
                 {autoServices.map(function (s) { return <option key={s.id} value={s.id}>{s.name}</option>; })}
               </select>
               <div style={{ display: "flex", gap: 8, marginBottom: 8 }}>
                 <input type="number" value={planForm.term_days} onChange={function (e) { setPlanForm(Object.assign({}, planForm, { term_days: e.target.value })); }}
                   placeholder="Term (days)"
-                  style={{ flex: 1, background: "rgba(255,255,255,0.04)", color: PAPER, border: "1px solid rgba(143,166,184,0.3)", borderRadius: 8, padding: "10px", fontSize: 13 }} />
+                  style={{ flex: 1, background: "rgba(27,30,36,0.04)", color: PAPER, border: "1px solid rgba(120,112,90,0.3)", borderRadius: 8, padding: "10px", fontSize: 13 }} />
                 <input type="number" value={planForm.price} onChange={function (e) { setPlanForm(Object.assign({}, planForm, { price: e.target.value })); }}
                   placeholder="Price (KSh)"
-                  style={{ flex: 1, background: "rgba(255,255,255,0.04)", color: PAPER, border: "1px solid rgba(143,166,184,0.3)", borderRadius: 8, padding: "10px", fontSize: 13 }} />
+                  style={{ flex: 1, background: "rgba(27,30,36,0.04)", color: PAPER, border: "1px solid rgba(120,112,90,0.3)", borderRadius: 8, padding: "10px", fontSize: 13 }} />
               </div>
               <button onClick={savePlan} disabled={saving} style={{
-                width: "100%", background: SIGNAL, color: INK, border: "none", borderRadius: 8, padding: "10px",
-                fontSize: 13, fontWeight: 800, cursor: "pointer", opacity: saving ? 0.6 : 1,
+                width: "100%", background: SIGNAL, color: ON_SIGNAL, border: "none", borderRadius: 8, padding: "10px",
+                fontSize: 13, fontWeight: 700, cursor: "pointer", opacity: saving ? 0.6 : 1,
               }}>
                 Create plan
               </button>
@@ -636,7 +636,7 @@ export default function CustomersPage() {
               {plans.map(function (p) {
                 var svc = servicesById[p.covered_service_id];
                 return (
-                  <div key={p.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "8px 10px", borderRadius: 8, background: "rgba(255,255,255,0.02)", opacity: p.active ? 1 : 0.5 }}>
+                  <div key={p.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "8px 10px", borderRadius: 8, background: "rgba(27,30,36,0.02)", opacity: p.active ? 1 : 0.5 }}>
                     <div>
                       <div style={{ fontSize: 12, fontWeight: 700, color: PAPER }}>{p.name}</div>
                       <div style={{ fontSize: 10, color: CHROME }}>{p.term_days}d · {money(p.price)}{svc ? " · " + svc.name : ""}</div>
@@ -653,8 +653,8 @@ export default function CustomersPage() {
         <input value={search} onChange={function (e) { setSearch(e.target.value); }}
           placeholder="Search name, phone, or plate"
           style={{
-            width: "100%", boxSizing: "border-box", borderRadius: 10, border: "1.5px solid rgba(143,166,184,0.25)",
-            background: "rgba(255,255,255,0.04)", padding: "12px 14px", fontSize: 15, color: PAPER,
+            width: "100%", boxSizing: "border-box", borderRadius: 10, border: "1.5px solid rgba(120,112,90,0.25)",
+            background: "rgba(27,30,36,0.04)", padding: "12px 14px", fontSize: 15, color: PAPER,
             outline: "none", fontFamily: "inherit", marginBottom: 10,
           }} />
         <label style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 16, cursor: "pointer" }}>
@@ -687,7 +687,7 @@ export default function CustomersPage() {
                   </div>
                 </div>
                 <div style={{ textAlign: "right" }}>
-                  <div style={{ fontSize: 13, fontWeight: 800, color: SIGNAL }}>{money(c.total_spend)}</div>
+                  <div style={{ fontSize: 13, fontWeight: 700, color: SIGNAL_TEXT }}>{money(c.total_spend)}</div>
                   <div style={{ fontSize: 10, color: CHROME }}>{c.visit_count || 0} visits</div>
                 </div>
               </div>

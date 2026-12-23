@@ -31,7 +31,7 @@ import { useSalon } from "../../lib/SalonContext";
 import { SUPABASE_URL, SUPABASE_KEY } from "../../lib/constants";
 import { getValidAccessToken } from "../../lib/deviceAuth";
 import AutoCampaignEditorCard from "../../components/AutoCampaignEditorCard";
-import { INK, STEEL, CHROME, SIGNAL, ALERT, PAPER } from "./theme";
+import { INK, STEEL, CHROME, SIGNAL, ALERT, PAPER, ON_SIGNAL, SIGNAL_TEXT, FONT_BODY, FONT_HEADING } from "./theme";
 
 export default function AutoMarketingPage() {
   var salon = useSalon();
@@ -155,22 +155,22 @@ export default function AutoMarketingPage() {
   }
 
   if (loading) {
-    return <div style={{ minHeight: "100vh", background: INK }} />;
+    return <div style={{ minHeight: "60vh", background: "transparent" }} />;
   }
 
-  var sectionStyle = { background: STEEL, borderRadius: 14, padding: 18, border: "1px solid rgba(143,166,184,0.15)", marginBottom: 16 };
+  var sectionStyle = { background: STEEL, borderRadius: 16, padding: 18, border: "1px solid rgba(120,112,90,0.15)", marginBottom: 16 };
 
   return (
-    <div style={{ minHeight: "100vh", background: INK, fontFamily: "system-ui, -apple-system, sans-serif", paddingBottom: 40 }}>
+    <div style={{ minHeight: "60vh", background: "transparent", fontFamily: FONT_BODY, paddingBottom: 40 }}>
       <div style={{ padding: "20px 20px 4px" }}>
-        <div style={{ fontSize: 20, fontWeight: 800, color: PAPER }}>Marketing</div>
+        <div style={{ fontFamily: FONT_HEADING, fontSize: 26, fontWeight: 600, color: PAPER }}>Marketing</div>
       </div>
-      <div style={{ padding: 20, maxWidth: 520, margin: "0 auto" }}>
+      <div style={{ padding: 20, maxWidth: 800, margin: "0 auto" }}>
 
         <div style={sectionStyle}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 4 }}>
-            <div style={{ fontSize: 16, fontWeight: 800, color: PAPER }}>⚙️ Automated Messages</div>
-            <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 12, fontWeight: 800, color: (marketingConfig && marketingConfig.is_sms_active) ? SIGNAL : CHROME, cursor: "pointer" }}>
+            <div style={{ fontSize: 16, fontWeight: 700, color: PAPER }}>⚙️ Automated Messages</div>
+            <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 12, fontWeight: 700, color: (marketingConfig && marketingConfig.is_sms_active) ? SIGNAL_TEXT : CHROME, cursor: "pointer" }}>
               SMS Marketing: {(marketingConfig && marketingConfig.is_sms_active) ? "ON" : "OFF"}
               <input type="checkbox" checked={!!(marketingConfig && marketingConfig.is_sms_active)} onChange={toggleSmsActive} />
             </label>
@@ -200,7 +200,7 @@ export default function AutoMarketingPage() {
         </div>
 
         <div style={sectionStyle}>
-          <div style={{ fontSize: 16, fontWeight: 800, color: PAPER, marginBottom: 4 }}>📣 Send a Broadcast Message</div>
+          <div style={{ fontSize: 16, fontWeight: 700, color: PAPER, marginBottom: 4 }}>📣 Send a Broadcast Message</div>
           <div style={{ fontSize: 12, color: CHROME, marginBottom: 16 }}>Write a one-off message and send it to a group of customers via SMS, right now.</div>
 
           <div style={{ display: "flex", gap: 8, marginBottom: 14, flexWrap: "wrap" }}>
@@ -212,9 +212,9 @@ export default function AutoMarketingPage() {
               return (
                 <button key={seg.id} onClick={function () { setBroadcastSegment(seg.id); }} disabled={broadcastSending} style={{
                   padding: "8px 14px", borderRadius: 20, fontSize: 12, fontWeight: 700, cursor: broadcastSending ? "default" : "pointer",
-                  border: "1.5px solid " + (broadcastSegment === seg.id ? SIGNAL : CHROME + "55"),
+                  border: "1px solid " + (broadcastSegment === seg.id ? SIGNAL : CHROME + "55"),
                   background: broadcastSegment === seg.id ? SIGNAL : "transparent",
-                  color: broadcastSegment === seg.id ? INK : CHROME,
+                  color: broadcastSegment === seg.id ? ON_SIGNAL : CHROME,
                 }}>
                   {seg.label}
                 </button>
@@ -229,13 +229,13 @@ export default function AutoMarketingPage() {
           <textarea value={broadcastMessage} onChange={function (e) { setBroadcastMessage(e.target.value); }} disabled={broadcastSending}
             placeholder="e.g. We are running a 20% off wash special this weekend — come treat your ride! 🚗"
             rows={4}
-            style={{ width: "100%", borderRadius: 10, border: "1.5px solid " + CHROME + "55", padding: 12, fontSize: 13, fontFamily: "inherit", outline: "none", resize: "vertical", marginBottom: 14, boxSizing: "border-box", background: "rgba(255,255,255,0.04)", color: PAPER }} />
+            style={{ width: "100%", borderRadius: 10, border: "1px solid " + CHROME + "55", padding: 12, fontSize: 13, fontFamily: "inherit", outline: "none", resize: "vertical", marginBottom: 14, boxSizing: "border-box", background: "rgba(27,30,36,0.04)", color: PAPER }} />
 
           {!broadcastSending && !broadcastDone && (
             <button onClick={sendBroadcast} disabled={!broadcastMessage.trim() || broadcastRecipients.length === 0} style={{
               background: (!broadcastMessage.trim() || broadcastRecipients.length === 0) ? CHROME + "33" : SIGNAL,
-              color: (!broadcastMessage.trim() || broadcastRecipients.length === 0) ? CHROME : INK,
-              border: "none", borderRadius: 10, padding: "12px 24px", fontWeight: 800, fontSize: 13,
+              color: (!broadcastMessage.trim() || broadcastRecipients.length === 0) ? CHROME : ON_SIGNAL,
+              border: "none", borderRadius: 10, padding: "12px 24px", fontWeight: 700, fontSize: 13,
               cursor: (!broadcastMessage.trim() || broadcastRecipients.length === 0) ? "default" : "pointer",
             }}>
               Send to {broadcastRecipients.length} {broadcastRecipients.length === 1 ? "Customer" : "Customers"}
@@ -251,13 +251,13 @@ export default function AutoMarketingPage() {
 
           {broadcastDone && !broadcastSending && (
             <div>
-              <div style={{ fontSize: 13, fontWeight: 800, color: broadcastProgress.failed === 0 ? SIGNAL : ALERT, marginBottom: 10 }}>
+              <div style={{ fontSize: 13, fontWeight: 700, color: broadcastProgress.failed === 0 ? SIGNAL_TEXT : ALERT, marginBottom: 10 }}>
                 {broadcastProgress.failed === 0
                   ? "✅ Done — " + broadcastProgress.sent + " sent."
                   : "⚠️ Done — " + broadcastProgress.sent + " sent, " + broadcastProgress.failed + " failed."}
               </div>
               <button onClick={function () { setBroadcastMessage(""); setBroadcastDone(false); setBroadcastProgress({ sent: 0, failed: 0, total: 0 }); }}
-                style={{ background: "transparent", border: "1.5px solid " + CHROME + "55", color: CHROME, borderRadius: 10, padding: "10px 18px", fontWeight: 700, fontSize: 12, cursor: "pointer" }}>
+                style={{ background: "transparent", border: "1px solid " + CHROME + "55", color: CHROME, borderRadius: 10, padding: "10px 18px", fontWeight: 700, fontSize: 12, cursor: "pointer" }}>
                 Send Another
               </button>
             </div>

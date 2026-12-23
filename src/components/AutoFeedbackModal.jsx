@@ -9,7 +9,7 @@
 // links and do use salon branding.
 
 import { useState } from "react";
-import { INK, STEEL, CHROME, SIGNAL, PAPER } from "../pages/auto/theme";
+import { INK, STEEL, CHROME, SIGNAL, PAPER, ON_SIGNAL, SIGNAL_TEXT } from "../pages/auto/theme";
 import { todayStr, nowTime } from "../lib/utils";
 
 export default function AutoFeedbackModal({ onSubmit, onClose, staffList }) {
@@ -18,10 +18,10 @@ export default function AutoFeedbackModal({ onSubmit, onClose, staffList }) {
   var staffNameState = useState(""); var staffName = staffNameState[0]; var setStaffName = staffNameState[1];
 
   return (
-    <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.7)", zIndex: 1000, display: "flex", alignItems: "center", justifyContent: "center", padding: 16 }}>
-      <div style={{ background: STEEL, borderRadius: 20, padding: 28, width: 340, maxWidth: "100%", border: "1.5px solid " + CHROME + "44" }}>
+    <div style={{ position: "fixed", inset: 0, background: "rgba(27,30,36,0.6)", zIndex: 1000, display: "flex", alignItems: "center", justifyContent: "center", padding: 16 }}>
+      <div style={{ background: STEEL, borderRadius: 20, padding: 28, width: 340, maxWidth: "100%", border: "1px solid " + CHROME + "44" }}>
         <div style={{ textAlign: "center", marginBottom: 20 }}>
-          <div style={{ fontSize: 20, color: SIGNAL, fontWeight: 900 }}>How was your wash?</div>
+          <div style={{ fontSize: 20, color: SIGNAL_TEXT, fontWeight: 700 }}>How was your wash?</div>
           <div style={{ fontSize: 11, color: CHROME, marginTop: 4, letterSpacing: "0.06em" }}>YOUR FEEDBACK MEANS THE WORLD TO US</div>
         </div>
 
@@ -31,7 +31,7 @@ export default function AutoFeedbackModal({ onSubmit, onClose, staffList }) {
             return (
               <button key={s} onClick={function () { setRating(s); }} style={{
                 width: 44, height: 44, borderRadius: 10, border: "2px solid " + (rating >= s ? SIGNAL : CHROME + "44"),
-                background: rating >= s ? SIGNAL + "22" : "rgba(255,255,255,0.02)", fontSize: 20, cursor: "pointer",
+                background: rating >= s ? SIGNAL + "22" : "rgba(27,30,36,0.02)", fontSize: 20, cursor: "pointer",
               }}>⭐</button>
             );
           })}
@@ -47,7 +47,7 @@ export default function AutoFeedbackModal({ onSubmit, onClose, staffList }) {
                   <button key={s.id} onClick={function () { setStaffName(s.name); }} style={{
                     padding: "7px 14px", borderRadius: 20, border: "2px solid " + (active ? SIGNAL : CHROME + "44"),
                     background: active ? SIGNAL : "transparent", fontSize: 12, fontWeight: 700, cursor: "pointer",
-                    color: active ? INK : PAPER,
+                    color: active ? ON_SIGNAL : PAPER,
                   }}>
                     {s.name}
                   </button>
@@ -63,8 +63,8 @@ export default function AutoFeedbackModal({ onSubmit, onClose, staffList }) {
           onChange={function (e) { setNote(e.target.value); }}
           placeholder="Tell us about your experience..."
           style={{
-            width: "100%", boxSizing: "border-box", borderRadius: 10, border: "1.5px solid " + CHROME + "44",
-            background: "rgba(255,255,255,0.04)", color: PAPER, padding: "10px 12px", fontSize: 13,
+            width: "100%", boxSizing: "border-box", borderRadius: 10, border: "1px solid " + CHROME + "44",
+            background: "rgba(27,30,36,0.04)", color: PAPER, padding: "10px 12px", fontSize: 13,
             resize: "none", height: 72, fontFamily: "inherit", outline: "none",
           }}
         />
@@ -75,8 +75,8 @@ export default function AutoFeedbackModal({ onSubmit, onClose, staffList }) {
             onSubmit({ rating: rating, staffName: staffName, note: note, date: todayStr(), time: nowTime() });
           }}
           style={{
-            width: "100%", marginTop: 14, background: SIGNAL, color: INK, border: "none", borderRadius: 10,
-            padding: "12px 0", fontWeight: 900, fontSize: 14, cursor: "pointer",
+            width: "100%", marginTop: 14, background: SIGNAL, color: ON_SIGNAL, border: "none", borderRadius: 10,
+            padding: "12px 0", fontWeight: 700, fontSize: 14, cursor: "pointer",
           }}
         >
           Submit Feedback 🚗

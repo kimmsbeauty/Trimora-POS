@@ -8,7 +8,7 @@
 // handleSave, the onSave contract) is otherwise identical.
 
 import { useState, useEffect } from "react";
-import { INK, STEEL, CHROME, SIGNAL, ALERT, PAPER } from "../pages/auto/theme";
+import { INK, STEEL, CHROME, SIGNAL, ALERT, PAPER, ON_SIGNAL, SIGNAL_TEXT } from "../pages/auto/theme";
 
 export default function AutoCampaignEditorCard({ type, label, icon, placeholder, existingCampaign, onSave, showWinbackDays }) {
   var templateState = useState(""); var template = templateState[0]; var setTemplate = templateState[1];
@@ -36,10 +36,10 @@ export default function AutoCampaignEditorCard({ type, label, icon, placeholder,
   }
 
   return (
-    <div style={{ background: STEEL, borderRadius: 12, border: "1.5px solid " + CHROME + "33", padding: 16, marginBottom: 12 }}>
+    <div style={{ background: STEEL, borderRadius: 12, border: "1px solid " + CHROME + "33", padding: 16, marginBottom: 12 }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
-        <div style={{ fontSize: 14, fontWeight: 800, color: PAPER }}>{icon} {label}</div>
-        <label style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 11, fontWeight: 700, color: isActive ? SIGNAL : CHROME, cursor: "pointer" }}>
+        <div style={{ fontSize: 14, fontWeight: 700, color: PAPER }}>{icon} {label}</div>
+        <label style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 11, fontWeight: 700, color: isActive ? SIGNAL_TEXT : CHROME, cursor: "pointer" }}>
           <input type="checkbox" checked={isActive} onChange={function (e) { setIsActive(e.target.checked); }} />
           {isActive ? "Active" : "Off"}
         </label>
@@ -49,19 +49,19 @@ export default function AutoCampaignEditorCard({ type, label, icon, placeholder,
         <div style={{ marginBottom: 10, display: "flex", alignItems: "center", gap: 8 }}>
           <label style={{ fontSize: 12, color: CHROME }}>Send after</label>
           <input type="number" min="1" value={winbackDays} onChange={function (e) { setWinbackDays(e.target.value); }}
-            style={{ width: 60, padding: "4px 8px", borderRadius: 6, border: "1px solid " + CHROME + "55", fontSize: 12, background: "rgba(255,255,255,0.04)", color: PAPER }} />
+            style={{ width: 60, padding: "4px 8px", borderRadius: 6, border: "1px solid " + CHROME + "55", fontSize: 12, background: "rgba(27,30,36,0.04)", color: PAPER }} />
           <label style={{ fontSize: 12, color: CHROME }}>days with no visit</label>
         </div>
       )}
 
       <textarea value={template} onChange={function (e) { setTemplate(e.target.value); }} placeholder={placeholder} rows={3}
-        style={{ width: "100%", borderRadius: 8, border: "1.5px solid " + CHROME + "33", padding: 10, fontSize: 13, fontFamily: "inherit", outline: "none", resize: "vertical", marginBottom: 8, boxSizing: "border-box", background: "rgba(255,255,255,0.04)", color: PAPER }} />
+        style={{ width: "100%", borderRadius: 8, border: "1px solid " + CHROME + "33", padding: 10, fontSize: 13, fontFamily: "inherit", outline: "none", resize: "vertical", marginBottom: 8, boxSizing: "border-box", background: "rgba(27,30,36,0.04)", color: PAPER }} />
       <div style={{ fontSize: 10, color: CHROME, marginBottom: 10 }}>Variables: <code>{"{{customer_name}}"}</code> · <code>{"{{salon_name}}"}</code></div>
 
       <button onClick={handleSave} disabled={!template.trim() || status === "saving"} style={{
-        background: status === "saved" ? "#22C55E33" : status === "error" ? ALERT + "33" : SIGNAL,
-        color: status === "saved" ? "#22C55E" : status === "error" ? ALERT : INK,
-        border: "none", borderRadius: 8, padding: "8px 16px", fontSize: 12, fontWeight: 800,
+        background: status === "saved" ? "#14874E33" : status === "error" ? ALERT + "33" : SIGNAL,
+        color: status === "saved" ? "#14874E" : status === "error" ? ALERT : ON_SIGNAL,
+        border: "none", borderRadius: 8, padding: "8px 16px", fontSize: 12, fontWeight: 700,
         cursor: (!template.trim() || status === "saving") ? "default" : "pointer",
         opacity: (!template.trim()) ? 0.6 : 1,
       }}>

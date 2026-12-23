@@ -15,7 +15,7 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { db } from "../../lib/db";
-import { INK, STEEL, CHROME, SIGNAL, ALERT, PAPER } from "./theme";
+import { INK, STEEL, CHROME, SIGNAL, ALERT, PAPER, ON_SIGNAL, SIGNAL_TEXT, FONT_BODY, FONT_HEADING } from "./theme";
 
 var CATEGORIES = ["Rent", "Utilities", "Supplies", "Staff", "Marketing", "Equipment", "Maintenance", "Other"];
 
@@ -52,9 +52,9 @@ export default function ExpensesPage({ isAdmin }) {
 
   if (!isAdmin) {
     return (
-      <div style={{ minHeight: "100vh", background: INK, color: PAPER, display: "flex",
+      <div style={{ minHeight: "60vh", background: "transparent", color: PAPER, display: "flex",
         alignItems: "center", justifyContent: "center", padding: 24, textAlign: "center",
-        fontFamily: "system-ui, -apple-system, sans-serif" }}>
+        fontFamily: FONT_BODY }}>
         Expenses are admin-only.
       </div>
     );
@@ -102,28 +102,28 @@ export default function ExpensesPage({ isAdmin }) {
   var catBreakdown = Object.entries(catTotals).sort(function (a, b) { return b[1] - a[1]; });
   var maxCat = catBreakdown.length > 0 ? catBreakdown[0][1] : 1;
 
-  var panelStyle = { background: STEEL, borderRadius: 14, padding: 16, border: "1px solid " + CHROME + "33", marginBottom: 14 };
+  var panelStyle = { background: STEEL, borderRadius: 16, padding: 16, border: "1px solid " + CHROME + "33", marginBottom: 14 };
   var inputStyle = {
-    width: "100%", boxSizing: "border-box", background: "rgba(255,255,255,0.04)", color: PAPER,
-    border: "1px solid rgba(143,166,184,0.3)", borderRadius: 8, padding: "9px 12px", fontSize: 13,
+    width: "100%", boxSizing: "border-box", background: "rgba(27,30,36,0.04)", color: PAPER,
+    border: "1px solid rgba(120,112,90,0.3)", borderRadius: 8, padding: "9px 12px", fontSize: 13,
   };
   var btnStyle = {
-    background: SIGNAL, color: INK, border: "none", borderRadius: 8,
-    padding: "8px 14px", fontSize: 12, fontWeight: 800, cursor: "pointer",
+    background: SIGNAL, color: ON_SIGNAL, border: "none", borderRadius: 8,
+    padding: "8px 14px", fontSize: 12, fontWeight: 700, cursor: "pointer",
   };
 
-  if (loading) return <div style={{ minHeight: "100vh", background: INK }} />;
+  if (loading) return <div style={{ minHeight: "60vh", background: "transparent" }} />;
 
   return (
-    <div style={{ minHeight: "100vh", background: INK, padding: 16, paddingBottom: 40, fontFamily: "system-ui, -apple-system, sans-serif" }}>
-      <div style={{ maxWidth: 640, margin: "0 auto" }}>
+    <div style={{ minHeight: "60vh", background: "transparent", padding: 16, paddingBottom: 40, fontFamily: FONT_BODY }}>
+      <div style={{ maxWidth: 960, margin: "0 auto" }}>
 
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
           <div>
-            <div style={{ fontWeight: 900, fontSize: 18, color: PAPER }}>Expenses</div>
+            <div style={{ fontFamily: FONT_HEADING, fontSize: 26, fontWeight: 600, color: PAPER }}>Expenses</div>
             <div style={{ fontSize: 12, color: CHROME }}>Shared ledger — same as POS's own Expenses tab</div>
           </div>
-          <span onClick={function () { setShowForm(!showForm); }} style={{ cursor: "pointer", color: SIGNAL, fontSize: 12, fontWeight: 800 }}>
+          <span onClick={function () { setShowForm(!showForm); }} style={{ cursor: "pointer", color: SIGNAL_TEXT, fontSize: 12, fontWeight: 700 }}>
             {showForm ? "Cancel" : "+ Add expense"}
           </span>
         </div>
@@ -167,21 +167,21 @@ export default function ExpensesPage({ isAdmin }) {
           <input type="month" value={filterMonth} onChange={function (e) { setFilterMonth(e.target.value); }}
             style={Object.assign({}, inputStyle, { flex: 1 })} />
           <div style={{ textAlign: "right", flexShrink: 0 }}>
-            <div style={{ fontSize: 16, fontWeight: 900, color: ALERT }}>{money(totalExpenses)}</div>
+            <div style={{ fontSize: 16, fontWeight: 700, color: ALERT }}>{money(totalExpenses)}</div>
             <div style={{ fontSize: 10, color: CHROME }}>{filteredExpenses.length} entries</div>
           </div>
         </div>
 
         {catBreakdown.length > 0 && (
           <div style={panelStyle}>
-            <div style={{ fontWeight: 800, fontSize: 13, color: PAPER, marginBottom: 10 }}>By Category</div>
+            <div style={{ fontWeight: 700, fontSize: 13, color: PAPER, marginBottom: 10 }}>By Category</div>
             {catBreakdown.map(function (entry, i) {
               var cat = entry[0]; var amt = entry[1];
               return (
                 <div key={i} style={{ marginBottom: 10 }}>
                   <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 4 }}>
                     <span style={{ fontSize: 12, fontWeight: 700, color: PAPER }}>{cat}</span>
-                    <span style={{ fontSize: 12, fontWeight: 800, color: SIGNAL }}>{money(amt)}</span>
+                    <span style={{ fontSize: 12, fontWeight: 700, color: SIGNAL_TEXT }}>{money(amt)}</span>
                   </div>
                   <div style={{ background: CHROME + "22", borderRadius: 20, height: 6 }}>
                     <div style={{ width: ((amt / maxCat) * 100) + "%", height: "100%", borderRadius: 20, background: SIGNAL }} />
@@ -198,15 +198,15 @@ export default function ExpensesPage({ isAdmin }) {
           return (
             <div key={e.id} style={{
               display: "flex", justifyContent: "space-between", alignItems: "center",
-              padding: "10px 14px", borderRadius: 10, border: "1.5px solid " + CHROME + "33",
-              background: "rgba(255,255,255,0.02)", marginBottom: 8,
+              padding: "10px 14px", borderRadius: 10, border: "1px solid " + CHROME + "33",
+              background: "rgba(27,30,36,0.02)", marginBottom: 8,
             }}>
               <div>
                 <div style={{ fontSize: 13, fontWeight: 700, color: PAPER }}>{e.category}</div>
                 <div style={{ fontSize: 11, color: CHROME }}>{e.date}{e.notes ? " · " + e.notes : ""}</div>
               </div>
               <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                <div style={{ fontSize: 14, fontWeight: 900, color: ALERT }}>{money(e.amount)}</div>
+                <div style={{ fontSize: 14, fontWeight: 700, color: ALERT }}>{money(e.amount)}</div>
                 <span onClick={function () { deleteExpense(e.id); }} style={{ cursor: "pointer", color: ALERT, fontSize: 12, fontWeight: 700 }}>🗑</span>
               </div>
             </div>

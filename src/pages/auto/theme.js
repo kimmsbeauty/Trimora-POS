@@ -1,17 +1,16 @@
 // src/pages/auto/theme.js
 //
-// Trimora Auto's token system -- deliberately not POS's gold/black salon
-// palette. The kickoff brief is explicit: "Not a traditional POS
-// look-and-feel... fast, modern, premium, touch-friendly, mobile-first."
-// This is a staff tool used standing up at a bay, often on a tablet,
-// moving fast between vehicles -- so the palette leans cool/technical
-// (steel, chrome, a clean signal-green) rather than the salon's warm
-// gold, and the one signature element (see CheckInPage's plate input)
-// is grounded in the actual subject: a vehicle registration plate.
+// Trimora Auto's tokens. They resolve to the same values as Trimora Pet
+// (../pet/theme) so both modules look like one product. Names are unchanged so
+// every existing screen keeps working.
+import { BACKGROUND, FOREGROUND, CARD, PRIMARY, PRIMARY_FG, MUTED_FG, DESTRUCTIVE } from "../pet/theme";
+export { FONT_BODY, FONT_HEADING } from "../pet/theme";
 
-export var INK    = "#0B1220"; // page background
-export var STEEL  = "#16202E"; // panel background
-export var CHROME = "#8FA6B8"; // secondary text, borders
-export var SIGNAL = "#3DDC97"; // primary action / "ready" accent
-export var ALERT  = "#FF6B4A"; // errors, destructive actions
-export var PAPER  = "#F5F7FA"; // high-contrast text on dark
+export var INK = BACKGROUND;         // page and field background
+export var STEEL = CARD;             // panel background
+export var CHROME = MUTED_FG;        // secondary text; with an alpha suffix, borders
+export var SIGNAL = PRIMARY;         // primary action fill
+export var ON_SIGNAL = PRIMARY_FG;   // text on a SIGNAL fill
+export var SIGNAL_TEXT = "#8A6214";  // gold that stays readable as text on white
+export var ALERT = DESTRUCTIVE;      // errors, destructive actions
+export var PAPER = FOREGROUND;       // main text

@@ -10,7 +10,7 @@
 // component for an unexported internal.
 
 import { useState } from "react";
-import { INK, STEEL, CHROME, SIGNAL, PAPER } from "../pages/auto/theme";
+import { INK, STEEL, CHROME, SIGNAL, PAPER, SIGNAL_TEXT } from "../pages/auto/theme";
 
 function downloadCSV(filename, rows) {
   var csv = rows.map(function (row) {
@@ -127,7 +127,7 @@ export default function AutoExportButton({ jobs, jobServices, staffById, staffRo
     <div style={{ position: "relative" }}>
       <button onClick={function () { setOpen(!open); }} style={{
         display: "flex", alignItems: "center", gap: 6, padding: "7px 14px", borderRadius: 20,
-        border: "1.5px solid " + SIGNAL, background: "transparent", color: SIGNAL,
+        border: "1px solid " + SIGNAL, background: "transparent", color: SIGNAL_TEXT,
         fontSize: 12, fontWeight: 700, cursor: "pointer",
       }}>
         ⬇️ Export {jobs.length > 0 ? "(" + jobs.length + ")" : ""}
