@@ -14,6 +14,7 @@ import { db } from "../../lib/db";
 import LoyaltyBadge from "../../components/LoyaltyBadge";
 import VehiclePhotoUpload from "../../components/VehiclePhotoUpload";
 import CarDamageDiagram from "../../components/CarDamageDiagram";
+import CheckInSummary from "./CheckInSummary";
 import { INK, STEEL, CHROME, SIGNAL, ALERT, PAPER, ON_SIGNAL, SIGNAL_TEXT, FONT_BODY, FONT_HEADING } from "./theme";
 
 function normalizeReg(raw) {
@@ -24,7 +25,7 @@ function money(n) {
   return "KSh " + (n || 0).toLocaleString();
 }
 
-export default function CheckInPage() {
+export default function CheckInPage({ onOpenBoard }) {
   var salon = useSalon();
 
   var servicesState = useState([]);
@@ -105,8 +106,8 @@ export default function CheckInPage() {
     }
   }
 
-  async function handleSearch() {
-    var reg = normalizeReg(regInput);
+  async function handleSearch(plate) {
+    var reg = normalizeReg(typeof plate === "string" ? plate : regInput);
     if (!reg) return;
     setSearchStatus("searching");
     var rows = await db("GET", "auto_vehicles", null,
@@ -261,7 +262,7 @@ export default function CheckInPage() {
   return (
     <div style={{ minHeight: "60vh", background: "transparent", fontFamily: FONT_BODY,
       paddingBottom: 100 }}>
-      <div style={{ padding: "20px 20px 4px" }}>
+      <div style={{ padding: "4px 20px", maxWidth: 800, margin: "0 auto" }}>
         <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase",
           color: CHROME, marginBottom: 2 }}>
           {(salon && salon.name) || "Trimora Auto"}
@@ -287,13 +288,15 @@ export default function CheckInPage() {
                 KE
               </div>
               <input
+                autoFocus
+                aria-label="Registration number"
                 value={regInput}
                 onChange={function (e) { setRegInput(e.target.value); }}
                 onKeyDown={function (e) { if (e.key === "Enter") handleSearch(); }}
                 placeholder="KAA 123X"
                 style={{
-                  flex: 1, border: "none", background: "transparent", padding: "14px 12px",
-                  fontSize: 22, fontWeight: 700, letterSpacing: "0.12em", textTransform: "uppercase",
+                  flex: 1, minWidth: 0, width: "100%", border: "none", background: "transparent", padding: "22px 14px",
+                  fontSize: 30, fontWeight: 700, letterSpacing: "0.12em", textTransform: "uppercase",
                   color: PAPER, outline: "none", fontFamily: "'Courier New', monospace",
                 }}
               />
@@ -304,13 +307,17 @@ export default function CheckInPage() {
               style={{
                 background: SIGNAL, color: ON_SIGNAL, border: "none", borderRadius: 10, padding: "0 22px",
                 fontSize: 14, fontWeight: 700, cursor: "pointer",
-                opacity: !regInput.trim() ? 0.5 : 1,
+                minWidth: 96,
               }}
             >
               {searchStatus === "searching" ? "..." : "Find"}
             </button>
           </div>
         </div>
+
+        {searchStatus === "idle" && (
+          <CheckInSummary onOpenBoard={onOpenBoard} onPick={function (reg) { setRegInput(reg); handleSearch(reg); }} />
+        )}
 
         {/* Step 2: vehicle/customer */}
         {searchStatus === "found" && vehicle && (

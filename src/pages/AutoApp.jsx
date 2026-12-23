@@ -31,6 +31,7 @@ import { useSalon } from "../lib/SalonContext";
 import { db } from "../lib/db";
 import { INK, CHROME, PAPER, SIGNAL, ON_SIGNAL, MIST, FONT_HEADING } from "./auto/theme";
 import PetShell from "./pet/PetShell";
+import { DropIcon } from "./auto/LoginIcons";
 import "./pet/fonts";
 import "@fontsource/dm-serif-display/400.css";
 
@@ -81,6 +82,8 @@ var ICONS = {
 };
 
 var AUTO_CSS = [
+  "body { margin: 0; }",
+  ".pet-shell { --shell-avatar-fg: " + MIST + "; }",
   ".pet-shell { --shell-background: " + INK + "; --shell-primary: " + SIGNAL + "; --shell-primary-fg: " + ON_SIGNAL + "; --shell-sidebar: " + PAPER + "; --shell-sidebar-fg: #F5FAFC; --shell-sidebar-muted: #9AAAB8; --shell-font-heading: " + FONT_HEADING + "; --shell-avatar: rgba(184,232,232,0.16); font-synthesis: none; }",
   ".pet-shell .pet-side, .pet-shell .pet-drawer { background-image: radial-gradient(ellipse at 0% 100%, rgba(0,127,149,0.35), transparent 55%); }",
   ".pet-shell .pet-nav-item.active .pet-nav-icon, .pet-shell .pet-signed-in { color: " + MIST + " !important; }",
@@ -124,7 +127,7 @@ function AutoStaffRoute() {
   var visibleTabs = TABS.filter(function (t) { return !t.adminOnly || isAdmin; });
 
   var page;
-  if (tab === "checkin") page = <CheckInPage />;
+  if (tab === "checkin") page = <CheckInPage onOpenBoard={function () { setTab("board"); }} />;
   else if (tab === "board") page = <BoardPage />;
   else if (tab === "customers") page = <CustomersPage />;
   else if (tab === "staff") page = <StaffPage isAdmin={isAdmin} />;
@@ -137,7 +140,7 @@ function AutoStaffRoute() {
   var nav = visibleTabs.map(function (t) { return { key: t.key, label: t.label, icon: ICONS[t.key] }; });
 
   return (
-    <PetShell nav={nav} active={tab} onSelect={setTab} brandName="Trimora Auto" brandIcon="grooming"
+    <PetShell nav={nav} active={tab} onSelect={setTab} brandName="Trimora Auto" brandIcon={salon && salon.logo_url ? <img src={salon.logo_url} alt="" style={{ width: "100%", height: "100%", objectFit: "contain", borderRadius: "inherit" }} /> : <DropIcon />}
       businessName={salon && salon.name} roleLabel={isAdmin ? "Admin" : "Staff"}>
       <style>{AUTO_CSS}</style>
       <div className="auto-ui">

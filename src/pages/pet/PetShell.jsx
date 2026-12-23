@@ -59,7 +59,7 @@ function Brand({ name, icon }) {
   return (
     <div className="pet-brand">
       <div style={{ width: 40, height: 40, borderRadius: 12, background: PRIMARY, color: PRIMARY_FG, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, boxShadow: "0 4px 6px -1px rgba(0,0,0,0.2)" }}>
-        <PetIcon name={icon} size={20} />
+        {typeof icon === "string" ? <PetIcon name={icon} size={20} /> : icon}
       </div>
       <div style={{ minWidth: 0 }}>
         <div style={{ fontFamily: FONT_HEADING, fontSize: 15, fontWeight: 600, lineHeight: 1.25, color: SIDEBAR_FG }}>{name}</div>
@@ -101,7 +101,7 @@ function SideContents({ nav, active, onSelect, businessName, roleLabel, onLogout
       </nav>
       <div className="pet-side-foot">
         <div style={{ display: "flex", alignItems: "center", gap: 12, borderRadius: 8, background: "rgba(255,255,255,0.042)", padding: "10px 12px", marginBottom: 12 }}>
-          <div style={{ width: 36, height: 36, borderRadius: "50%", background: "var(--shell-avatar, rgba(225,172,65,0.25))", color: PRIMARY, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: FONT_HEADING, fontWeight: 600, fontSize: 14, flexShrink: 0 }}>
+          <div style={{ width: 36, height: 36, borderRadius: "50%", background: "var(--shell-avatar, rgba(225,172,65,0.25))", color: "var(--shell-avatar-fg, " + PRIMARY + ")", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: FONT_HEADING, fontWeight: 600, fontSize: 14, flexShrink: 0 }}>
             {petInitials(businessName)}
           </div>
           <div style={{ minWidth: 0, flex: 1 }}>
@@ -148,7 +148,7 @@ export default function PetShell({ nav, active, onSelect, businessName, roleLabe
         </button>
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
           <div style={{ width: 28, height: 28, borderRadius: 8, background: PRIMARY, color: PRIMARY_FG, display: "flex", alignItems: "center", justifyContent: "center" }}>
-            <PetIcon name={brandIcon} size={16} />
+            {typeof brandIcon === "string" ? <PetIcon name={brandIcon} size={16} /> : brandIcon}
           </div>
           <span style={{ fontFamily: FONT_HEADING, fontSize: 14, fontWeight: 600 }}>{brandName}</span>
         </div>
