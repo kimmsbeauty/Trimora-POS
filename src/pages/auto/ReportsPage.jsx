@@ -38,7 +38,7 @@ var FALLBACK_OWNER_PHONE = "0113828280";
 import AutoExportButton from "../../components/AutoExportButton";
 import AutoAskTrimora from "../../components/AutoAskTrimora";
 import AutoInsightSummary from "../../components/AutoInsightSummary";
-import { INK, STEEL, CHROME, SIGNAL, ALERT, PAPER } from "./theme";
+import { INK, STEEL, CHROME, SIGNAL, ALERT, PAPER, ON_SIGNAL, SIGNAL_TEXT, FONT_BODY, FONT_HEADING } from "./theme";
 
 function money(n) {
   return "KSh " + (n || 0).toLocaleString();
@@ -368,9 +368,9 @@ export default function ReportsPage({ isAdmin }) {
 
   if (!isAdmin) {
     return (
-      <div style={{ minHeight: "100vh", background: INK, color: PAPER, display: "flex",
+      <div style={{ minHeight: "60vh", background: "transparent", color: PAPER, display: "flex",
         alignItems: "center", justifyContent: "center", padding: 24, textAlign: "center",
-        fontFamily: "system-ui, -apple-system, sans-serif" }}>
+        fontFamily: FONT_BODY }}>
         Reports are admin-only.
       </div>
     );
@@ -575,18 +575,19 @@ export default function ReportsPage({ isAdmin }) {
   }
 
   function Card(props) {
-    return <div style={Object.assign({ background: STEEL, borderRadius: 14, padding: 16, marginBottom: 12, border: "1px solid " + CHROME + "33" }, props.style || {})}>{props.children}</div>;
+    return <div style={Object.assign({ background: STEEL, borderRadius: 16, padding: 16, marginBottom: 12, border: "1px solid " + CHROME + "33" }, props.style || {})}>{props.children}</div>;
   }
   function CardTitle(props) {
-    return <div style={{ fontWeight: 800, fontSize: 14, color: PAPER, marginBottom: 12 }}>{props.children}</div>;
+    return <div style={{ fontWeight: 700, fontSize: 14, color: PAPER, marginBottom: 12 }}>{props.children}</div>;
   }
 
   if (loading) {
-    return <div style={{ minHeight: "100vh", background: INK, color: CHROME, padding: 24 }}>Loading…</div>;
+    return <div style={{ minHeight: "60vh", background: "transparent", color: CHROME, padding: 24 }}>Loading…</div>;
   }
 
   return (
-    <div style={{ minHeight: "100vh", background: INK, padding: 16, paddingBottom: 40, fontFamily: "system-ui, -apple-system, sans-serif" }}>
+    <div style={{ minHeight: "60vh", background: "transparent", padding: 16, paddingBottom: 40, fontFamily: FONT_BODY }}>
+      <h1 style={{ fontFamily: FONT_HEADING, fontSize: 26, fontWeight: 600, color: PAPER, margin: "0 0 16px" }}>Reports</h1>
       <AutoInsightSummary />
       <AutoAskTrimora />
       <div style={{ display: "flex", gap: 8, marginBottom: 16, flexWrap: "wrap" }}>
@@ -594,8 +595,8 @@ export default function ReportsPage({ isAdmin }) {
           var active = p.key === range;
           return (
             <button key={p.key} onClick={function () { setRange(p.key); }} style={{
-              padding: "7px 14px", borderRadius: 20, border: "1.5px solid " + (active ? SIGNAL : CHROME + "55"),
-              background: active ? SIGNAL : "transparent", color: active ? INK : CHROME,
+              padding: "7px 14px", borderRadius: 20, border: "1px solid " + (active ? SIGNAL : CHROME + "55"),
+              background: active ? SIGNAL : "transparent", color: active ? ON_SIGNAL : CHROME,
               fontSize: 12, fontWeight: 700, cursor: "pointer",
             }}>
               {p.label}
@@ -603,8 +604,8 @@ export default function ReportsPage({ isAdmin }) {
           );
         })}
         <button onClick={function () { setRange("custom"); }} style={{
-          padding: "7px 14px", borderRadius: 20, border: "1.5px solid " + (isCustom ? SIGNAL : CHROME + "55"),
-          background: isCustom ? SIGNAL : "transparent", color: isCustom ? INK : CHROME,
+          padding: "7px 14px", borderRadius: 20, border: "1px solid " + (isCustom ? SIGNAL : CHROME + "55"),
+          background: isCustom ? SIGNAL : "transparent", color: isCustom ? ON_SIGNAL : CHROME,
           fontSize: 12, fontWeight: 700, cursor: "pointer",
         }}>
           Custom
@@ -656,7 +657,7 @@ export default function ReportsPage({ isAdmin }) {
             return (
               <div key={i} style={{ background: INK, borderRadius: 8, padding: "10px 8px", textAlign: "center", border: "1px solid " + CHROME + "22" }}>
                 <div style={{ fontSize: 10, color: CHROME, fontWeight: 700, textTransform: "uppercase" }}>{m.label}</div>
-                <div style={{ fontSize: 15, fontWeight: 900, color: SIGNAL, marginTop: 2 }}>{m.value}</div>
+                <div style={{ fontSize: 15, fontWeight: 700, color: SIGNAL_TEXT, marginTop: 2 }}>{m.value}</div>
               </div>
             );
           })}
@@ -670,7 +671,7 @@ export default function ReportsPage({ isAdmin }) {
             style={{
               display: "block", width: "100%", boxSizing: "border-box", marginTop: 12,
               background: "#25D366", color: "#fff", borderRadius: 10, padding: "11px 0",
-              fontWeight: 800, fontSize: 13, textDecoration: "none", textAlign: "center",
+              fontWeight: 700, fontSize: 13, textDecoration: "none", textAlign: "center",
             }}
           >
             📲 Share End-of-Day Summary
@@ -692,7 +693,7 @@ export default function ReportsPage({ isAdmin }) {
             var lines = jobServices.filter(function (js) { return js.job_id === j.id; });
             var servicesText = lines.map(function (js) { return (js.auto_services && js.auto_services.name) || "Service"; }).join(", ");
             return (
-              <div key={j.id} style={{ padding: "10px 12px", borderRadius: 10, border: "1px solid " + CHROME + "22", background: "rgba(255,255,255,0.02)" }}>
+              <div key={j.id} style={{ padding: "10px 12px", borderRadius: 10, border: "1px solid " + CHROME + "22", background: "rgba(27,30,36,0.02)" }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
                   <div>
                     <div style={{ fontSize: 13, fontWeight: 700, color: PAPER }}>{vehicleText}</div>
@@ -702,7 +703,7 @@ export default function ReportsPage({ isAdmin }) {
                     </div>
                   </div>
                   <div style={{ textAlign: "right" }}>
-                    <div style={{ fontSize: 13, fontWeight: 800, color: SIGNAL }}>{money(payableAmount(j))}</div>
+                    <div style={{ fontSize: 13, fontWeight: 700, color: SIGNAL_TEXT }}>{money(payableAmount(j))}</div>
                     <div style={{ fontSize: 10, color: CHROME }}>{j.payment_method || "—"}</div>
                   </div>
                 </div>
@@ -737,7 +738,7 @@ export default function ReportsPage({ isAdmin }) {
             return (
               <div key={i} style={{ background: INK, borderRadius: 8, padding: "10px 8px", textAlign: "center", border: "1px solid " + CHROME + "22" }}>
                 <div style={{ fontSize: 10, color: CHROME, fontWeight: 700, textTransform: "uppercase" }}>{m.label}</div>
-                <div style={{ fontSize: 15, fontWeight: 900, color: SIGNAL, marginTop: 2 }}>{m.value}</div>
+                <div style={{ fontSize: 15, fontWeight: 700, color: SIGNAL_TEXT, marginTop: 2 }}>{m.value}</div>
               </div>
             );
           })}
@@ -757,7 +758,7 @@ export default function ReportsPage({ isAdmin }) {
                 cursor={{ fill: CHROME + "11" }}
                 contentStyle={{ background: INK, border: "1px solid " + CHROME + "33", borderRadius: 8, fontSize: 12 }}
                 labelStyle={{ color: PAPER, fontWeight: 700 }}
-                itemStyle={{ color: SIGNAL }}
+                itemStyle={{ color: SIGNAL_TEXT }}
                 formatter={function (value) { return [money(value), "Revenue"]; }}
               />
               <Bar dataKey="revenue" radius={[4, 4, 0, 0]}>
@@ -804,10 +805,10 @@ export default function ReportsPage({ isAdmin }) {
       <Card>
         <CardTitle>Payment Methods — {rangeLabel}</CardTitle>
         <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, color: PAPER, padding: "6px 0" }}>
-          <span>Cash</span><span style={{ color: SIGNAL }}>{money(byMethod.Cash)}</span>
+          <span>Cash</span><span style={{ color: SIGNAL_TEXT }}>{money(byMethod.Cash)}</span>
         </div>
         <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, color: PAPER, padding: "6px 0" }}>
-          <span>M-Pesa (Till)</span><span style={{ color: SIGNAL }}>{money(byMethod.Till)}</span>
+          <span>M-Pesa (Till)</span><span style={{ color: SIGNAL_TEXT }}>{money(byMethod.Till)}</span>
         </div>
         {byMethod.unpaid > 0 && (
           <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, color: ALERT, padding: "6px 0" }}>
@@ -824,13 +825,13 @@ export default function ReportsPage({ isAdmin }) {
             contained in the revenue figures above, not an amount added on top.
           </div>
           <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, color: PAPER, padding: "6px 0" }}>
-            <span>Gross revenue (incl. VAT)</span><span style={{ color: SIGNAL }}>{money(totalRevenue)}</span>
+            <span>Gross revenue (incl. VAT)</span><span style={{ color: SIGNAL_TEXT }}>{money(totalRevenue)}</span>
           </div>
           <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, color: PAPER, padding: "6px 0" }}>
             <span>Net revenue (excl. VAT)</span><span>{money(totalRevenue - totalVat)}</span>
           </div>
-          <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, fontWeight: 800, color: PAPER, padding: "6px 0", borderTop: "1px solid " + CHROME + "22" }}>
-            <span>VAT collected</span><span style={{ color: SIGNAL }}>{money(totalVat)}</span>
+          <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, fontWeight: 700, color: PAPER, padding: "6px 0", borderTop: "1px solid " + CHROME + "22" }}>
+            <span>VAT collected</span><span style={{ color: SIGNAL_TEXT }}>{money(totalVat)}</span>
           </div>
         </Card>
       )}
@@ -868,7 +869,7 @@ export default function ReportsPage({ isAdmin }) {
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
           <CardTitle>Invoices</CardTitle>
           <span onClick={function () { setShowInvoiceModal(true); setInvoiceError(""); }}
-            style={{ fontSize: 12, color: SIGNAL, fontWeight: 700, cursor: "pointer" }}>
+            style={{ fontSize: 12, color: SIGNAL_TEXT, fontWeight: 700, cursor: "pointer" }}>
             + New Invoice
           </span>
         </div>
@@ -881,7 +882,7 @@ export default function ReportsPage({ isAdmin }) {
               var jobCount = (inv.auto_invoice_jobs || []).length;
               var statusColor = inv.status === "paid" ? SIGNAL : inv.status === "issued" ? PAPER : inv.status === "void" ? ALERT : CHROME;
               return (
-                <div key={inv.id} style={{ padding: "10px 12px", borderRadius: 10, border: "1px solid " + CHROME + "22", background: "rgba(255,255,255,0.02)" }}>
+                <div key={inv.id} style={{ padding: "10px 12px", borderRadius: 10, border: "1px solid " + CHROME + "22", background: "rgba(27,30,36,0.02)" }}>
                   <div style={{ display: "flex", justifyContent: "space-between" }}>
                     <div>
                       <div style={{ fontSize: 13, fontWeight: 700, color: PAPER }}>
@@ -891,7 +892,7 @@ export default function ReportsPage({ isAdmin }) {
                         {jobCount} job{jobCount === 1 ? "" : "s"}{inv.due_date ? " · due " + new Date(inv.due_date).toLocaleDateString("en-KE") : ""}
                       </div>
                     </div>
-                    <span style={{ fontSize: 11, fontWeight: 800, color: statusColor, textTransform: "uppercase" }}>{inv.status}</span>
+                    <span style={{ fontSize: 11, fontWeight: 700, color: statusColor, textTransform: "uppercase" }}>{inv.status}</span>
                   </div>
                   {inv.notes && <div style={{ fontSize: 11, color: CHROME, marginTop: 6 }}>{inv.notes}</div>}
                   {inv.status === "void" && inv.void_reason && (
@@ -900,7 +901,7 @@ export default function ReportsPage({ isAdmin }) {
                   <div style={{ display: "flex", gap: 14, marginTop: 8 }}>
                     {inv.status === "draft" && (
                       <>
-                        <span onClick={function () { issueInvoice(inv); }} style={{ fontSize: 11, color: SIGNAL, fontWeight: 700, cursor: "pointer", textDecoration: "underline" }}>
+                        <span onClick={function () { issueInvoice(inv); }} style={{ fontSize: 11, color: SIGNAL_TEXT, fontWeight: 700, cursor: "pointer", textDecoration: "underline" }}>
                           Issue
                         </span>
                         <span onClick={function () { deleteDraftInvoice(inv); }} style={{ fontSize: 11, color: ALERT, cursor: "pointer", textDecoration: "underline" }}>
@@ -910,7 +911,7 @@ export default function ReportsPage({ isAdmin }) {
                     )}
                     {inv.status === "issued" && (
                       <>
-                        <span onClick={function () { markInvoicePaid(inv); }} style={{ fontSize: 11, color: SIGNAL, fontWeight: 700, cursor: "pointer", textDecoration: "underline" }}>
+                        <span onClick={function () { markInvoicePaid(inv); }} style={{ fontSize: 11, color: SIGNAL_TEXT, fontWeight: 700, cursor: "pointer", textDecoration: "underline" }}>
                           Mark Paid
                         </span>
                         <span onClick={function () { voidInvoice(inv); }} style={{ fontSize: 11, color: ALERT, cursor: "pointer", textDecoration: "underline" }}>
@@ -927,19 +928,19 @@ export default function ReportsPage({ isAdmin }) {
       </Card>
 
       {showInvoiceModal && (
-        <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.6)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 100, padding: 20 }}>
-          <div style={{ width: "100%", maxWidth: 460, maxHeight: "85vh", overflowY: "auto", background: STEEL, borderRadius: 14, padding: 20, border: "1px solid " + CHROME + "33" }}>
-            <div style={{ fontSize: 15, fontWeight: 800, color: PAPER, marginBottom: 12 }}>New Invoice</div>
+        <div style={{ position: "fixed", inset: 0, background: "rgba(27,30,36,0.6)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 100, padding: 20 }}>
+          <div style={{ width: "100%", maxWidth: 460, maxHeight: "85vh", overflowY: "auto", background: STEEL, borderRadius: 16, padding: 20, border: "1px solid " + CHROME + "33" }}>
+            <div style={{ fontSize: 15, fontWeight: 700, color: PAPER, marginBottom: 12 }}>New Invoice</div>
             {invoiceError && <div style={{ fontSize: 12, color: ALERT, marginBottom: 10 }}>{invoiceError}</div>}
 
             {!invoiceCustomer ? (
               <div style={{ display: "flex", gap: 10 }}>
                 <input value={invoicePhone} onChange={function (e) { setInvoicePhone(e.target.value); }}
                   placeholder="Customer's phone number"
-                  style={{ flex: 1, background: "rgba(255,255,255,0.04)", color: PAPER, border: "1px solid rgba(143,166,184,0.3)", borderRadius: 8, padding: "10px", fontSize: 13 }} />
+                  style={{ flex: 1, background: "rgba(27,30,36,0.04)", color: PAPER, border: "1px solid rgba(120,112,90,0.3)", borderRadius: 8, padding: "10px", fontSize: 13 }} />
                 <button onClick={invoiceSearchCustomer} style={{
-                  padding: "0 18px", borderRadius: 8, border: "1.5px solid " + SIGNAL, background: "transparent",
-                  color: SIGNAL, fontWeight: 700, fontSize: 13, cursor: "pointer",
+                  padding: "0 18px", borderRadius: 8, border: "1px solid " + SIGNAL, background: "transparent",
+                  color: SIGNAL_TEXT, fontWeight: 700, fontSize: 13, cursor: "pointer",
                 }}>
                   Find
                 </button>
@@ -960,7 +961,7 @@ export default function ReportsPage({ isAdmin }) {
                     {invoiceCandidateJobs.map(function (j) {
                       var v = j.auto_vehicles || {};
                       return (
-                        <label key={j.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 10px", borderRadius: 8, background: "rgba(255,255,255,0.02)", cursor: "pointer" }}>
+                        <label key={j.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 10px", borderRadius: 8, background: "rgba(27,30,36,0.02)", cursor: "pointer" }}>
                           <input type="checkbox" checked={!!invoiceSelectedJobIds[j.id]}
                             onChange={function (e) {
                               setInvoiceSelectedJobIds(function (prev) { return Object.assign({}, prev, { [j.id]: e.target.checked }); });
@@ -969,7 +970,7 @@ export default function ReportsPage({ isAdmin }) {
                             <div style={{ fontSize: 12, color: PAPER }}>{v.reg_number || "—"} {v.make ? "(" + v.make + ")" : ""}</div>
                             <div style={{ fontSize: 10, color: CHROME }}>{new Date(j.completed_at).toLocaleDateString("en-KE")}</div>
                           </div>
-                          <div style={{ fontSize: 12, fontWeight: 700, color: SIGNAL }}>{money(payableAmount(j))}</div>
+                          <div style={{ fontSize: 12, fontWeight: 700, color: SIGNAL_TEXT }}>{money(payableAmount(j))}</div>
                         </label>
                       );
                     })}
@@ -980,12 +981,12 @@ export default function ReportsPage({ isAdmin }) {
                   <div style={{ fontSize: 11, color: CHROME, marginBottom: 4 }}>Notes / payment terms (optional)</div>
                   <input value={invoiceNotes} onChange={function (e) { setInvoiceNotes(e.target.value); }}
                     placeholder="e.g. Net 30, pay via bank transfer to..."
-                    style={{ width: "100%", boxSizing: "border-box", background: "rgba(255,255,255,0.04)", color: PAPER, border: "1px solid rgba(143,166,184,0.3)", borderRadius: 8, padding: "10px", fontSize: 13 }} />
+                    style={{ width: "100%", boxSizing: "border-box", background: "rgba(27,30,36,0.04)", color: PAPER, border: "1px solid rgba(120,112,90,0.3)", borderRadius: 8, padding: "10px", fontSize: 13 }} />
                 </div>
                 <div style={{ marginBottom: 16 }}>
                   <div style={{ fontSize: 11, color: CHROME, marginBottom: 4 }}>Due date (optional)</div>
                   <input type="date" value={invoiceDueDate} onChange={function (e) { setInvoiceDueDate(e.target.value); }}
-                    style={{ width: "100%", boxSizing: "border-box", background: "rgba(255,255,255,0.04)", color: PAPER, border: "1px solid rgba(143,166,184,0.3)", borderRadius: 8, padding: "10px", fontSize: 13 }} />
+                    style={{ width: "100%", boxSizing: "border-box", background: "rgba(27,30,36,0.04)", color: PAPER, border: "1px solid rgba(120,112,90,0.3)", borderRadius: 8, padding: "10px", fontSize: 13 }} />
                 </div>
               </>
             )}
@@ -994,13 +995,13 @@ export default function ReportsPage({ isAdmin }) {
               <button onClick={function () {
                 setShowInvoiceModal(false); setInvoicePhone(""); setInvoiceCustomer(null);
                 setInvoiceCandidateJobs([]); setInvoiceSelectedJobIds({}); setInvoiceNotes(""); setInvoiceDueDate("");
-              }} style={{ flex: 1, background: "transparent", color: CHROME, border: "1.5px solid " + CHROME + "55", borderRadius: 8, padding: "10px", fontSize: 13, fontWeight: 700, cursor: "pointer" }}>
+              }} style={{ flex: 1, background: "transparent", color: CHROME, border: "1px solid " + CHROME + "55", borderRadius: 8, padding: "10px", fontSize: 13, fontWeight: 700, cursor: "pointer" }}>
                 Cancel
               </button>
               {invoiceCustomer && (
                 <button onClick={createDraftInvoice} disabled={invoiceSaving} style={{
-                  flex: 1, background: SIGNAL, color: INK, border: "none", borderRadius: 8, padding: "10px",
-                  fontSize: 13, fontWeight: 800, cursor: "pointer", opacity: invoiceSaving ? 0.6 : 1,
+                  flex: 1, background: SIGNAL, color: ON_SIGNAL, border: "none", borderRadius: 8, padding: "10px",
+                  fontSize: 13, fontWeight: 700, cursor: "pointer", opacity: invoiceSaving ? 0.6 : 1,
                 }}>
                   Save Draft
                 </button>
@@ -1015,9 +1016,9 @@ export default function ReportsPage({ isAdmin }) {
         var alreadyRefunded = refundJob.refunded_amount || 0;
         var refundable = payable - alreadyRefunded;
         return (
-          <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.6)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 100, padding: 20 }}>
-            <div style={{ width: "100%", maxWidth: 420, background: STEEL, borderRadius: 14, padding: 20, border: "1px solid " + CHROME + "33" }}>
-              <div style={{ fontSize: 15, fontWeight: 800, color: PAPER, marginBottom: 6 }}>Refund job</div>
+          <div style={{ position: "fixed", inset: 0, background: "rgba(27,30,36,0.6)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 100, padding: 20 }}>
+            <div style={{ width: "100%", maxWidth: 420, background: STEEL, borderRadius: 16, padding: 20, border: "1px solid " + CHROME + "33" }}>
+              <div style={{ fontSize: 15, fontWeight: 700, color: PAPER, marginBottom: 6 }}>Refund job</div>
               <div style={{ fontSize: 12, color: CHROME, marginBottom: 14 }}>
                 Paid {money(payable)} via {refundJob.payment_method || "—"} · refundable: {money(refundable)}
                 {alreadyRefunded > 0 ? " (KSh " + alreadyRefunded.toLocaleString() + " already refunded)" : ""}
@@ -1028,16 +1029,16 @@ export default function ReportsPage({ isAdmin }) {
                 <input type="number" value={refundAmount} max={refundable}
                   onChange={function (e) { setRefundAmount(e.target.value); }}
                   placeholder={String(refundable)}
-                  style={{ width: "100%", boxSizing: "border-box", background: "rgba(255,255,255,0.04)", color: PAPER, border: "1px solid rgba(143,166,184,0.3)", borderRadius: 8, padding: "10px", fontSize: 13 }} />
+                  style={{ width: "100%", boxSizing: "border-box", background: "rgba(27,30,36,0.04)", color: PAPER, border: "1px solid rgba(120,112,90,0.3)", borderRadius: 8, padding: "10px", fontSize: 13 }} />
                 <span onClick={function () { setRefundAmount(String(refundable)); }}
-                  style={{ fontSize: 11, color: SIGNAL, fontWeight: 700, cursor: "pointer", textDecoration: "underline" }}>
+                  style={{ fontSize: 11, color: SIGNAL_TEXT, fontWeight: 700, cursor: "pointer", textDecoration: "underline" }}>
                   Full refund (KSh {refundable.toLocaleString()})
                 </span>
               </div>
               <div style={{ marginBottom: 8 }}>
                 <div style={{ fontSize: 11, color: CHROME, marginBottom: 4 }}>Reason (optional)</div>
                 <input value={refundReason} onChange={function (e) { setRefundReason(e.target.value); }}
-                  style={{ width: "100%", boxSizing: "border-box", background: "rgba(255,255,255,0.04)", color: PAPER, border: "1px solid rgba(143,166,184,0.3)", borderRadius: 8, padding: "10px", fontSize: 13 }} />
+                  style={{ width: "100%", boxSizing: "border-box", background: "rgba(27,30,36,0.04)", color: PAPER, border: "1px solid rgba(120,112,90,0.3)", borderRadius: 8, padding: "10px", fontSize: 13 }} />
               </div>
               <div style={{ fontSize: 10, color: CHROME, marginBottom: 16 }}>
                 Money goes back the way it was paid (hand back cash / note the M-Pesa reversal yourself --
@@ -1048,14 +1049,14 @@ export default function ReportsPage({ isAdmin }) {
               </div>
               <div style={{ display: "flex", gap: 10 }}>
                 <button onClick={function () { setRefundJob(null); }} style={{
-                  flex: 1, background: "transparent", color: CHROME, border: "1.5px solid " + CHROME + "55",
+                  flex: 1, background: "transparent", color: CHROME, border: "1px solid " + CHROME + "55",
                   borderRadius: 8, padding: "10px", fontSize: 13, fontWeight: 700, cursor: "pointer",
                 }}>
                   Cancel
                 </button>
                 <button onClick={processRefund} disabled={refundSaving} style={{
-                  flex: 1, background: ALERT, color: INK, border: "none", borderRadius: 8, padding: "10px",
-                  fontSize: 13, fontWeight: 800, cursor: "pointer", opacity: refundSaving ? 0.6 : 1,
+                  flex: 1, background: ALERT, color: ON_SIGNAL, border: "none", borderRadius: 8, padding: "10px",
+                  fontSize: 13, fontWeight: 700, cursor: "pointer", opacity: refundSaving ? 0.6 : 1,
                 }}>
                   Confirm Refund
                 </button>

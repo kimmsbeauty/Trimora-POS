@@ -18,7 +18,7 @@
 import { useState, useEffect, useRef } from "react";
 import { SUPABASE_URL, SUPABASE_KEY } from "../lib/constants";
 import { getValidAccessToken } from "../lib/deviceAuth";
-import { INK, STEEL, CHROME, SIGNAL, ALERT, PAPER } from "../pages/auto/theme";
+import { INK, STEEL, CHROME, SIGNAL, ALERT, PAPER, ON_SIGNAL, SIGNAL_TEXT } from "../pages/auto/theme";
 
 function money(n) {
   return "KSh " + (n || 0).toLocaleString();
@@ -138,10 +138,10 @@ export default function AutoMpesaPaymentModal({ salon, job, onPaid, onCancel }) 
   }
 
   return (
-    <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.75)", zIndex: 2000, display: "flex", alignItems: "center", justifyContent: "center", padding: 16 }}>
+    <div style={{ position: "fixed", inset: 0, background: "rgba(27,30,36,0.6)", zIndex: 2000, display: "flex", alignItems: "center", justifyContent: "center", padding: 16 }}>
       <div style={{ background: STEEL, borderRadius: 16, padding: 28, maxWidth: 380, width: "100%", border: "1px solid " + CHROME + "44" }}>
         <div style={{ fontSize: 13, color: CHROME, marginBottom: 4 }}>M-Pesa Payment</div>
-        <div style={{ fontSize: 26, fontWeight: 900, color: PAPER, marginBottom: 4 }}>{money(amount)}</div>
+        <div style={{ fontSize: 26, fontWeight: 700, color: PAPER, marginBottom: 4 }}>{money(amount)}</div>
         <div style={{ fontSize: 13, color: CHROME, marginBottom: 20 }}>
           {(job.customers && job.customers.name) || "Customer"} · {customerPhone || "no phone on file"}
         </div>
@@ -149,7 +149,7 @@ export default function AutoMpesaPaymentModal({ salon, job, onPaid, onCancel }) 
         {phase === "idle" && (
           <>
             <button onClick={initiateStkPush} disabled={!customerPhone}
-              style={{ width: "100%", padding: "14px 0", borderRadius: 10, border: "none", background: customerPhone ? SIGNAL : CHROME + "55", color: INK, fontWeight: 800, fontSize: 15, cursor: customerPhone ? "pointer" : "not-allowed", marginBottom: 10 }}>
+              style={{ width: "100%", padding: "14px 0", borderRadius: 10, border: "none", background: customerPhone ? SIGNAL : CHROME + "55", color: ON_SIGNAL, fontWeight: 700, fontSize: 15, cursor: customerPhone ? "pointer" : "not-allowed", marginBottom: 10 }}>
               Send STK Push
             </button>
             <button onClick={stop} style={{ width: "100%", padding: "12px 0", borderRadius: 10, border: "1px solid " + CHROME + "55", background: "transparent", color: CHROME, fontWeight: 700, fontSize: 14, cursor: "pointer" }}>
@@ -172,14 +172,14 @@ export default function AutoMpesaPaymentModal({ salon, job, onPaid, onCancel }) 
         {phase === "confirmed" && (
           <div style={{ textAlign: "center", padding: "16px 0" }}>
             <div style={{ fontSize: 40, marginBottom: 8 }}>✅</div>
-            <div style={{ color: SIGNAL, fontWeight: 800 }}>Payment confirmed</div>
+            <div style={{ color: SIGNAL_TEXT, fontWeight: 700 }}>Payment confirmed</div>
           </div>
         )}
 
         {phase === "failed" && (
           <>
             <div style={{ color: ALERT, fontSize: 13, marginBottom: 16 }}>{error}</div>
-            <button onClick={initiateStkPush} style={{ width: "100%", padding: "12px 0", borderRadius: 10, border: "none", background: SIGNAL, color: INK, fontWeight: 800, fontSize: 14, cursor: "pointer", marginBottom: 10 }}>
+            <button onClick={initiateStkPush} style={{ width: "100%", padding: "12px 0", borderRadius: 10, border: "none", background: SIGNAL, color: ON_SIGNAL, fontWeight: 700, fontSize: 14, cursor: "pointer", marginBottom: 10 }}>
               Try Again
             </button>
             <button onClick={stop} style={{ width: "100%", padding: "12px 0", borderRadius: 10, border: "1px solid " + CHROME + "55", background: "transparent", color: CHROME, fontWeight: 700, fontSize: 14, cursor: "pointer" }}>

@@ -10,7 +10,7 @@
 
 import { useState } from "react";
 import { getRevenueSummary, getCustomerSummary, getTopServices, getCommissionSummary, classifyQuestion } from "../lib/ai/AutoAIService";
-import { STEEL, CHROME, SIGNAL, PAPER, INK } from "../pages/auto/theme";
+import { STEEL, CHROME, SIGNAL, PAPER, INK, ON_SIGNAL } from "../pages/auto/theme";
 
 function toKEDateStr(d) {
   var yyyy = d.getFullYear();
@@ -117,8 +117,8 @@ export default function AutoAskTrimora() {
   }
 
   return (
-    <div style={{ background: STEEL, borderRadius: 14, padding: 16, marginBottom: 16, border: "1px solid " + CHROME + "33" }}>
-      <div style={{ fontWeight: 800, fontSize: 13, color: PAPER, marginBottom: 10 }}>🤖 Ask Trimora</div>
+    <div style={{ background: STEEL, borderRadius: 16, padding: 16, marginBottom: 16, border: "1px solid " + CHROME + "33" }}>
+      <div style={{ fontWeight: 700, fontSize: 13, color: PAPER, marginBottom: 10 }}>🤖 Ask Trimora</div>
       <form onSubmit={handleAsk} style={{ display: "flex", gap: 8 }}>
         <input
           type="text"
@@ -126,8 +126,8 @@ export default function AutoAskTrimora() {
           onChange={function (e) { setQuestion(e.target.value); }}
           placeholder="e.g. how much commission is owed this week?"
           style={{
-            flex: 1, borderRadius: 8, border: "1.5px solid " + CHROME + "55", padding: "9px 12px",
-            fontSize: 13, fontFamily: "inherit", outline: "none", background: "rgba(255,255,255,0.04)", color: PAPER,
+            flex: 1, borderRadius: 8, border: "1px solid " + CHROME + "55", padding: "9px 12px",
+            fontSize: 13, fontFamily: "inherit", outline: "none", background: "rgba(27,30,36,0.04)", color: PAPER,
           }}
         />
         <button
@@ -135,7 +135,7 @@ export default function AutoAskTrimora() {
           disabled={loading}
           style={{
             padding: "9px 16px", borderRadius: 8, border: "none", background: SIGNAL,
-            color: INK, fontSize: 13, fontWeight: 800, cursor: loading ? "default" : "pointer", opacity: loading ? 0.6 : 1,
+            color: ON_SIGNAL, fontSize: 13, fontWeight: 700, cursor: loading ? "default" : "pointer", opacity: loading ? 0.6 : 1,
           }}
         >
           {loading ? "..." : "Ask"}

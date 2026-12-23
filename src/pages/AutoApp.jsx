@@ -29,7 +29,9 @@ import AutoMarketingPage from "./auto/AutoMarketingPage";
 import AutoSetupChecklist from "../components/AutoSetupChecklist";
 import { useSalon } from "../lib/SalonContext";
 import { db } from "../lib/db";
-import { INK, STEEL, CHROME, PAPER, SIGNAL } from "./auto/theme";
+import { INK, CHROME, PAPER, SIGNAL } from "./auto/theme";
+import PetShell from "./pet/PetShell";
+import "./pet/fonts";
 
 function ModuleGate({ children }) {
   var salon = useSalon();
@@ -72,7 +74,21 @@ function ModuleGate({ children }) {
   return children;
 }
 
+var ICONS = {
+  checkin: "checkout", board: "calendar", customers: "customers", staff: "staff", services: "supplies",
+  reports: "reports", expenses: "invoices", settings: "settings", marketing: "reminders",
+};
+
+var AUTO_CSS = [
+  ".auto-ui button, .auto-ui input, .auto-ui select, .auto-ui textarea { font-family: inherit; }",
+  ".auto-ui input, .auto-ui select, .auto-ui textarea { border-radius: 10px; }",
+  ".auto-ui button { transition: filter .15s, background-color .15s; }",
+  ".auto-ui button:not(:disabled):hover { filter: brightness(0.96); }",
+  ".auto-ui :focus-visible { outline: 2px solid " + SIGNAL + "; outline-offset: 2px; }",
+].join("\n");
+
 function AutoStaffRoute() {
+  var salon = useSalon();
   var loggedInState = useState(false);
   var loggedIn = loggedInState[0]; var setLoggedIn = loggedInState[1];
   var isAdminState = useState(false);
@@ -83,14 +99,6 @@ function AutoStaffRoute() {
   if (!loggedIn) {
     return <LoginPage isAuto={true} onLogin={function (role) { setIsAdmin(role === "admin"); setLoggedIn(true); }} />;
   }
-
-  var tabStyle = function (key) {
-    var active = tab === key;
-    return {
-      flexShrink: 0, whiteSpace: "nowrap", textAlign: "center", padding: "12px 18px", fontSize: 13, fontWeight: 800,
-      cursor: "pointer", color: active ? INK : CHROME, background: active ? SIGNAL : "transparent",
-    };
-  };
 
   var TABS = [
     { key: "checkin", label: "Check-In", adminOnly: false },
@@ -116,25 +124,17 @@ function AutoStaffRoute() {
   else if (tab === "marketing") page = <AutoMarketingPage />;
   else page = <ExpensesPage isAdmin={isAdmin} />;
 
+  var nav = visibleTabs.map(function (t) { return { key: t.key, label: t.label, icon: ICONS[t.key] }; });
+
   return (
-    <div>
-      {isAdmin && <AutoSetupChecklist onNavigate={setTab} />}
-      <div className="auto-tab-scroll" style={{
-        display: "flex", background: STEEL, borderBottom: "1px solid rgba(143,166,184,0.15)",
-        overflowX: "auto", WebkitOverflowScrolling: "touch", scrollbarWidth: "none",
-      }}>
-        {visibleTabs.map(function (t) {
-          return <div key={t.key} className="auto-tab-item" style={tabStyle(t.key)} onClick={function () { setTab(t.key); }}>{t.label}</div>;
-        })}
+    <PetShell nav={nav} active={tab} onSelect={setTab} brandName="Trimora Auto" brandIcon="grooming"
+      businessName={salon && salon.name} roleLabel={isAdmin ? "Admin" : "Staff"}>
+      <style>{AUTO_CSS}</style>
+      <div className="auto-ui">
+        {isAdmin && <AutoSetupChecklist onNavigate={setTab} />}
+        {page}
       </div>
-      <style>{`
-        .auto-tab-scroll::-webkit-scrollbar { display: none; }
-        @media (min-width: 640px) {
-          .auto-tab-item { flex: 1 1 0 !important; white-space: normal !important; }
-        }
-      `}</style>
-      {page}
-    </div>
+    </PetShell>
   );
 }
 

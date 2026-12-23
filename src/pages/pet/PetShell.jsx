@@ -45,14 +45,14 @@ var CSS = [
   "@media print { body { background: white; } .pet-side, .pet-topbar, .pet-drawer, .pet-drawer-backdrop, .no-print { display: none !important; } .pet-main { margin-left: 0 !important; } .pet-content { max-width: none; padding: 0; } }",
 ].join("\n");
 
-function Brand() {
+function Brand({ name, icon }) {
   return (
     <div className="pet-brand">
       <div style={{ width: 40, height: 40, borderRadius: 12, background: PRIMARY, color: PRIMARY_FG, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, boxShadow: "0 4px 6px -1px rgba(0,0,0,0.2)" }}>
-        <PetIcon name="paw" size={20} />
+        <PetIcon name={icon} size={20} />
       </div>
       <div style={{ minWidth: 0 }}>
-        <div style={{ fontFamily: FONT_HEADING, fontSize: 15, fontWeight: 600, lineHeight: 1.25, color: SIDEBAR_FG }}>{PET_NAME}</div>
+        <div style={{ fontFamily: FONT_HEADING, fontSize: 15, fontWeight: 600, lineHeight: 1.25, color: SIDEBAR_FG }}>{name}</div>
         <div style={{ fontSize: 10, fontWeight: 500, letterSpacing: "0.14em", textTransform: "uppercase", color: SIDEBAR_MUTED }}>{PET_BRAND_CAPTION}</div>
       </div>
     </div>
@@ -65,10 +65,10 @@ function CountPill({ n, label }) {
   );
 }
 
-function SideContents({ nav, active, onSelect, businessName, roleLabel, onLogout, footerSlot, badges }) {
+function SideContents({ nav, active, onSelect, businessName, roleLabel, onLogout, footerSlot, badges, brandName, brandIcon }) {
   return (
     <>
-      <Brand />
+      <Brand name={brandName} icon={brandIcon} />
       <nav aria-label="Main navigation" className="pet-nav">
         {groupPetNav(nav).map(function (group) {
           return (
@@ -95,12 +95,12 @@ function SideContents({ nav, active, onSelect, businessName, roleLabel, onLogout
             {petInitials(businessName)}
           </div>
           <div style={{ minWidth: 0, flex: 1 }}>
-            <div style={{ fontSize: 13, fontWeight: 600, color: SIDEBAR_FG, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{businessName || PET_NAME}</div>
+            <div style={{ fontSize: 13, fontWeight: 600, color: SIDEBAR_FG, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{businessName || brandName}</div>
             <div style={{ fontSize: 11, color: SIDEBAR_MUTED }}>{roleLabel}</div>
           </div>
-          <button type="button" className="pet-iconbtn" onClick={onLogout} aria-label="Log out" title="Log out" style={{ color: SIDEBAR_MUTED, padding: 6 }}>
+          {onLogout && <button type="button" className="pet-iconbtn" onClick={onLogout} aria-label="Log out" title="Log out" style={{ color: SIDEBAR_MUTED, padding: 6 }}>
             <PetIcon name="logout" size={16} />
-          </button>
+          </button>}
         </div>
         {footerSlot}
         <p className="pet-signed-in" style={{ margin: "0 4px", fontSize: 10, fontWeight: 600, letterSpacing: "0.05em", textTransform: "uppercase", color: PRIMARY, opacity: 0.9 }}>
@@ -111,7 +111,7 @@ function SideContents({ nav, active, onSelect, businessName, roleLabel, onLogout
   );
 }
 
-export default function PetShell({ nav, active, onSelect, businessName, roleLabel, onLogout, footerSlot, badges, children }) {
+export default function PetShell({ nav, active, onSelect, businessName, roleLabel, onLogout, footerSlot, badges, children, brandName = PET_NAME, brandIcon = "paw" }) {
   var drawerState = useState(false);
   var drawerOpen = drawerState[0]; var setDrawerOpen = drawerState[1];
 
@@ -125,7 +125,7 @@ export default function PetShell({ nav, active, onSelect, businessName, roleLabe
 
   var badgeTotal = badges ? Object.keys(badges).reduce(function (t, k) { return t + (badges[k] > 0 ? badges[k] : 0); }, 0) : 0;
   function select(key) { setDrawerOpen(false); onSelect(key); }
-  var shared = { nav: nav, active: active, onSelect: select, businessName: businessName, roleLabel: roleLabel, onLogout: onLogout, footerSlot: footerSlot, badges: badges };
+  var shared = { nav: nav, active: active, onSelect: select, businessName: businessName, roleLabel: roleLabel, onLogout: onLogout, footerSlot: footerSlot, badges: badges, brandName: brandName, brandIcon: brandIcon };
 
   return (
     <div className="pet-shell">
@@ -138,9 +138,9 @@ export default function PetShell({ nav, active, onSelect, businessName, roleLabe
         </button>
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
           <div style={{ width: 28, height: 28, borderRadius: 8, background: PRIMARY, color: PRIMARY_FG, display: "flex", alignItems: "center", justifyContent: "center" }}>
-            <PetIcon name="paw" size={16} />
+            <PetIcon name={brandIcon} size={16} />
           </div>
-          <span style={{ fontFamily: FONT_HEADING, fontSize: 14, fontWeight: 600 }}>{PET_NAME}</span>
+          <span style={{ fontFamily: FONT_HEADING, fontSize: 14, fontWeight: 600 }}>{brandName}</span>
         </div>
       </header>
       {drawerOpen && (

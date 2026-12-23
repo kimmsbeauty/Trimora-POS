@@ -23,7 +23,7 @@ import { useState, useEffect } from "react";
 import SalonBrandmark from "../components/SalonBrandmark";
 import GoldBtn from "../components/GoldBtn";
 import { SUPABASE_URL, SUPABASE_KEY, GOLD, GOLD_LT, GOLD_DIM, BLACK, WHITE, RED, GREEN } from "../lib/constants.js";
-import { INK as AUTO_INK, STEEL as AUTO_STEEL, CHROME as AUTO_CHROME, SIGNAL as AUTO_SIGNAL, ALERT as AUTO_ALERT, PAPER as AUTO_PAPER } from "./auto/theme";
+import { INK as AUTO_INK, STEEL as AUTO_STEEL, CHROME as AUTO_CHROME, SIGNAL as AUTO_SIGNAL, ALERT as AUTO_ALERT, PAPER as AUTO_PAPER, ON_SIGNAL } from "./auto/theme";
 import { SIDEBAR as PET_INK, FOREGROUND as PET_STEEL, SIDEBAR_MUTED as PET_CHROME, PRIMARY as PET_SIGNAL, DESTRUCTIVE as PET_ALERT, SIDEBAR_FG as PET_PAPER, PET_NAME } from "./pet/theme";
 import { persistSession } from "../lib/deviceAuth";
 import { generateUniqueSlug } from "../lib/slugify";
@@ -433,7 +433,7 @@ export default function OnboardingPage() {
           <button onClick={handleSignup} disabled={loading || !termsAccepted} style={{
             width: "100%", marginTop: 4, padding: "13px 0", borderRadius: 10, border: "none",
             background: (loading || !termsAccepted) ? CHROME + "55" : SIGNAL,
-            color: INK, fontWeight: 900, fontSize: 15,
+            color: isPetInvite ? INK : ON_SIGNAL, fontWeight: 900, fontSize: 15,
             cursor: (loading || !termsAccepted) ? "not-allowed" : "pointer",
           }}>
             {loading ? "Setting up your " + thingWord + "..." : "Create my " + thingWord + " →"}

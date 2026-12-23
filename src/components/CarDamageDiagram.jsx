@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { INK, CHROME, SIGNAL, ALERT, PAPER } from "../pages/auto/theme";
+import { INK, CHROME, SIGNAL, ALERT, PAPER, ON_SIGNAL } from "../pages/auto/theme";
 
 // A tap-to-mark, top-down car outline for recording existing damage.
 // Deliberately NOT a photo overlay or a full body-panel model -- a
@@ -15,7 +15,7 @@ import { INK, CHROME, SIGNAL, ALERT, PAPER } from "../pages/auto/theme";
 // flagged when this was proposed).
 
 var MARKER_TYPES = [
-  { id: "scratch", label: "Scratch", color: "#F5C542" },
+  { id: "scratch", label: "Scratch", color: "#92600A" },
   { id: "dent", label: "Dent", color: "#F5844C" },
   { id: "paint_chip", label: "Paint chip", color: "#4CA6F5" },
   { id: "crack", label: "Crack", color: ALERT },
@@ -83,7 +83,7 @@ export default function CarDamageDiagram(props) {
   return (
     <div>
       <svg viewBox="0 0 300 500" onClick={handleDiagramClick}
-        style={{ width: "100%", maxWidth: 220, display: "block", margin: "0 auto", cursor: readOnly ? "default" : "crosshair", background: "rgba(255,255,255,0.02)", borderRadius: 12 }}>
+        style={{ width: "100%", maxWidth: 220, display: "block", margin: "0 auto", cursor: readOnly ? "default" : "crosshair", background: "rgba(27,30,36,0.02)", borderRadius: 12 }}>
         <CarSilhouette />
         {referenceMarkers.map(function (m) {
           return <circle key={"ref-" + m.id} cx={m.x * 300} cy={m.y * 500} r="7" fill={typeColor(m.type)} opacity="0.28" />;
@@ -106,7 +106,7 @@ export default function CarDamageDiagram(props) {
       )}
 
       {!readOnly && selected && (
-        <div style={{ marginTop: 10, padding: 10, borderRadius: 10, border: "1px solid " + CHROME + "33", background: "rgba(255,255,255,0.03)" }}>
+        <div style={{ marginTop: 10, padding: 10, borderRadius: 10, border: "1px solid " + CHROME + "33", background: "rgba(27,30,36,0.03)" }}>
           <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 8 }}>
             {MARKER_TYPES.map(function (t) {
               var active = selected.type === t.id;
@@ -114,8 +114,8 @@ export default function CarDamageDiagram(props) {
                 <span key={t.id} onClick={function () { updateSelected({ type: t.id }); }}
                   style={{
                     fontSize: 10, fontWeight: 700, padding: "5px 9px", borderRadius: 6, cursor: "pointer",
-                    background: active ? t.color : "transparent", color: active ? INK : t.color,
-                    border: "1.5px solid " + t.color,
+                    background: active ? t.color : "transparent", color: active ? ON_SIGNAL : t.color,
+                    border: "1px solid " + t.color,
                   }}>
                   {t.label}
                 </span>
@@ -125,8 +125,8 @@ export default function CarDamageDiagram(props) {
           <input value={selected.note || ""} onChange={function (e) { updateSelected({ note: e.target.value }); }}
             placeholder="Note (optional)"
             style={{
-              width: "100%", boxSizing: "border-box", background: "rgba(255,255,255,0.05)", color: PAPER,
-              border: "1px solid rgba(143,166,184,0.3)", borderRadius: 6, padding: "6px 8px", fontSize: 11, marginBottom: 8,
+              width: "100%", boxSizing: "border-box", background: "rgba(27,30,36,0.05)", color: PAPER,
+              border: "1px solid rgba(120,112,90,0.3)", borderRadius: 6, padding: "6px 8px", fontSize: 11, marginBottom: 8,
             }} />
           <span onClick={removeSelected} style={{ fontSize: 10, color: ALERT, textDecoration: "underline", cursor: "pointer" }}>
             Remove marker

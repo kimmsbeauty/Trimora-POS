@@ -27,7 +27,7 @@
 
 import SalonBrandmark from "./SalonBrandmark";
 import LoyaltyBadge from "./LoyaltyBadge";
-import { INK, STEEL, CHROME, SIGNAL, PAPER } from "../pages/auto/theme";
+import { INK, STEEL, CHROME, SIGNAL, PAPER, ON_SIGNAL, SIGNAL_TEXT } from "../pages/auto/theme";
 
 function money(n) {
   return "KSh " + (n || 0).toLocaleString();
@@ -96,7 +96,7 @@ export default function AutoReceipt({ salon, job, jobServices, staffById, onClos
   var vatAmount = taxEnabled ? finalTotal - netAmount : 0;
 
   return (
-    <div className="receipt-print" style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.75)", zIndex: 2000, display: "flex", alignItems: "center", justifyContent: "center", padding: 16 }}>
+    <div className="receipt-print" style={{ position: "fixed", inset: 0, background: "rgba(27,30,36,0.6)", zIndex: 2000, display: "flex", alignItems: "center", justifyContent: "center", padding: 16 }}>
       <div style={{ background: STEEL, borderRadius: 16, padding: 28, width: 340, maxWidth: "100%", maxHeight: "85vh", overflowY: "auto", border: "1px solid " + CHROME + "33" }}>
 
         <div style={{ textAlign: "center", marginBottom: 16 }}>
@@ -152,14 +152,14 @@ export default function AutoReceipt({ salon, job, jobServices, staffById, onClos
             <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, color: CHROME }}>
               <span>Subtotal</span><span>{money(job.total_price)}</span>
             </div>
-            <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, color: SIGNAL }}>
+            <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, color: SIGNAL_TEXT }}>
               <span>Discount</span><span>−{money(job.discount_amount)}</span>
             </div>
           </div>
         )}
         <div style={{ borderBottom: "2px dashed " + CHROME + "44", margin: "10px 0" }} />
-        <div style={{ display: "flex", justifyContent: "space-between", fontWeight: 900, fontSize: 16, color: PAPER }}>
-          <span>TOTAL</span><span style={{ color: SIGNAL }}>{money(finalTotal)}</span>
+        <div style={{ display: "flex", justifyContent: "space-between", fontWeight: 700, fontSize: 16, color: PAPER }}>
+          <span>TOTAL</span><span style={{ color: SIGNAL_TEXT }}>{money(finalTotal)}</span>
         </div>
         {taxEnabled && (
           <div style={{ display: "flex", justifyContent: "space-between", fontSize: 10, color: CHROME, marginTop: 4 }}>
@@ -176,14 +176,14 @@ export default function AutoReceipt({ salon, job, jobServices, staffById, onClos
 
         <div style={{ display: "flex", gap: 8 }}>
           <button onClick={function () { window.print(); }} style={{
-            flex: 1, background: "transparent", border: "1.5px solid " + SIGNAL, borderRadius: 10,
-            padding: "11px 0", fontWeight: 700, fontSize: 13, cursor: "pointer", color: SIGNAL,
+            flex: 1, background: "transparent", border: "1px solid " + SIGNAL, borderRadius: 10,
+            padding: "11px 0", fontWeight: 700, fontSize: 13, cursor: "pointer", color: SIGNAL_TEXT,
           }}>
             🖨️ Print
           </button>
           <button onClick={onClose} style={{
             flex: 1, background: SIGNAL, border: "none", borderRadius: 10,
-            padding: "11px 0", fontWeight: 800, fontSize: 13, cursor: "pointer", color: INK,
+            padding: "11px 0", fontWeight: 700, fontSize: 13, cursor: "pointer", color: ON_SIGNAL,
           }}>
             Close
           </button>
@@ -197,7 +197,7 @@ export default function AutoReceipt({ salon, job, jobServices, staffById, onClos
             style={{
               display: "block", width: "100%", boxSizing: "border-box", marginTop: 8,
               background: "#25D366", color: "#fff", borderRadius: 10, padding: "11px 0",
-              fontWeight: 800, fontSize: 13, textDecoration: "none", textAlign: "center",
+              fontWeight: 700, fontSize: 13, textDecoration: "none", textAlign: "center",
             }}
           >
             📲 Share via WhatsApp
@@ -233,7 +233,7 @@ export default function AutoReceipt({ salon, job, jobServices, staffById, onClos
 
         <div style={{ textAlign: "center", marginTop: footerMessage ? 8 : 16, paddingTop: 12, borderTop: "1px dashed " + CHROME + "33" }}>
           <div style={{ fontSize: 10, color: CHROME, letterSpacing: "0.08em" }}>
-            Powered by <span style={{ fontWeight: 900, color: SIGNAL }}>TRIMORA AUTO</span>
+            Powered by <span style={{ fontWeight: 700, color: SIGNAL_TEXT }}>TRIMORA AUTO</span>
           </div>
         </div>
 

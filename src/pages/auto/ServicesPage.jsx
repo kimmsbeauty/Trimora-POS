@@ -15,7 +15,7 @@ import { useState, useEffect, useCallback } from "react";
 import { db } from "../../lib/db";
 import CsvImportModal from "../../components/CsvImportModal.jsx";
 import { AUTO_SERVICES_CONFIG, STOCK_CONFIG } from "../../lib/csvImport.js";
-import { INK, STEEL, CHROME, SIGNAL, ALERT, PAPER } from "./theme";
+import { INK, STEEL, CHROME, SIGNAL, ALERT, PAPER, ON_SIGNAL, SIGNAL_TEXT, FONT_BODY, FONT_HEADING } from "./theme";
 
 export default function ServicesPage({ isAdmin }) {
   var servicesState = useState([]); var services = servicesState[0]; var setServices = servicesState[1];
@@ -74,9 +74,9 @@ export default function ServicesPage({ isAdmin }) {
 
   if (!isAdmin) {
     return (
-      <div style={{ minHeight: "100vh", background: INK, color: PAPER, display: "flex",
+      <div style={{ minHeight: "60vh", background: "transparent", color: PAPER, display: "flex",
         alignItems: "center", justifyContent: "center", padding: 24, textAlign: "center",
-        fontFamily: "system-ui, -apple-system, sans-serif" }}>
+        fontFamily: FONT_BODY }}>
         Service management is admin-only.
       </div>
     );
@@ -180,31 +180,32 @@ export default function ServicesPage({ isAdmin }) {
     load();
   }
 
-  var panelStyle = { background: STEEL, borderRadius: 14, padding: 16, border: "1px solid rgba(143,166,184,0.15)" };
+  var panelStyle = { background: STEEL, borderRadius: 16, padding: 16, border: "1px solid rgba(120,112,90,0.15)" };
   var inputStyle = {
-    width: "100%", boxSizing: "border-box", background: "rgba(255,255,255,0.04)", color: PAPER,
-    border: "1px solid rgba(143,166,184,0.3)", borderRadius: 8, padding: "9px 12px", fontSize: 13,
+    width: "100%", boxSizing: "border-box", background: "rgba(27,30,36,0.04)", color: PAPER,
+    border: "1px solid rgba(120,112,90,0.3)", borderRadius: 8, padding: "9px 12px", fontSize: 13,
   };
   var btnStyle = {
-    background: SIGNAL, color: INK, border: "none", borderRadius: 8,
-    padding: "8px 14px", fontSize: 12, fontWeight: 800, cursor: "pointer",
+    background: SIGNAL, color: ON_SIGNAL, border: "none", borderRadius: 8,
+    padding: "8px 14px", fontSize: 12, fontWeight: 700, cursor: "pointer",
   };
 
-  if (loading) return <div style={{ minHeight: "100vh", background: INK }} />;
+  if (loading) return <div style={{ minHeight: "60vh", background: "transparent" }} />;
 
   return (
-    <div style={{ minHeight: "100vh", background: INK, fontFamily: "system-ui, -apple-system, sans-serif", padding: 20 }}>
-      <div style={{ maxWidth: 640, margin: "0 auto" }}>
+    <div style={{ minHeight: "60vh", background: "transparent", fontFamily: FONT_BODY, padding: 20 }}>
+      <div style={{ maxWidth: 960, margin: "0 auto" }}>
+        <h1 style={{ fontFamily: FONT_HEADING, fontSize: 26, fontWeight: 600, color: PAPER, margin: "0 0 16px" }}>Services</h1>
         <div style={Object.assign({}, panelStyle, { marginBottom: 16 })}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
             <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase", color: CHROME }}>
               Services ({services.length})
             </span>
             <div style={{ display: "flex", gap: 12 }}>
-              <span onClick={function () { setShowImportServices(true); }} style={{ cursor: "pointer", color: CHROME, fontSize: 12, fontWeight: 800 }}>
+              <span onClick={function () { setShowImportServices(true); }} style={{ cursor: "pointer", color: CHROME, fontSize: 12, fontWeight: 700 }}>
                 Import CSV
               </span>
-              <span onClick={function () { setShowAdd(!showAdd); }} style={{ cursor: "pointer", color: SIGNAL, fontSize: 12, fontWeight: 800 }}>
+              <span onClick={function () { setShowAdd(!showAdd); }} style={{ cursor: "pointer", color: SIGNAL_TEXT, fontSize: 12, fontWeight: 700 }}>
                 {showAdd ? "Cancel" : "+ Add service"}
               </span>
             </div>
@@ -219,7 +220,7 @@ export default function ServicesPage({ isAdmin }) {
           />
 
           {showAdd && (
-            <div style={{ marginBottom: 16, padding: 12, borderRadius: 10, background: "rgba(255,255,255,0.02)" }}>
+            <div style={{ marginBottom: 16, padding: 12, borderRadius: 10, background: "rgba(27,30,36,0.02)" }}>
               <input placeholder="Service name" value={newService.name}
                 onChange={function (e) { setNewService(Object.assign({}, newService, { name: e.target.value })); }}
                 style={Object.assign({}, inputStyle, { marginBottom: 8 })} />
@@ -249,8 +250,8 @@ export default function ServicesPage({ isAdmin }) {
               var isEditing = editing && editing.id === svc.id;
               return (
                 <div key={svc.id} style={{
-                  padding: "10px 14px", borderRadius: 10, border: "1.5px solid rgba(143,166,184,0.2)",
-                  background: svc.active ? "rgba(255,255,255,0.02)" : "rgba(255,107,74,0.04)",
+                  padding: "10px 14px", borderRadius: 10, border: "1.5px solid rgba(120,112,90,0.2)",
+                  background: svc.active ? "rgba(27,30,36,0.02)" : "rgba(255,107,74,0.04)",
                 }}>
                   {isEditing ? (
                     <div>
@@ -277,7 +278,7 @@ export default function ServicesPage({ isAdmin }) {
                       <div style={{ display: "flex", gap: 8 }}>
                         <button onClick={saveEdit} disabled={busy} style={btnStyle}>Save</button>
                         <button onClick={function () { setEditing(null); }} style={Object.assign({}, btnStyle, {
-                          background: "transparent", color: CHROME, border: "1px solid rgba(143,166,184,0.3)",
+                          background: "transparent", color: CHROME, border: "1px solid rgba(120,112,90,0.3)",
                         })}>Cancel</button>
                       </div>
                     </div>
@@ -294,9 +295,9 @@ export default function ServicesPage({ isAdmin }) {
                         <span onClick={function () { setEditing({
                           id: svc.id, name: svc.name, description: svc.description,
                           duration_minutes: svc.duration_minutes, price: svc.price,
-                        }); }} style={{ cursor: "pointer", color: SIGNAL, fontSize: 12, fontWeight: 700 }}>Edit</span>
+                        }); }} style={{ cursor: "pointer", color: SIGNAL_TEXT, fontSize: 12, fontWeight: 700 }}>Edit</span>
                         <span onClick={function () { toggleActive(svc); }}
-                          style={{ cursor: "pointer", color: svc.active ? ALERT : SIGNAL, fontSize: 12, fontWeight: 700 }}>
+                          style={{ cursor: "pointer", color: svc.active ? ALERT : SIGNAL_TEXT, fontSize: 12, fontWeight: 700 }}>
                           {svc.active ? "Deactivate" : "Activate"}
                         </span>
                         <span onClick={function () { setManagingStockFor(managingStockFor === svc.id ? null : svc.id); }}
@@ -310,7 +311,7 @@ export default function ServicesPage({ isAdmin }) {
                   {managingStockFor === svc.id && (function () {
                     var mappings = requiredStockFor(svc.id);
                     return (
-                      <div style={{ marginTop: 12, paddingTop: 12, borderTop: "1px solid rgba(143,166,184,0.15)" }}>
+                      <div style={{ marginTop: 12, paddingTop: 12, borderTop: "1px solid rgba(120,112,90,0.15)" }}>
                         <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.06em", textTransform: "uppercase", color: CHROME, marginBottom: 8 }}>
                           Stock used per job
                         </div>
@@ -353,7 +354,7 @@ export default function ServicesPage({ isAdmin }) {
             <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase", color: CHROME }}>
               Stock / Parts ({stockList.length})
             </span>
-            <span onClick={function () { setShowImportStock(true); }} style={{ cursor: "pointer", color: SIGNAL, fontSize: 12, fontWeight: 800 }}>
+            <span onClick={function () { setShowImportStock(true); }} style={{ cursor: "pointer", color: SIGNAL_TEXT, fontSize: 12, fontWeight: 700 }}>
               Import CSV
             </span>
           </div>
@@ -376,7 +377,7 @@ export default function ServicesPage({ isAdmin }) {
             <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase", color: CHROME }}>
               Bays ({bays.length})
             </span>
-            <span onClick={function () { setShowAddBay(!showAddBay); }} style={{ cursor: "pointer", color: SIGNAL, fontSize: 12, fontWeight: 800 }}>
+            <span onClick={function () { setShowAddBay(!showAddBay); }} style={{ cursor: "pointer", color: SIGNAL_TEXT, fontSize: 12, fontWeight: 700 }}>
               {showAddBay ? "Cancel" : "+ Add bay"}
             </span>
           </div>
@@ -398,8 +399,8 @@ export default function ServicesPage({ isAdmin }) {
                 return (
                   <div key={bay.id} style={{
                     display: "flex", justifyContent: "space-between", alignItems: "center",
-                    padding: "10px 14px", borderRadius: 10, border: "1.5px solid rgba(143,166,184,0.2)",
-                    background: bay.active ? "rgba(255,255,255,0.02)" : "rgba(255,107,74,0.04)",
+                    padding: "10px 14px", borderRadius: 10, border: "1.5px solid rgba(120,112,90,0.2)",
+                    background: bay.active ? "rgba(27,30,36,0.02)" : "rgba(255,107,74,0.04)",
                   }}>
                     <div>
                       <div style={{ fontSize: 14, fontWeight: 700, color: PAPER }}>{bay.label}</div>
@@ -408,7 +409,7 @@ export default function ServicesPage({ isAdmin }) {
                       </div>
                     </div>
                     <span onClick={function () { toggleBayActive(bay); }}
-                      style={{ cursor: "pointer", color: bay.active ? ALERT : SIGNAL, fontSize: 12, fontWeight: 700 }}>
+                      style={{ cursor: "pointer", color: bay.active ? ALERT : SIGNAL_TEXT, fontSize: 12, fontWeight: 700 }}>
                       {bay.active ? "Deactivate" : "Activate"}
                     </span>
                   </div>

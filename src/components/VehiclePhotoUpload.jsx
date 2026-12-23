@@ -12,7 +12,7 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { uploadVehiclePhoto, listVehiclePhotos, deleteVehiclePhoto, validatePhotoFile } from "../lib/vehiclePhotos";
-import { CHROME, SIGNAL, ALERT } from "../pages/auto/theme";
+import { CHROME, SIGNAL, ALERT, SIGNAL_TEXT } from "../pages/auto/theme";
 
 export default function VehiclePhotoUpload({ vehicleId }) {
   var photosState = useState([]); var photos = photosState[0]; var setPhotos = photosState[1];
@@ -64,7 +64,7 @@ export default function VehiclePhotoUpload({ vehicleId }) {
           Photos {photos.length > 0 ? "(" + photos.length + ")" : ""}
         </span>
         <label style={{
-          fontSize: 12, fontWeight: 700, color: SIGNAL, cursor: uploading ? "default" : "pointer",
+          fontSize: 12, fontWeight: 700, color: SIGNAL_TEXT, cursor: uploading ? "default" : "pointer",
           opacity: uploading ? 0.6 : 1,
         }}>
           {uploading ? "Uploading…" : "+ Add photo"}
@@ -86,7 +86,7 @@ export default function VehiclePhotoUpload({ vehicleId }) {
           {photos.map(function (p) {
             return (
               <div key={p.id} onClick={function () { if (p.url) setViewerUrl(p.url); }}
-                style={{ position: "relative", width: 72, height: 72, borderRadius: 8, overflow: "hidden", cursor: p.url ? "pointer" : "default", background: "rgba(255,255,255,0.04)" }}>
+                style={{ position: "relative", width: 72, height: 72, borderRadius: 8, overflow: "hidden", cursor: p.url ? "pointer" : "default", background: "rgba(27,30,36,0.04)" }}>
                 {p.url ? (
                   <img src={p.url} alt="Vehicle" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
                 ) : (
@@ -96,7 +96,7 @@ export default function VehiclePhotoUpload({ vehicleId }) {
                 )}
                 <button onClick={function (e) { handleDelete(p, e); }} title="Delete photo" style={{
                   position: "absolute", top: 2, right: 2, width: 18, height: 18, borderRadius: 9,
-                  border: "none", background: "rgba(10,10,10,0.7)", color: ALERT, fontSize: 11, fontWeight: 800,
+                  border: "none", background: "rgba(27,30,36,0.6)", color: ALERT, fontSize: 11, fontWeight: 700,
                   cursor: "pointer", lineHeight: "18px", padding: 0,
                 }}>×</button>
               </div>
@@ -107,7 +107,7 @@ export default function VehiclePhotoUpload({ vehicleId }) {
 
       {viewerUrl && (
         <div onClick={function () { setViewerUrl(null); }} style={{
-          position: "fixed", inset: 0, background: "rgba(0,0,0,0.85)", zIndex: 1000,
+          position: "fixed", inset: 0, background: "rgba(27,30,36,0.6)", zIndex: 1000,
           display: "flex", alignItems: "center", justifyContent: "center", padding: 20,
         }}>
           <img src={viewerUrl} alt="Vehicle full size" style={{ maxWidth: "100%", maxHeight: "100%", borderRadius: 8 }} />

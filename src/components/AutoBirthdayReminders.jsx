@@ -21,7 +21,7 @@
 import { useState } from "react";
 import { SUPABASE_URL, SUPABASE_KEY } from "../lib/constants.js";
 import { getValidAccessToken } from "../lib/deviceAuth";
-import { INK, STEEL, CHROME, SIGNAL, ALERT, PAPER } from "../pages/auto/theme";
+import { INK, STEEL, CHROME, SIGNAL, ALERT, PAPER, ON_SIGNAL, SIGNAL_TEXT } from "../pages/auto/theme";
 
 function isBirthdayToday(dob) {
   if (!dob) return false;
@@ -80,7 +80,7 @@ export default function AutoBirthdayReminders({ customers, salonName, salon, bir
   var sentCount = birthdayCustomers.filter(function (c) { return sent[c.id]; }).length;
 
   return (
-    <div style={{ background: STEEL, borderRadius: 14, marginBottom: 16, border: "1.5px solid " + SIGNAL + "55", overflow: "hidden" }}>
+    <div style={{ background: STEEL, borderRadius: 16, marginBottom: 16, border: "1px solid " + SIGNAL + "55", overflow: "hidden" }}>
       <div
         onClick={function () { setCollapsed(function (c) { return !c; }); }}
         style={{ padding: "12px 16px", display: "flex", justifyContent: "space-between", alignItems: "center", cursor: "pointer" }}
@@ -88,7 +88,7 @@ export default function AutoBirthdayReminders({ customers, salonName, salon, bir
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
           <span style={{ fontSize: 18 }}>🎂</span>
           <div>
-            <div style={{ fontSize: 13, fontWeight: 800, color: PAPER }}>Birthdays Today</div>
+            <div style={{ fontSize: 13, fontWeight: 700, color: PAPER }}>Birthdays Today</div>
             <div style={{ fontSize: 11, color: CHROME }}>{birthdayCustomers.length} customer{birthdayCustomers.length !== 1 ? "s" : ""} · {sentCount} sent</div>
           </div>
         </div>
@@ -106,7 +106,7 @@ export default function AutoBirthdayReminders({ customers, salonName, salon, bir
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ fontSize: 13, fontWeight: 700, color: PAPER, display: "flex", alignItems: "center", gap: 6 }}>
                     {c.name}
-                    {isSent && <span style={{ fontSize: 9, background: SIGNAL + "33", color: SIGNAL, padding: "2px 6px", borderRadius: 20, fontWeight: 800 }}>✓ Sent</span>}
+                    {isSent && <span style={{ fontSize: 9, background: SIGNAL + "33", color: SIGNAL_TEXT, padding: "2px 6px", borderRadius: 20, fontWeight: 700 }}>✓ Sent</span>}
                   </div>
                   <div style={{ fontSize: 11, color: CHROME }}>{c.phone || "No phone on file"}</div>
                 </div>
@@ -118,7 +118,7 @@ export default function AutoBirthdayReminders({ customers, salonName, salon, bir
                       title={status === "error" ? "Failed — tap to retry" : "Send birthday SMS"}
                       style={{
                         background: status === "sent" ? SIGNAL + "33" : status === "error" ? ALERT + "33" : SIGNAL,
-                        color: status === "sent" ? SIGNAL : status === "error" ? ALERT : INK,
+                        color: status === "sent" ? SIGNAL_TEXT : status === "error" ? ALERT : ON_SIGNAL,
                         border: "none", borderRadius: "50%", width: 32, height: 32, display: "flex", alignItems: "center", justifyContent: "center",
                         fontSize: 13, cursor: (status === "sending" || status === "sent") ? "default" : "pointer", opacity: status === "sending" ? 0.6 : 1,
                       }}

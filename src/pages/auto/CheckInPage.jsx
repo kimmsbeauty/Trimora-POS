@@ -14,7 +14,7 @@ import { db } from "../../lib/db";
 import LoyaltyBadge from "../../components/LoyaltyBadge";
 import VehiclePhotoUpload from "../../components/VehiclePhotoUpload";
 import CarDamageDiagram from "../../components/CarDamageDiagram";
-import { INK, STEEL, CHROME, SIGNAL, ALERT, PAPER } from "./theme";
+import { INK, STEEL, CHROME, SIGNAL, ALERT, PAPER, ON_SIGNAL, SIGNAL_TEXT, FONT_BODY, FONT_HEADING } from "./theme";
 
 function normalizeReg(raw) {
   return (raw || "").toUpperCase().replace(/\s+/g, "");
@@ -221,36 +221,36 @@ export default function CheckInPage() {
   }
 
   var panelStyle = {
-    background: STEEL, borderRadius: 14, padding: 20, marginBottom: 16,
-    border: "1px solid rgba(143,166,184,0.15)",
+    background: STEEL, borderRadius: 16, padding: 20, marginBottom: 16,
+    border: "1px solid rgba(120,112,90,0.15)",
   };
   var labelStyle = {
     fontSize: 11, fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase",
     color: CHROME, marginBottom: 8, display: "block",
   };
   var inputStyle = {
-    width: "100%", boxSizing: "border-box", borderRadius: 10, border: "1.5px solid rgba(143,166,184,0.25)",
-    background: "rgba(255,255,255,0.04)", padding: "12px 14px", fontSize: 15, color: PAPER,
+    width: "100%", boxSizing: "border-box", borderRadius: 10, border: "1.5px solid rgba(120,112,90,0.25)",
+    background: "rgba(27,30,36,0.04)", padding: "12px 14px", fontSize: 15, color: PAPER,
     outline: "none", fontFamily: "inherit",
   };
 
   if (result === "success") {
     return (
-      <div style={{ minHeight: "100vh", background: INK, display: "flex", flexDirection: "column",
-        alignItems: "center", justifyContent: "center", padding: 24, fontFamily: "system-ui, -apple-system, sans-serif" }}>
+      <div style={{ minHeight: "60vh", background: "transparent", display: "flex", flexDirection: "column",
+        alignItems: "center", justifyContent: "center", padding: 24, fontFamily: FONT_BODY }}>
         <div style={{ fontSize: 40, marginBottom: 12 }}>✓</div>
-        <div style={{ fontSize: 18, fontWeight: 800, color: PAPER, marginBottom: 6 }}>Checked in</div>
+        <div style={{ fontSize: 18, fontWeight: 700, color: PAPER, marginBottom: 6 }}>Checked in</div>
         <div style={{ fontSize: 13, color: CHROME, marginBottom: 20, textAlign: "center" }}>
           Vehicle is now waiting in the queue.
         </div>
         {lastVehicleId && (
-          <div style={{ width: "100%", maxWidth: 380, background: STEEL, borderRadius: 14, padding: 16, marginBottom: 20, border: "1px solid rgba(143,166,184,0.15)" }}>
+          <div style={{ width: "100%", maxWidth: 380, background: STEEL, borderRadius: 16, padding: 16, marginBottom: 20, border: "1px solid rgba(120,112,90,0.15)" }}>
             <VehiclePhotoUpload vehicleId={lastVehicleId} />
           </div>
         )}
         <button onClick={resetForm} style={{
-          background: SIGNAL, color: INK, border: "none", borderRadius: 12, padding: "14px 28px",
-          fontSize: 15, fontWeight: 800, cursor: "pointer",
+          background: SIGNAL, color: ON_SIGNAL, border: "none", borderRadius: 12, padding: "14px 28px",
+          fontSize: 15, fontWeight: 700, cursor: "pointer",
         }}>
           Check in another vehicle
         </button>
@@ -259,17 +259,17 @@ export default function CheckInPage() {
   }
 
   return (
-    <div style={{ minHeight: "100vh", background: INK, fontFamily: "system-ui, -apple-system, sans-serif",
+    <div style={{ minHeight: "60vh", background: "transparent", fontFamily: FONT_BODY,
       paddingBottom: 100 }}>
       <div style={{ padding: "20px 20px 4px" }}>
         <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase",
           color: CHROME, marginBottom: 2 }}>
           {(salon && salon.name) || "Trimora Auto"}
         </div>
-        <div style={{ fontSize: 20, fontWeight: 800, color: PAPER }}>Check In</div>
+        <div style={{ fontFamily: FONT_HEADING, fontSize: 26, fontWeight: 600, color: PAPER }}>Check In</div>
       </div>
 
-      <div style={{ padding: 20, maxWidth: 480, margin: "0 auto" }}>
+      <div style={{ padding: 20, maxWidth: 800, margin: "0 auto" }}>
 
         {/* Step 1: plate lookup -- the signature element */}
         <div style={panelStyle}>
@@ -277,11 +277,11 @@ export default function CheckInPage() {
           <div style={{ display: "flex", gap: 10 }}>
             <div style={{
               flex: 1, display: "flex", alignItems: "stretch", borderRadius: 10,
-              border: "2px solid " + SIGNAL, overflow: "hidden", background: "rgba(61,220,151,0.06)",
+              border: "2px solid " + SIGNAL, overflow: "hidden", background: "rgba(225,172,65,0.06)",
             }}>
               <div style={{
                 display: "flex", alignItems: "center", justifyContent: "center", padding: "0 10px",
-                fontSize: 9, fontWeight: 800, color: SIGNAL, letterSpacing: "0.05em",
+                fontSize: 9, fontWeight: 700, color: SIGNAL_TEXT, letterSpacing: "0.05em",
                 borderRight: "2px solid " + SIGNAL, writingMode: "vertical-rl",
               }}>
                 KE
@@ -293,7 +293,7 @@ export default function CheckInPage() {
                 placeholder="KAA 123X"
                 style={{
                   flex: 1, border: "none", background: "transparent", padding: "14px 12px",
-                  fontSize: 22, fontWeight: 800, letterSpacing: "0.12em", textTransform: "uppercase",
+                  fontSize: 22, fontWeight: 700, letterSpacing: "0.12em", textTransform: "uppercase",
                   color: PAPER, outline: "none", fontFamily: "'Courier New', monospace",
                 }}
               />
@@ -302,8 +302,8 @@ export default function CheckInPage() {
               onClick={handleSearch}
               disabled={!regInput.trim() || searchStatus === "searching"}
               style={{
-                background: SIGNAL, color: INK, border: "none", borderRadius: 10, padding: "0 22px",
-                fontSize: 14, fontWeight: 800, cursor: "pointer",
+                background: SIGNAL, color: ON_SIGNAL, border: "none", borderRadius: 10, padding: "0 22px",
+                fontSize: 14, fontWeight: 700, cursor: "pointer",
                 opacity: !regInput.trim() ? 0.5 : 1,
               }}
             >
@@ -316,7 +316,7 @@ export default function CheckInPage() {
         {searchStatus === "found" && vehicle && (
           <div style={panelStyle}>
             <span style={labelStyle}>Vehicle on file</span>
-            <div style={{ fontSize: 16, fontWeight: 800, color: PAPER, marginBottom: 4 }}>
+            <div style={{ fontSize: 16, fontWeight: 700, color: PAPER, marginBottom: 4 }}>
               {[vehicle.make, vehicle.model, vehicle.color].filter(Boolean).join(" · ") || "Vehicle"}
             </div>
             <div style={{ fontSize: 13, color: CHROME, display: "flex", alignItems: "center", gap: 6, marginBottom: 14 }}>
@@ -363,14 +363,14 @@ export default function CheckInPage() {
                 onChange={function (e) { setReferrerPhone(e.target.value); setReferrer(null); setReferrerSearchStatus("idle"); }}
                 placeholder="Referrer's phone number" style={Object.assign({}, inputStyle, { flex: 1 })} />
               <button onClick={handleReferrerSearch} disabled={!referrerPhone.trim()} style={{
-                padding: "0 18px", borderRadius: 10, border: "1.5px solid " + SIGNAL, background: "transparent",
-                color: SIGNAL, fontWeight: 700, fontSize: 13, cursor: "pointer",
+                padding: "0 18px", borderRadius: 10, border: "1px solid " + SIGNAL, background: "transparent",
+                color: SIGNAL_TEXT, fontWeight: 700, fontSize: 13, cursor: "pointer",
               }}>
                 Find
               </button>
             </div>
             {referrerSearchStatus === "found" && referrer && (
-              <div style={{ fontSize: 12, color: SIGNAL, marginTop: 8, fontWeight: 700 }}>
+              <div style={{ fontSize: 12, color: SIGNAL_TEXT, marginTop: 8, fontWeight: 700 }}>
                 ✓ {referrer.name} — both get {salon && salon.referral_reward_pct != null ? salon.referral_reward_pct : 10}% off
               </div>
             )}
@@ -406,8 +406,8 @@ export default function CheckInPage() {
                   <div key={s.id} onClick={function () { toggleService(s.id); }} style={{
                     display: "flex", justifyContent: "space-between", alignItems: "center",
                     padding: "14px 16px", borderRadius: 10, cursor: "pointer",
-                    border: "1.5px solid " + (isOn ? SIGNAL : "rgba(143,166,184,0.2)"),
-                    background: isOn ? "rgba(61,220,151,0.1)" : "rgba(255,255,255,0.02)",
+                    border: "1px solid " + (isOn ? SIGNAL : "rgba(120,112,90,0.2)"),
+                    background: isOn ? "rgba(225,172,65,0.1)" : "rgba(27,30,36,0.02)",
                   }}>
                     <div>
                       <div style={{ fontSize: 14, fontWeight: 700, color: PAPER }}>{s.name}</div>
@@ -415,7 +415,7 @@ export default function CheckInPage() {
                         <div style={{ fontSize: 11, color: CHROME }}>{s.duration_minutes} min</div>
                       )}
                     </div>
-                    <div style={{ fontSize: 14, fontWeight: 800, color: isOn ? SIGNAL : CHROME }}>
+                    <div style={{ fontSize: 14, fontWeight: 700, color: isOn ? SIGNAL_TEXT : CHROME }}>
                       {money(s.price)}
                     </div>
                   </div>
@@ -439,20 +439,20 @@ export default function CheckInPage() {
       {(searchStatus === "found" || searchStatus === "not_found") && (
         <div style={{
           position: "fixed", bottom: 0, left: 0, right: 0, background: STEEL,
-          borderTop: "1px solid rgba(143,166,184,0.2)", padding: 16,
+          borderTop: "1px solid rgba(120,112,90,0.2)", padding: 16,
           display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16,
         }}>
           <div>
             <div style={{ fontSize: 10, color: CHROME, textTransform: "uppercase", letterSpacing: "0.08em" }}>Total</div>
-            <div style={{ fontSize: 20, fontWeight: 800, color: PAPER }}>{money(total)}</div>
+            <div style={{ fontSize: 20, fontWeight: 700, color: PAPER }}>{money(total)}</div>
           </div>
           <button
             onClick={handleCheckIn}
             disabled={!canSubmit}
             style={{
-              flex: 1, maxWidth: 260, background: canSubmit ? SIGNAL : "rgba(143,166,184,0.2)",
-              color: canSubmit ? INK : CHROME, border: "none", borderRadius: 12, padding: "16px 0",
-              fontSize: 15, fontWeight: 800, cursor: canSubmit ? "pointer" : "default",
+              flex: 1, maxWidth: 260, background: canSubmit ? SIGNAL : "rgba(120,112,90,0.2)",
+              color: canSubmit ? ON_SIGNAL : CHROME, border: "none", borderRadius: 12, padding: "16px 0",
+              fontSize: 15, fontWeight: 700, cursor: canSubmit ? "pointer" : "default",
             }}
           >
             {submitting ? "Checking in..." : "Check In →"}
