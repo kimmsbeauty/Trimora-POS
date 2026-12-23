@@ -93,6 +93,8 @@ var AUTO_CSS = [
   ".auto-ui :focus-visible { outline: 2px solid " + SIGNAL + "; outline-offset: 2px; }",
   ".auto-cols { display: grid; grid-template-columns: minmax(0, 1fr); column-gap: 12px; align-items: start; }",
   "@media (min-width: 1100px) { .auto-cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .auto-cols > .auto-wide { grid-column: 1 / -1; } }",
+  ".auto-board { display: grid; grid-template-columns: minmax(0, 1fr); column-gap: 14px; align-items: start; }",
+  "@media (min-width: 1200px) { .auto-board { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.25fr); } }",
 ].join("\n");
 
 function AutoStaffRoute() {
