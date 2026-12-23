@@ -180,10 +180,10 @@ export default function ServicesPage({ isAdmin }) {
     load();
   }
 
-  var panelStyle = { background: STEEL, borderRadius: 16, padding: 16, border: "1px solid rgba(120,112,90,0.15)" };
+  var panelStyle = { background: STEEL, borderRadius: 16, padding: 16, border: "1px solid rgba(91,104,117,0.15)" };
   var inputStyle = {
     width: "100%", boxSizing: "border-box", background: "rgba(27,30,36,0.04)", color: PAPER,
-    border: "1px solid rgba(120,112,90,0.3)", borderRadius: 8, padding: "9px 12px", fontSize: 13,
+    border: "1px solid rgba(91,104,117,0.3)", borderRadius: 8, padding: "9px 12px", fontSize: 13,
   };
   var btnStyle = {
     background: SIGNAL, color: ON_SIGNAL, border: "none", borderRadius: 8,
@@ -195,7 +195,7 @@ export default function ServicesPage({ isAdmin }) {
   return (
     <div style={{ minHeight: "60vh", background: "transparent", fontFamily: FONT_BODY, padding: 20 }}>
       <div style={{ maxWidth: 960, margin: "0 auto" }}>
-        <h1 style={{ fontFamily: FONT_HEADING, fontSize: 26, fontWeight: 600, color: PAPER, margin: "0 0 16px" }}>Services</h1>
+        <h1 style={{ fontFamily: FONT_HEADING, fontSize: 26, fontWeight: 400, color: PAPER, margin: "0 0 16px" }}>Services</h1>
         <div style={Object.assign({}, panelStyle, { marginBottom: 16 })}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
             <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase", color: CHROME }}>
@@ -250,7 +250,7 @@ export default function ServicesPage({ isAdmin }) {
               var isEditing = editing && editing.id === svc.id;
               return (
                 <div key={svc.id} style={{
-                  padding: "10px 14px", borderRadius: 10, border: "1.5px solid rgba(120,112,90,0.2)",
+                  padding: "10px 14px", borderRadius: 10, border: "1.5px solid rgba(91,104,117,0.2)",
                   background: svc.active ? "rgba(27,30,36,0.02)" : "rgba(255,107,74,0.04)",
                 }}>
                   {isEditing ? (
@@ -278,7 +278,7 @@ export default function ServicesPage({ isAdmin }) {
                       <div style={{ display: "flex", gap: 8 }}>
                         <button onClick={saveEdit} disabled={busy} style={btnStyle}>Save</button>
                         <button onClick={function () { setEditing(null); }} style={Object.assign({}, btnStyle, {
-                          background: "transparent", color: CHROME, border: "1px solid rgba(120,112,90,0.3)",
+                          background: "transparent", color: CHROME, border: "1px solid rgba(91,104,117,0.3)",
                         })}>Cancel</button>
                       </div>
                     </div>
@@ -311,7 +311,7 @@ export default function ServicesPage({ isAdmin }) {
                   {managingStockFor === svc.id && (function () {
                     var mappings = requiredStockFor(svc.id);
                     return (
-                      <div style={{ marginTop: 12, paddingTop: 12, borderTop: "1px solid rgba(120,112,90,0.15)" }}>
+                      <div style={{ marginTop: 12, paddingTop: 12, borderTop: "1px solid rgba(91,104,117,0.15)" }}>
                         <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.06em", textTransform: "uppercase", color: CHROME, marginBottom: 8 }}>
                           Stock used per job
                         </div>
@@ -399,7 +399,7 @@ export default function ServicesPage({ isAdmin }) {
                 return (
                   <div key={bay.id} style={{
                     display: "flex", justifyContent: "space-between", alignItems: "center",
-                    padding: "10px 14px", borderRadius: 10, border: "1.5px solid rgba(120,112,90,0.2)",
+                    padding: "10px 14px", borderRadius: 10, border: "1.5px solid rgba(91,104,117,0.2)",
                     background: bay.active ? "rgba(27,30,36,0.02)" : "rgba(255,107,74,0.04)",
                   }}>
                     <div>

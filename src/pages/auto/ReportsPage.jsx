@@ -578,7 +578,7 @@ export default function ReportsPage({ isAdmin }) {
     return <div className={props.className} style={Object.assign({ background: STEEL, borderRadius: 16, padding: 16, marginBottom: 12, border: "1px solid " + CHROME + "22" }, props.style || {})}>{props.children}</div>;
   }
   function CardTitle(props) {
-    return <h2 style={{ fontFamily: FONT_HEADING, fontWeight: 600, fontSize: 17, color: PAPER, margin: "0 0 12px" }}>{props.children}</h2>;
+    return <h2 style={{ fontFamily: FONT_HEADING, fontWeight: 400, fontSize: 17, color: PAPER, margin: "0 0 12px" }}>{props.children}</h2>;
   }
 
   if (loading) {
@@ -587,7 +587,7 @@ export default function ReportsPage({ isAdmin }) {
 
   return (
     <div style={{ minHeight: "60vh", background: "transparent", padding: 16, paddingBottom: 40, fontFamily: FONT_BODY }}>
-      <h1 style={{ fontFamily: FONT_HEADING, fontSize: 26, fontWeight: 600, color: PAPER, margin: "0 0 16px" }}>Reports</h1>
+      <h1 style={{ fontFamily: FONT_HEADING, fontSize: 26, fontWeight: 400, color: PAPER, margin: "0 0 16px" }}>Reports</h1>
       <AutoInsightSummary />
       <AutoAskTrimora />
       <div style={{ display: "flex", gap: 8, marginBottom: 16, flexWrap: "wrap" }}>
@@ -939,7 +939,7 @@ export default function ReportsPage({ isAdmin }) {
               <div style={{ display: "flex", gap: 10 }}>
                 <input value={invoicePhone} onChange={function (e) { setInvoicePhone(e.target.value); }}
                   placeholder="Customer's phone number"
-                  style={{ flex: 1, background: "rgba(27,30,36,0.04)", color: PAPER, border: "1px solid rgba(120,112,90,0.3)", borderRadius: 8, padding: "10px", fontSize: 13 }} />
+                  style={{ flex: 1, background: "rgba(27,30,36,0.04)", color: PAPER, border: "1px solid rgba(91,104,117,0.3)", borderRadius: 8, padding: "10px", fontSize: 13 }} />
                 <button onClick={invoiceSearchCustomer} style={{
                   padding: "0 18px", borderRadius: 8, border: "1px solid " + SIGNAL, background: "transparent",
                   color: SIGNAL_TEXT, fontWeight: 700, fontSize: 13, cursor: "pointer",
@@ -983,12 +983,12 @@ export default function ReportsPage({ isAdmin }) {
                   <div style={{ fontSize: 11, color: CHROME, marginBottom: 4 }}>Notes / payment terms (optional)</div>
                   <input value={invoiceNotes} onChange={function (e) { setInvoiceNotes(e.target.value); }}
                     placeholder="e.g. Net 30, pay via bank transfer to..."
-                    style={{ width: "100%", boxSizing: "border-box", background: "rgba(27,30,36,0.04)", color: PAPER, border: "1px solid rgba(120,112,90,0.3)", borderRadius: 8, padding: "10px", fontSize: 13 }} />
+                    style={{ width: "100%", boxSizing: "border-box", background: "rgba(27,30,36,0.04)", color: PAPER, border: "1px solid rgba(91,104,117,0.3)", borderRadius: 8, padding: "10px", fontSize: 13 }} />
                 </div>
                 <div style={{ marginBottom: 16 }}>
                   <div style={{ fontSize: 11, color: CHROME, marginBottom: 4 }}>Due date (optional)</div>
                   <input type="date" value={invoiceDueDate} onChange={function (e) { setInvoiceDueDate(e.target.value); }}
-                    style={{ width: "100%", boxSizing: "border-box", background: "rgba(27,30,36,0.04)", color: PAPER, border: "1px solid rgba(120,112,90,0.3)", borderRadius: 8, padding: "10px", fontSize: 13 }} />
+                    style={{ width: "100%", boxSizing: "border-box", background: "rgba(27,30,36,0.04)", color: PAPER, border: "1px solid rgba(91,104,117,0.3)", borderRadius: 8, padding: "10px", fontSize: 13 }} />
                 </div>
               </>
             )}
@@ -1031,7 +1031,7 @@ export default function ReportsPage({ isAdmin }) {
                 <input type="number" value={refundAmount} max={refundable}
                   onChange={function (e) { setRefundAmount(e.target.value); }}
                   placeholder={String(refundable)}
-                  style={{ width: "100%", boxSizing: "border-box", background: "rgba(27,30,36,0.04)", color: PAPER, border: "1px solid rgba(120,112,90,0.3)", borderRadius: 8, padding: "10px", fontSize: 13 }} />
+                  style={{ width: "100%", boxSizing: "border-box", background: "rgba(27,30,36,0.04)", color: PAPER, border: "1px solid rgba(91,104,117,0.3)", borderRadius: 8, padding: "10px", fontSize: 13 }} />
                 <span onClick={function () { setRefundAmount(String(refundable)); }}
                   style={{ fontSize: 11, color: SIGNAL_TEXT, fontWeight: 700, cursor: "pointer", textDecoration: "underline" }}>
                   Full refund (KSh {refundable.toLocaleString()})
@@ -1040,7 +1040,7 @@ export default function ReportsPage({ isAdmin }) {
               <div style={{ marginBottom: 8 }}>
                 <div style={{ fontSize: 11, color: CHROME, marginBottom: 4 }}>Reason (optional)</div>
                 <input value={refundReason} onChange={function (e) { setRefundReason(e.target.value); }}
-                  style={{ width: "100%", boxSizing: "border-box", background: "rgba(27,30,36,0.04)", color: PAPER, border: "1px solid rgba(120,112,90,0.3)", borderRadius: 8, padding: "10px", fontSize: 13 }} />
+                  style={{ width: "100%", boxSizing: "border-box", background: "rgba(27,30,36,0.04)", color: PAPER, border: "1px solid rgba(91,104,117,0.3)", borderRadius: 8, padding: "10px", fontSize: 13 }} />
               </div>
               <div style={{ fontSize: 10, color: CHROME, marginBottom: 16 }}>
                 Money goes back the way it was paid (hand back cash / note the M-Pesa reversal yourself --

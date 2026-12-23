@@ -37,7 +37,6 @@
 // Polling is a legitimate, zero-new-infrastructure interim that keeps
 // this screen honest about what it actually does.
 
-import { Badge } from "../pet/ui";
 import { useState, useEffect, useCallback } from "react";
 import { db, dbRpcAuth } from "../../lib/db";
 import { useSalon } from "../../lib/SalonContext";
@@ -47,7 +46,7 @@ import AutoFeedbackModal from "../../components/AutoFeedbackModal";
 import VehiclePhotoUpload from "../../components/VehiclePhotoUpload";
 import CarDamageDiagram from "../../components/CarDamageDiagram";
 import { computeStockAfterDeduction } from "../../lib/saleLogic";
-import { INK, STEEL, CHROME, SIGNAL, ALERT, PAPER, ON_SIGNAL, SIGNAL_TEXT, FONT_BODY, FONT_HEADING } from "./theme";
+import { INK, STEEL, CHROME, SIGNAL, ALERT, PAPER, ON_SIGNAL, SIGNAL_TEXT, FONT_BODY, FONT_HEADING, MIST } from "./theme";
 
 var ACTIVE_STATUSES = "waiting,in_bay,ready_for_collection";
 var NEXT_STATUS = { in_bay: "ready_for_collection", ready_for_collection: "completed" };
@@ -830,10 +829,10 @@ export default function BoardPage() {
 
   var panelStyle = {
     background: STEEL, borderRadius: 16, padding: 16,
-    border: "1px solid rgba(120,112,90,0.15)",
+    border: "1px solid rgba(91,104,117,0.15)",
   };
   var sectionLabel = {
-    fontFamily: FONT_HEADING, fontSize: 17, fontWeight: 600,
+    fontFamily: FONT_HEADING, fontSize: 17, fontWeight: 400,
     color: PAPER, marginBottom: 12, display: "flex", justifyContent: "space-between", alignItems: "center",
   };
 
@@ -846,7 +845,7 @@ export default function BoardPage() {
       padding: 20 }}>
       <div style={{ maxWidth: 960, margin: "0 auto" }}>
 
-        <h1 style={{ fontFamily: FONT_HEADING, fontSize: 26, fontWeight: 600, color: PAPER, margin: "0 0 16px" }}>Queue &amp; Bays</h1>
+        <h1 style={{ fontFamily: FONT_HEADING, fontSize: 26, fontWeight: 400, color: PAPER, margin: "0 0 16px" }}>Queue &amp; Bays</h1>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(140px, 1fr))", gap: 10, marginBottom: 16 }}>
           {[
             { label: "Free bays", value: bays.filter(function (b) { return b.active && !b.current_job_id; }).length + " / " + bays.length },
@@ -883,7 +882,7 @@ export default function BoardPage() {
                   onClick={function () { if (clickable) assignBay(bay.id); }}
                   style={{
                     borderRadius: 10, padding: 12, minHeight: 74,
-                    border: "1px solid " + (clickable ? SIGNAL : "rgba(120,112,90,0.2)"),
+                    border: "1px solid " + (clickable ? SIGNAL : "rgba(91,104,117,0.2)"),
                     background: isFree ? "rgba(27,30,36,0.02)" : "rgba(255,107,74,0.06)",
                     cursor: clickable ? "pointer" : "default",
                   }}>
@@ -922,8 +921,8 @@ export default function BoardPage() {
                   style={{
                     display: "flex", justifyContent: "space-between", alignItems: "center",
                     padding: "12px 14px", borderRadius: 10, cursor: "pointer",
-                    border: "1px solid " + (isSelected ? SIGNAL : (isHigh ? ALERT + "88" : "rgba(120,112,90,0.2)")),
-                    background: isSelected ? "rgba(225,172,65,0.1)" : "rgba(27,30,36,0.02)",
+                    border: "1px solid " + (isSelected ? SIGNAL : (isHigh ? ALERT + "88" : "rgba(91,104,117,0.2)")),
+                    background: isSelected ? "rgba(0,130,151,0.1)" : "rgba(27,30,36,0.02)",
                   }}>
                   <div>
                     <div style={{ fontSize: 14, fontWeight: 700, color: PAPER }}>
@@ -960,7 +959,7 @@ export default function BoardPage() {
                   </div>
                 </div>
                 {expandedPhotosJobId === job.id && (
-                  <div onClick={function (e) { e.stopPropagation(); }} style={{ marginTop: -4, marginBottom: 4, padding: "10px 14px", borderRadius: 10, background: "rgba(27,30,36,0.02)", border: "1.5px solid rgba(120,112,90,0.2)" }}>
+                  <div onClick={function (e) { e.stopPropagation(); }} style={{ marginTop: -4, marginBottom: 4, padding: "10px 14px", borderRadius: 10, background: "rgba(27,30,36,0.02)", border: "1.5px solid rgba(91,104,117,0.2)" }}>
                     <VehiclePhotoUpload vehicleId={job.vehicle_id} />
                   </div>
                 )}
@@ -986,8 +985,8 @@ export default function BoardPage() {
                     style={{
                       display: "flex", justifyContent: "space-between", alignItems: "center",
                       padding: "10px 14px", borderRadius: 10, cursor: "pointer",
-                      border: "1px solid " + (isSelected ? SIGNAL : "rgba(120,112,90,0.2)"),
-                      background: isSelected ? "rgba(225,172,65,0.1)" : "rgba(27,30,36,0.02)",
+                      border: "1px solid " + (isSelected ? SIGNAL : "rgba(91,104,117,0.2)"),
+                      background: isSelected ? "rgba(0,130,151,0.1)" : "rgba(27,30,36,0.02)",
                     }}>
                     <div style={{ fontSize: 13, fontWeight: 700, color: PAPER }}>{s.name}</div>
                     <div style={{ fontSize: 11, color: CHROME }}>{s.role}</div>
@@ -1037,13 +1036,13 @@ export default function BoardPage() {
               return (
                 <div key={job.id} style={{
                   padding: "12px 14px", borderRadius: 10,
-                  border: "1.5px solid rgba(120,112,90,0.2)", background: "rgba(27,30,36,0.02)",
+                  border: "1.5px solid rgba(91,104,117,0.2)", background: "rgba(27,30,36,0.02)",
                 }}>
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: isReadyForCollection ? 12 : 0 }}>
                     <div>
                       <div style={{ fontSize: 14, fontWeight: 700, color: PAPER }}>{vehicleLabel(job)}</div>
                       <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 8, marginTop: 4, fontSize: 12, color: CHROME }}>
-                        <Badge tone={isReadyForCollection ? "violet" : "gold"}>{STATUS_LABEL[job.status]}</Badge>
+                        <span style={{ borderRadius: 999, padding: "2px 10px", fontSize: 11, fontWeight: 700, background: isReadyForCollection ? SIGNAL : MIST, color: isReadyForCollection ? ON_SIGNAL : PAPER }}>{STATUS_LABEL[job.status]}</span>
                         {assignedStaff ? assignedStaff.name : ""}
                       </div>
                     </div>
@@ -1109,7 +1108,7 @@ export default function BoardPage() {
                                 onChange={function (e) { setLineEdit(line.id, { staffId: e.target.value || null }); }}
                                 style={{
                                   flex: 1, minWidth: 100, background: "rgba(27,30,36,0.04)", color: PAPER,
-                                  border: "1px solid rgba(120,112,90,0.3)", borderRadius: 6, padding: "6px 6px", fontSize: 11,
+                                  border: "1px solid rgba(91,104,117,0.3)", borderRadius: 6, padding: "6px 6px", fontSize: 11,
                                 }}>
                                 <option value="">Unassigned</option>
                                 {staff.map(function (s) { return <option key={s.id} value={s.id}>{s.name}</option>; })}
@@ -1125,7 +1124,7 @@ export default function BoardPage() {
                                 }}
                                 style={{
                                   width: 40, background: "rgba(27,30,36,0.04)", color: PAPER,
-                                  border: "1px solid rgba(120,112,90,0.3)", borderRadius: 6,
+                                  border: "1px solid rgba(91,104,117,0.3)", borderRadius: 6,
                                   padding: "6px 4px", fontSize: 11, textAlign: "right",
                                 }} />
                               <span style={{ fontSize: 10, color: CHROME }}>% =</span>
@@ -1133,7 +1132,7 @@ export default function BoardPage() {
                                 onChange={function (e) { setLineEdit(line.id, { amount: e.target.value }); }}
                                 style={{
                                   width: 56, background: "rgba(27,30,36,0.04)", color: PAPER,
-                                  border: "1px solid rgba(120,112,90,0.3)", borderRadius: 6,
+                                  border: "1px solid rgba(91,104,117,0.3)", borderRadius: 6,
                                   padding: "6px 6px", fontSize: 11,
                                 }} />
                             </div>
@@ -1148,7 +1147,7 @@ export default function BoardPage() {
                             onChange={function (e) { setDiscount({ discountType: e.target.value || null, discountSource: undefined }); }}
                             style={{
                               background: "rgba(27,30,36,0.04)", color: PAPER,
-                              border: "1px solid rgba(120,112,90,0.3)", borderRadius: 6, padding: "6px 6px", fontSize: 11,
+                              border: "1px solid rgba(91,104,117,0.3)", borderRadius: 6, padding: "6px 6px", fontSize: 11,
                             }}>
                             <option value="">None</option>
                             <option value="pct">%</option>
@@ -1160,7 +1159,7 @@ export default function BoardPage() {
                               placeholder="0"
                               style={{
                                 width: 64, background: "rgba(27,30,36,0.04)", color: PAPER,
-                                border: "1px solid rgba(120,112,90,0.3)", borderRadius: 6, padding: "6px 8px", fontSize: 11,
+                                border: "1px solid rgba(91,104,117,0.3)", borderRadius: 6, padding: "6px 8px", fontSize: 11,
                               }} />
                           )}
                           {pricing && pricing.discountAmount > 0 && (
@@ -1222,7 +1221,7 @@ export default function BoardPage() {
                               placeholder="Coupon code"
                               style={{
                                 flex: 1, background: "rgba(27,30,36,0.04)", color: PAPER,
-                                border: "1px solid rgba(120,112,90,0.3)", borderRadius: 6, padding: "6px 8px", fontSize: 11, textTransform: "uppercase",
+                                border: "1px solid rgba(91,104,117,0.3)", borderRadius: 6, padding: "6px 8px", fontSize: 11, textTransform: "uppercase",
                               }} />
                             <button onClick={function () { applyCoupon(job); }}
                               disabled={couponApplyingJobId === job.id || !(couponInputByJobId[job.id] || "").trim()}
@@ -1274,7 +1273,7 @@ export default function BoardPage() {
                           placeholder="General notes (optional)"
                           style={{
                             width: "100%", boxSizing: "border-box", background: "rgba(27,30,36,0.04)", color: PAPER,
-                            border: "1px solid rgba(120,112,90,0.3)", borderRadius: 8, padding: "8px 10px", fontSize: 12, marginTop: 10,
+                            border: "1px solid rgba(91,104,117,0.3)", borderRadius: 8, padding: "8px 10px", fontSize: 12, marginTop: 10,
                           }} />
                       </div>
                     );
@@ -1314,7 +1313,7 @@ export default function BoardPage() {
                 var remaining = payable - walletAmount;
                 if (balance <= 0) return null;
                 return (
-                  <div style={{ marginBottom: 16, padding: 12, borderRadius: 10, border: "1px solid " + SIGNAL + "55", background: "rgba(225,172,65,0.06)" }}>
+                  <div style={{ marginBottom: 16, padding: 12, borderRadius: 10, border: "1px solid " + SIGNAL + "55", background: "rgba(0,130,151,0.06)" }}>
                     <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 8 }}>
                       <span style={{ fontSize: 12, color: CHROME }}>Wallet balance</span>
                       <span style={{ fontSize: 12, fontWeight: 700, color: SIGNAL_TEXT }}>KSh {balance.toLocaleString()}</span>
@@ -1366,21 +1365,21 @@ export default function BoardPage() {
                     </div>
                     <div style={{ display: "flex", gap: 8, marginBottom: 8, alignItems: "center" }}>
                       <select value={splitMethodA} onChange={function (e) { setSplitMethodA(e.target.value); }}
-                        style={{ flex: 1, background: "rgba(27,30,36,0.04)", color: PAPER, border: "1px solid rgba(120,112,90,0.3)", borderRadius: 6, padding: "8px", fontSize: 13 }}>
+                        style={{ flex: 1, background: "rgba(27,30,36,0.04)", color: PAPER, border: "1px solid rgba(91,104,117,0.3)", borderRadius: 6, padding: "8px", fontSize: 13 }}>
                         {methods.map(function (m) { return <option key={m} value={m}>{m}</option>; })}
                       </select>
                       <input type="number" value={splitAmountA} onChange={function (e) { setSplitAmountA(e.target.value); }}
                         placeholder="0"
-                        style={{ width: 90, background: "rgba(27,30,36,0.04)", color: PAPER, border: "1px solid rgba(120,112,90,0.3)", borderRadius: 6, padding: "8px", fontSize: 13 }} />
+                        style={{ width: 90, background: "rgba(27,30,36,0.04)", color: PAPER, border: "1px solid rgba(91,104,117,0.3)", borderRadius: 6, padding: "8px", fontSize: 13 }} />
                     </div>
                     <div style={{ display: "flex", gap: 8, marginBottom: 8, alignItems: "center" }}>
                       <select value={splitMethodB} onChange={function (e) { setSplitMethodB(e.target.value); }}
-                        style={{ flex: 1, background: "rgba(27,30,36,0.04)", color: PAPER, border: "1px solid rgba(120,112,90,0.3)", borderRadius: 6, padding: "8px", fontSize: 13 }}>
+                        style={{ flex: 1, background: "rgba(27,30,36,0.04)", color: PAPER, border: "1px solid rgba(91,104,117,0.3)", borderRadius: 6, padding: "8px", fontSize: 13 }}>
                         {methods.map(function (m) { return <option key={m} value={m}>{m}</option>; })}
                       </select>
                       <input type="number" value={splitAmountB} onChange={function (e) { setSplitAmountB(e.target.value); }}
                         placeholder="0"
-                        style={{ width: 90, background: "rgba(27,30,36,0.04)", color: PAPER, border: "1px solid rgba(120,112,90,0.3)", borderRadius: 6, padding: "8px", fontSize: 13 }} />
+                        style={{ width: 90, background: "rgba(27,30,36,0.04)", color: PAPER, border: "1px solid rgba(91,104,117,0.3)", borderRadius: 6, padding: "8px", fontSize: 13 }} />
                     </div>
                     {sameMethod && (
                       <div style={{ fontSize: 11, color: ALERT, marginBottom: 8 }}>Pick two different methods.</div>

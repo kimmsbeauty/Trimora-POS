@@ -126,7 +126,7 @@ export default function CarDamageDiagram(props) {
             placeholder="Note (optional)"
             style={{
               width: "100%", boxSizing: "border-box", background: "rgba(27,30,36,0.05)", color: PAPER,
-              border: "1px solid rgba(120,112,90,0.3)", borderRadius: 6, padding: "6px 8px", fontSize: 11, marginBottom: 8,
+              border: "1px solid rgba(91,104,117,0.3)", borderRadius: 6, padding: "6px 8px", fontSize: 11, marginBottom: 8,
             }} />
           <span onClick={removeSelected} style={{ fontSize: 10, color: ALERT, textDecoration: "underline", cursor: "pointer" }}>
             Remove marker
