@@ -85,6 +85,8 @@ var AUTO_CSS = [
   ".auto-ui button { transition: filter .15s, background-color .15s; }",
   ".auto-ui button:not(:disabled):hover { filter: brightness(0.96); }",
   ".auto-ui :focus-visible { outline: 2px solid " + SIGNAL + "; outline-offset: 2px; }",
+  ".auto-cols { display: grid; grid-template-columns: minmax(0, 1fr); column-gap: 12px; align-items: start; }",
+  "@media (min-width: 1100px) { .auto-cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .auto-cols > .auto-wide { grid-column: 1 / -1; } }",
 ].join("\n");
 
 function AutoStaffRoute() {

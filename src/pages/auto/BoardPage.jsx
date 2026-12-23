@@ -37,6 +37,7 @@
 // Polling is a legitimate, zero-new-infrastructure interim that keeps
 // this screen honest about what it actually does.
 
+import { Badge } from "../pet/ui";
 import { useState, useEffect, useCallback } from "react";
 import { db, dbRpcAuth } from "../../lib/db";
 import { useSalon } from "../../lib/SalonContext";
@@ -832,8 +833,8 @@ export default function BoardPage() {
     border: "1px solid rgba(120,112,90,0.15)",
   };
   var sectionLabel = {
-    fontSize: 11, fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase",
-    color: CHROME, marginBottom: 12, display: "flex", justifyContent: "space-between", alignItems: "center",
+    fontFamily: FONT_HEADING, fontSize: 17, fontWeight: 600,
+    color: PAPER, marginBottom: 12, display: "flex", justifyContent: "space-between", alignItems: "center",
   };
 
   if (loading) {
@@ -846,6 +847,22 @@ export default function BoardPage() {
       <div style={{ maxWidth: 960, margin: "0 auto" }}>
 
         <h1 style={{ fontFamily: FONT_HEADING, fontSize: 26, fontWeight: 600, color: PAPER, margin: "0 0 16px" }}>Queue &amp; Bays</h1>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(140px, 1fr))", gap: 10, marginBottom: 16 }}>
+          {[
+            { label: "Free bays", value: bays.filter(function (b) { return b.active && !b.current_job_id; }).length + " / " + bays.length },
+            { label: "Waiting", value: waitingJobs.length },
+            { label: "In progress", value: activeJobs.filter(function (j) { return j.status !== "ready_for_collection"; }).length },
+            { label: "Ready for collection", value: activeJobs.filter(function (j) { return j.status === "ready_for_collection"; }).length },
+          ].map(function (m) {
+            return (
+              <div key={m.label} style={panelStyle}>
+                <div style={{ fontSize: 11, color: CHROME, fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.4 }}>{m.label}</div>
+                <div style={{ fontSize: 22, fontWeight: 700, color: PAPER, marginTop: 2 }}>{m.value}</div>
+              </div>
+            );
+          })}
+        </div>
+
         {/* Bays */}
         <div style={Object.assign({}, panelStyle, { marginBottom: 16 })}>
           <div style={sectionLabel}>
@@ -1025,8 +1042,9 @@ export default function BoardPage() {
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: isReadyForCollection ? 12 : 0 }}>
                     <div>
                       <div style={{ fontSize: 14, fontWeight: 700, color: PAPER }}>{vehicleLabel(job)}</div>
-                      <div style={{ fontSize: 11, color: CHROME }}>
-                        {STATUS_LABEL[job.status]}{assignedStaff ? " · " + assignedStaff.name : ""}
+                      <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 8, marginTop: 4, fontSize: 12, color: CHROME }}>
+                        <Badge tone={isReadyForCollection ? "violet" : "gold"}>{STATUS_LABEL[job.status]}</Badge>
+                        {assignedStaff ? assignedStaff.name : ""}
                       </div>
                     </div>
                     <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
