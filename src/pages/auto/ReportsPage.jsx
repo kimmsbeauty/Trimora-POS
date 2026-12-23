@@ -575,10 +575,10 @@ export default function ReportsPage({ isAdmin }) {
   }
 
   function Card(props) {
-    return <div style={Object.assign({ background: STEEL, borderRadius: 16, padding: 16, marginBottom: 12, border: "1px solid " + CHROME + "33" }, props.style || {})}>{props.children}</div>;
+    return <div className={props.className} style={Object.assign({ background: STEEL, borderRadius: 16, padding: 16, marginBottom: 12, border: "1px solid " + CHROME + "22" }, props.style || {})}>{props.children}</div>;
   }
   function CardTitle(props) {
-    return <div style={{ fontWeight: 700, fontSize: 14, color: PAPER, marginBottom: 12 }}>{props.children}</div>;
+    return <h2 style={{ fontFamily: FONT_HEADING, fontWeight: 600, fontSize: 17, color: PAPER, margin: "0 0 12px" }}>{props.children}</h2>;
   }
 
   if (loading) {
@@ -644,9 +644,10 @@ export default function ReportsPage({ isAdmin }) {
         </div>
       )}
 
-      <Card>
+      <div className="auto-cols">
+      <Card className="auto-wide">
         <CardTitle>Summary — {rangeLabel}</CardTitle>
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 8 }}>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(140px, 1fr))", gap: 10 }}>
           {[
             { label: "Revenue", value: money(totalRevenue) },
             { label: "Jobs", value: jobCount },
@@ -655,9 +656,9 @@ export default function ReportsPage({ isAdmin }) {
             { label: "Active Staff", value: activeStaffCount },
           ].map(function (m, i) {
             return (
-              <div key={i} style={{ background: INK, borderRadius: 8, padding: "10px 8px", textAlign: "center", border: "1px solid " + CHROME + "22" }}>
-                <div style={{ fontSize: 10, color: CHROME, fontWeight: 700, textTransform: "uppercase" }}>{m.label}</div>
-                <div style={{ fontSize: 15, fontWeight: 700, color: SIGNAL_TEXT, marginTop: 2 }}>{m.value}</div>
+              <div key={i} style={{ background: STEEL, borderRadius: 16, padding: "12px 16px", border: "1px solid " + CHROME + "33" }}>
+                <div style={{ fontSize: 11, color: CHROME, fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.4 }}>{m.label}</div>
+                <div style={{ fontSize: 22, fontWeight: 700, color: PAPER, marginTop: 2 }}>{m.value}</div>
               </div>
             );
           })}
@@ -679,7 +680,7 @@ export default function ReportsPage({ isAdmin }) {
         )}
       </Card>
 
-      <Card>
+      <Card className="auto-wide">
         <CardTitle>Jobs — {rangeLabel}</CardTitle>
         {jobsInRange.length === 0 && (
           <div style={{ fontSize: 13, color: CHROME }}>No completed jobs in this period.</div>
@@ -729,16 +730,16 @@ export default function ReportsPage({ isAdmin }) {
 
       <Card>
         <CardTitle>Right Now</CardTitle>
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 8 }}>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(140px, 1fr))", gap: 10 }}>
           {[
             { label: "Occupied Now", value: occupiedBaysNow + " / " + totalBaysCount },
             { label: "Active Bays", value: activeBaysCount + " / " + totalBaysCount },
             { label: "Queue Length", value: queueCount },
           ].map(function (m, i) {
             return (
-              <div key={i} style={{ background: INK, borderRadius: 8, padding: "10px 8px", textAlign: "center", border: "1px solid " + CHROME + "22" }}>
-                <div style={{ fontSize: 10, color: CHROME, fontWeight: 700, textTransform: "uppercase" }}>{m.label}</div>
-                <div style={{ fontSize: 15, fontWeight: 700, color: SIGNAL_TEXT, marginTop: 2 }}>{m.value}</div>
+              <div key={i} style={{ background: STEEL, borderRadius: 16, padding: "12px 16px", border: "1px solid " + CHROME + "33" }}>
+                <div style={{ fontSize: 11, color: CHROME, fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.4 }}>{m.label}</div>
+                <div style={{ fontSize: 22, fontWeight: 700, color: PAPER, marginTop: 2 }}>{m.value}</div>
               </div>
             );
           })}
@@ -926,6 +927,7 @@ export default function ReportsPage({ isAdmin }) {
           </div>
         )}
       </Card>
+      </div>
 
       {showInvoiceModal && (
         <div style={{ position: "fixed", inset: 0, background: "rgba(27,30,36,0.6)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 100, padding: 20 }}>
