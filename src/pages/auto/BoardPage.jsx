@@ -50,6 +50,7 @@ import { INK, STEEL, CHROME, SIGNAL, ALERT, PAPER, ON_SIGNAL, SIGNAL_TEXT, FONT_
 
 var ACTIVE_STATUSES = "waiting,in_bay,ready_for_collection";
 var NEXT_STATUS = { in_bay: "ready_for_collection", ready_for_collection: "completed" };
+var LONG_WASH_MINUTES = 45; // display only: highlights a bay, changes nothing else
 var STATUS_LABEL = {
   waiting: "Waiting", in_bay: "In bay",
   ready_for_collection: "Ready for collection", completed: "Completed", cancelled: "Cancelled",
@@ -843,7 +844,7 @@ export default function BoardPage() {
   return (
     <div style={{ minHeight: "60vh", background: "transparent", fontFamily: FONT_BODY,
       padding: 20 }}>
-      <div style={{ maxWidth: 960, margin: "0 auto" }}>
+      <div style={{ maxWidth: 1280, margin: "0 auto" }}>
 
         <h1 style={{ fontFamily: FONT_HEADING, fontSize: 26, fontWeight: 400, color: PAPER, margin: "0 0 16px" }}>Queue &amp; Bays</h1>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(140px, 1fr))", gap: 10, marginBottom: 16 }}>
@@ -872,32 +873,38 @@ export default function BoardPage() {
           {bays.length === 0 && (
             <div style={{ fontSize: 13, color: CHROME }}>No bays set up yet for this business.</div>
           )}
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(140px, 1fr))", gap: 10 }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(190px, 1fr))", gap: 12 }}>
             {bays.map(function (bay) {
               var occupiedJob = bay.current_job_id ? jobsById[bay.current_job_id] : null;
               var isFree = bay.active && !bay.current_job_id;
               var clickable = isFree && !!selectedJobId && !!selectedStaffId;
+              var washer = occupiedJob ? staffById[occupiedJob.assigned_staff_id] : null;
+              var mins = occupiedJob && occupiedJob.in_bay_at ? Math.max(0, Math.round((Date.now() - new Date(occupiedJob.in_bay_at).getTime()) / 60000)) : null;
+              var runningLong = mins !== null && occupiedJob.status === "in_bay" && mins > LONG_WASH_MINUTES;
               return (
                 <div key={bay.id}
                   onClick={function () { if (clickable) assignBay(bay.id); }}
                   style={{
-                    borderRadius: 10, padding: 12, minHeight: 74,
-                    border: "1px solid " + (clickable ? SIGNAL : "rgba(91,104,117,0.2)"),
-                    background: isFree ? "rgba(27,30,36,0.02)" : "rgba(255,107,74,0.06)",
+                    borderRadius: 16, padding: 16, minHeight: 112, display: "flex", flexDirection: "column", justifyContent: "space-between", gap: 8,
+                    border: (clickable ? "2px dashed " + SIGNAL : "1px solid " + (runningLong ? "#B45309" : CHROME + "33")),
+                    background: runningLong ? "#FEF3C7" : occupiedJob ? PAPER : clickable ? MIST : STEEL,
+                    color: occupiedJob && !runningLong ? "#F5FAFC" : PAPER,
                     cursor: clickable ? "pointer" : "default",
                   }}>
-                  <div style={{ fontSize: 12, fontWeight: 700, color: PAPER, marginBottom: 4 }}>{bay.label}</div>
-                  {occupiedJob ? (
-                    <div style={{ fontSize: 11, color: CHROME }}>{vehicleLabel(occupiedJob)}</div>
-                  ) : (
-                    <div style={{ fontSize: 11, color: SIGNAL_TEXT }}>Free</div>
-                  )}
+                  <div style={{ display: "flex", justifyContent: "space-between", gap: 8, fontSize: 12, fontWeight: 700 }}>
+                    <span>{bay.label}</span>
+                    {mins !== null && <span>{mins} min{runningLong ? " · long" : ""}</span>}
+                  </div>
+                  <div style={{ fontFamily: FONT_HEADING, fontSize: 20 }}>{occupiedJob ? vehicleLabel(occupiedJob) : bay.current_job_id ? "Occupied" : !bay.active ? "Closed" : clickable ? "Assign here" : "Free"}</div>
+                  <div style={{ fontSize: 12, opacity: 0.8 }}>{washer ? washer.name : occupiedJob ? STATUS_LABEL[occupiedJob.status] : bay.active ? "Ready for a car" : ""}</div>
                 </div>
               );
             })}
           </div>
         </div>
 
+        <div className="auto-board">
+        <div style={{ display: "flex", flexDirection: "column" }}>
         {/* Waiting queue */}
         <div style={Object.assign({}, panelStyle, { marginBottom: 16 })}>
           <div style={sectionLabel}>
@@ -919,7 +926,7 @@ export default function BoardPage() {
                     setSelectedStaffId(null);
                   }}
                   style={{
-                    display: "flex", justifyContent: "space-between", alignItems: "center",
+                    display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8,
                     padding: "12px 14px", borderRadius: 10, cursor: "pointer",
                     border: "1px solid " + (isSelected ? SIGNAL : (isHigh ? ALERT + "88" : "rgba(91,104,117,0.2)")),
                     background: isSelected ? "rgba(0,130,151,0.1)" : "rgba(27,30,36,0.02)",
@@ -971,7 +978,7 @@ export default function BoardPage() {
 
         {/* Staff picker -- required before a bay can be assigned */}
         {selectedJobId && (
-          <div style={Object.assign({}, panelStyle, { marginBottom: 16 })}>
+          <div style={Object.assign({}, panelStyle, { marginBottom: 16, order: -1, border: "2px solid " + SIGNAL })}>
             <div style={sectionLabel}><span>Assign to staff member</span></div>
             {staff.length === 0 && (
               <div style={{ fontSize: 13, color: CHROME }}>No active staff found for this business.</div>
@@ -997,14 +1004,21 @@ export default function BoardPage() {
           </div>
         )}
 
-        {/* In progress */}
-        <div style={panelStyle}>
-          <div style={sectionLabel}><span>In progress ({activeJobs.length})</span></div>
-          {activeJobs.length === 0 && (
-            <div style={{ fontSize: 13, color: CHROME }}>No vehicles in progress.</div>
+        </div>
+
+        {/* Washing and ready columns share one job card */}
+        {[
+          { key: "washing", title: "Washing", empty: "No cars being washed.", list: activeJobs.filter(function (j) { return j.status !== "ready_for_collection"; }) },
+          { key: "ready", title: "Ready and payment", empty: "Nothing waiting to be collected.", list: activeJobs.filter(function (j) { return j.status === "ready_for_collection"; }) },
+        ].map(function (col) {
+          return (
+        <section key={col.key} aria-label={col.title} style={Object.assign({}, panelStyle, { marginBottom: 16 })}>
+          <div style={sectionLabel}><span>{col.title} ({col.list.length})</span></div>
+          {col.list.length === 0 && (
+            <div style={{ fontSize: 13, color: CHROME }}>{col.empty}</div>
           )}
           <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-            {activeJobs.map(function (job) {
+            {col.list.map(function (job) {
               var assignedStaff = staffById[job.assigned_staff_id];
               var isReadyForCollection = job.status === "ready_for_collection";
               var lines = jobServicesByJobId[job.id] || [];
@@ -1282,6 +1296,9 @@ export default function BoardPage() {
               );
             })}
           </div>
+        </section>
+          );
+        })}
         </div>
       </div>
 
