@@ -262,7 +262,7 @@ export default function CheckInPage({ onOpenBoard }) {
   return (
     <div style={{ minHeight: "60vh", background: "transparent", fontFamily: FONT_BODY,
       paddingBottom: 100 }}>
-      <div style={{ padding: "4px 20px", maxWidth: 800, margin: "0 auto" }}>
+      <div className="auto-page" style={{ padding: "4px 20px", maxWidth: 1240, margin: "0 auto" }}>
         <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase",
           color: CHROME, marginBottom: 2 }}>
           {(salon && salon.name) || "Trimora Auto"}
@@ -270,10 +270,10 @@ export default function CheckInPage({ onOpenBoard }) {
         <div style={{ fontFamily: FONT_HEADING, fontSize: 26, fontWeight: 400, color: PAPER }}>Check In</div>
       </div>
 
-      <div style={{ padding: 20, maxWidth: 800, margin: "0 auto" }}>
+      <div className="auto-page" style={{ padding: 20, maxWidth: 1240, margin: "0 auto" }}>
 
         {/* Step 1: plate lookup -- the signature element */}
-        <div style={panelStyle}>
+        <div className="auto-card" style={panelStyle}>
           <span style={labelStyle}>Registration Number</span>
           <div style={{ display: "flex", gap: 10 }}>
             <div style={{
@@ -321,7 +321,7 @@ export default function CheckInPage({ onOpenBoard }) {
 
         {/* Step 2: vehicle/customer */}
         {searchStatus === "found" && vehicle && (
-          <div style={panelStyle}>
+          <div className="auto-card" style={panelStyle}>
             <span style={labelStyle}>Vehicle on file</span>
             <div style={{ fontSize: 16, fontWeight: 700, color: PAPER, marginBottom: 4 }}>
               {[vehicle.make, vehicle.model, vehicle.color].filter(Boolean).join(" · ") || "Vehicle"}
@@ -335,7 +335,7 @@ export default function CheckInPage({ onOpenBoard }) {
         )}
 
         {searchStatus === "not_found" && (
-          <div style={panelStyle}>
+          <div className="auto-card" style={panelStyle}>
             <span style={labelStyle}>New vehicle -- customer details</span>
             <input value={custName} onChange={function (e) { setCustName(e.target.value); }}
               placeholder="Customer name" style={Object.assign({}, inputStyle, { marginBottom: 10 })} />
@@ -363,7 +363,7 @@ export default function CheckInPage({ onOpenBoard }) {
         )}
 
         {searchStatus === "not_found" && (
-          <div style={panelStyle}>
+          <div className="auto-card" style={panelStyle}>
             <span style={labelStyle}>Referred by (optional)</span>
             <div style={{ display: "flex", gap: 10 }}>
               <input value={referrerPhone}
@@ -390,7 +390,7 @@ export default function CheckInPage({ onOpenBoard }) {
         )}
 
         {(searchStatus === "found" || searchStatus === "not_found") && (
-          <div style={panelStyle}>
+          <div className="auto-card" style={panelStyle}>
             <span style={labelStyle}>Damage inspection (optional)</span>
             <CarDamageDiagram markers={damageMarkers} onChange={setDamageMarkers} />
             <input value={damageNotes} onChange={function (e) { setDamageNotes(e.target.value); }}
@@ -401,7 +401,7 @@ export default function CheckInPage({ onOpenBoard }) {
 
         {/* Step 3: services */}
         {(searchStatus === "found" || searchStatus === "not_found") && (
-          <div style={panelStyle}>
+          <div className="auto-card" style={panelStyle}>
             <span style={labelStyle}>Services</span>
             {services.length === 0 && (
               <div style={{ fontSize: 13, color: CHROME }}>No services set up yet for this business.</div>

@@ -573,11 +573,11 @@ export default function AutoSettingsPage() {
           Branding, Contact & Payments, M-Pesa, PIN Management, Business Info, Preferences, Referrals, Tax (VAT), Receipt, Coupons, Subscription.
         </div>
       </div>
-      <div style={{ padding: 20, maxWidth: 800, margin: "0 auto" }}>
+      <div className="auto-page auto-masonry" style={{ padding: 20, maxWidth: 1240, margin: "0 auto" }}>
 
         {/* ── BRANDING ─────────────────────────────────────────── */}
-        <div style={sectionStyle}>
-          <div style={sectionTitleStyle}><span>🎨</span> Branding</div>
+        <div className="auto-card" style={sectionStyle}>
+          <div style={sectionTitleStyle}>Branding</div>
 
           <Field label="Business Display Name">
             <input value={salonDisplayName} onChange={function (e) { setSalonDisplayName(e.target.value); setBrandingSaved(false); }}
@@ -613,8 +613,8 @@ export default function AutoSettingsPage() {
         </div>
 
         {/* ── CONTACT & PAYMENTS ───────────────────────────────── */}
-        <div style={sectionStyle}>
-          <div style={sectionTitleStyle}><span>💳</span> Contact & Payments</div>
+        <div className="auto-card" style={sectionStyle}>
+          <div style={sectionTitleStyle}>Contact & Payments</div>
 
           <Field label="Contact Phone">
             <input value={contactPhone} onChange={function (e) { setContactPhone(e.target.value); setContactSaved(false); }} placeholder="0712345678" style={inputStyle} />
@@ -675,8 +675,8 @@ export default function AutoSettingsPage() {
         </div>
 
         {/* ── M-PESA STK PUSH ──────────────────────────────────── */}
-        <div style={sectionStyle}>
-          <div style={sectionTitleStyle}><span>📲</span> M-Pesa STK Push</div>
+        <div className="auto-card" style={sectionStyle}>
+          <div style={sectionTitleStyle}>M-Pesa STK Push</div>
           <div style={{ fontSize: 11, color: CHROME, marginBottom: 14, marginTop: -8 }}>
             {hasSavedStkCreds
               ? "Connected. Customers get a real payment prompt on their phone at checkout."
@@ -710,8 +710,8 @@ export default function AutoSettingsPage() {
         </div>
 
         {/* ── PREFERENCES ──────────────────────────────────────── */}
-        <div style={sectionStyle}>
-          <div style={sectionTitleStyle}><span>🌍</span> Preferences</div>
+        <div className="auto-card" style={sectionStyle}>
+          <div style={sectionTitleStyle}>Preferences</div>
           <div style={{ fontSize: 10, color: CHROME, marginBottom: 12, marginTop: -8 }}>
             Currently only affects POS's own display — Auto's own screens hardcode KSh and don't yet read this.
           </div>
@@ -745,8 +745,8 @@ export default function AutoSettingsPage() {
         </div>
 
         {/* ── REFERRALS ────────────────────────────────────────── */}
-        <div style={sectionStyle}>
-          <div style={sectionTitleStyle}><span>🤝</span> Referrals</div>
+        <div className="auto-card" style={sectionStyle}>
+          <div style={sectionTitleStyle}>Referrals</div>
           <div style={{ fontSize: 10, color: CHROME, marginBottom: 12, marginTop: -8 }}>
             When staff record "Referred by" at Check-In, both the referrer (on their next visit)
             and the new customer (on this first visit) automatically get this % off — no extra
@@ -763,8 +763,8 @@ export default function AutoSettingsPage() {
         </div>
 
         {/* ── TAX (VAT) ────────────────────────────────────────── */}
-        <div style={sectionStyle}>
-          <div style={sectionTitleStyle}><span>🧾</span> Tax (VAT)</div>
+        <div className="auto-card" style={sectionStyle}>
+          <div style={sectionTitleStyle}>Tax (VAT)</div>
           <div style={{ fontSize: 10, color: CHROME, marginBottom: 12, marginTop: -8 }}>
             Prices are treated as VAT-inclusive — this only affects what's shown on receipts and
             in Reports, never what's actually charged at checkout.
@@ -796,8 +796,8 @@ export default function AutoSettingsPage() {
         </div>
 
         {/* ── RECEIPT ──────────────────────────────────────────── */}
-        <div style={sectionStyle}>
-          <div style={sectionTitleStyle}><span>🧻</span> Receipt</div>
+        <div className="auto-card" style={sectionStyle}>
+          <div style={sectionTitleStyle}>Receipt</div>
 
           <Field label="Footer message (optional)">
             <input value={receiptFooter}
@@ -824,9 +824,9 @@ export default function AutoSettingsPage() {
         </div>
 
         {/* ── COUPONS ──────────────────────────────────────────── */}
-        <div style={sectionStyle}>
+        <div className="auto-card" style={sectionStyle}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: coupons.length > 0 || showCouponEditor ? 10 : 0 }}>
-            <div style={sectionTitleStyle}><span>🎟️</span> Coupons</div>
+            <div style={sectionTitleStyle}>Coupons</div>
             <div onClick={function () { setShowCouponEditor(!showCouponEditor); setCouponError(""); }} style={{ fontSize: 12, color: SIGNAL_TEXT, fontWeight: 700, cursor: "pointer" }}>
               {showCouponEditor ? "Cancel" : "+ New Coupon"}
             </div>
@@ -882,8 +882,8 @@ export default function AutoSettingsPage() {
         </div>
 
         {/* ── SUBSCRIPTION ─────────────────────────────────────── */}
-        <div style={Object.assign({}, sectionStyle, { background: "#EAF7FC", border: "1.5px solid #00829755" })}>
-          <div style={sectionTitleStyle}><span>💳</span> Subscription</div>
+        <div className="auto-card" style={Object.assign({}, sectionStyle, { background: "#EAF7FC", border: "1.5px solid #00829755" })}>
+          <div style={sectionTitleStyle}>Subscription</div>
 
           {salon && salon.subscription_plan ? (
             <div style={{ marginBottom: 14 }}>
@@ -916,7 +916,7 @@ export default function AutoSettingsPage() {
               </div>
               {salon.subscription_grace && (
                 <div style={{ background: "#B4530922", borderRadius: 8, padding: "8px 12px", fontSize: 11, color: "#B45309", marginTop: 8 }}>
-                  ⏰ Grace period: {salon.subscription_days_overdue} day{salon.subscription_days_overdue !== 1 ? "s" : ""} overdue.
+                  Grace period: {salon.subscription_days_overdue} day{salon.subscription_days_overdue !== 1 ? "s" : ""} overdue.
                 </div>
               )}
             </div>
@@ -966,7 +966,7 @@ export default function AutoSettingsPage() {
                   </div>
                   <a href={"mailto:admin@trimorasystems.com?subject=Subscription Payment — " + (salon && salon.name) + "&body=Hi Trimora Team,%0D%0A%0D%0AI have made a payment for the " + selectedPlan.replace("_", " ") + " plan.%0D%0A%0D%0ASalon: " + (salon && salon.name) + "%0D%0APlan: " + selectedPlan.replace("_", " ") + "%0D%0A%0D%0APlease find my M-Pesa confirmation attached.%0D%0A%0D%0AThank you."}
                     style={{ display: "block", background: "#14874E", color: ON_SIGNAL, borderRadius: 10, padding: "11px 0", fontWeight: 700, fontSize: 13, textAlign: "center", textDecoration: "none" }}>
-                    📧 Notify Trimora of Payment
+                    Notify Trimora of Payment
                   </a>
                 </div>
               )}
@@ -979,8 +979,8 @@ export default function AutoSettingsPage() {
         </div>
 
         {/* ── PIN MANAGEMENT ───────────────────────────────────── */}
-        <div style={sectionStyle}>
-          <div style={sectionTitleStyle}><span>🔐</span> PIN Management</div>
+        <div className="auto-card" style={sectionStyle}>
+          <div style={sectionTitleStyle}>PIN Management</div>
           <div style={{ fontSize: 11, color: CHROME, marginBottom: 14, lineHeight: 1.5 }}>
             Leave a PIN field blank to keep the current PIN unchanged. Admin PIN change requires confirmation.
           </div>
@@ -1017,7 +1017,7 @@ export default function AutoSettingsPage() {
         </div>
 
         {/* ── SALON INFO ───────────────────────────────────────── */}
-        <div style={Object.assign({}, sectionStyle, { background: "rgba(27,30,36,0.03)" })}>
+        <div className="auto-card" style={Object.assign({}, sectionStyle, { background: "rgba(27,30,36,0.03)" })}>
           <div style={sectionTitleStyle}><span>ℹ️</span> Business Info</div>
           <div style={{ fontSize: 12, color: CHROME, lineHeight: 1.8 }}>
             <div><b style={{ color: PAPER }}>Salon ID:</b> <span style={{ fontFamily: "monospace", fontSize: 11 }}>{salon && salon.id}</span></div>

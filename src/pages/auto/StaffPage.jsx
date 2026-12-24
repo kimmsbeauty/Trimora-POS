@@ -7,6 +7,7 @@
 // affects POS's own commission calculations. That's intentional --
 // staff is Core data, not something Auto owns a separate copy of.
 
+import { petInitials } from "../pet/petNav";
 import { useState, useEffect, useCallback } from "react";
 import { db } from "../../lib/db";
 import { INK, STEEL, CHROME, SIGNAL, ALERT, PAPER, ON_SIGNAL, SIGNAL_TEXT, FONT_BODY, FONT_HEADING } from "./theme";
@@ -84,9 +85,9 @@ export default function StaffPage({ isAdmin }) {
 
   return (
     <div style={{ minHeight: "60vh", background: "transparent", fontFamily: FONT_BODY, padding: 20 }}>
-      <div style={{ maxWidth: 960, margin: "0 auto" }}>
+      <div className="auto-page" style={{ maxWidth: 1240, margin: "0 auto" }}>
         <h1 style={{ fontFamily: FONT_HEADING, fontSize: 26, fontWeight: 400, color: PAPER, margin: "0 0 16px" }}>Staff</h1>
-        <div style={Object.assign({}, panelStyle, { marginBottom: 16 })}>
+        <div className="auto-card" style={Object.assign({}, panelStyle, { marginBottom: 16 })}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
             <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase", color: CHROME }}>
               Staff ({staffList.length})
@@ -114,16 +115,17 @@ export default function StaffPage({ isAdmin }) {
             </div>
           )}
 
-          <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+          <div className="auto-list">
             {staffList.map(function (s) {
               var isEditing = editing && editing.id === s.id;
               return (
-                <div key={s.id} style={{
+                <div className="auto-row auto-staff" key={s.id} style={{
                   padding: "10px 14px", borderRadius: 10, border: "1.5px solid rgba(91,104,117,0.2)",
                   background: s.active ? "rgba(27,30,36,0.02)" : "rgba(255,107,74,0.04)",
                 }}>
+                  <span className="auto-avatar" aria-hidden="true">{petInitials(s.name)}</span>
                   {isEditing ? (
-                    <div>
+                    <div style={{ flex: 1, minWidth: 0 }}>
                       <input value={editing.name}
                         onChange={function (e) { setEditing(Object.assign({}, editing, { name: e.target.value })); }}
                         style={Object.assign({}, inputStyle, { marginBottom: 8 })} />

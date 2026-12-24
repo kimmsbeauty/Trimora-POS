@@ -130,7 +130,7 @@ export default function AutoExportButton({ jobs, jobServices, staffById, staffRo
         border: "1px solid " + SIGNAL, background: "transparent", color: SIGNAL_TEXT,
         fontSize: 12, fontWeight: 700, cursor: "pointer",
       }}>
-        ⬇️ Export {jobs.length > 0 ? "(" + jobs.length + ")" : ""}
+        Export {jobs.length > 0 ? "(" + jobs.length + ")" : ""}
       </button>
 
       {open && (

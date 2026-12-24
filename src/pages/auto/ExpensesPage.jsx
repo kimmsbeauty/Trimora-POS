@@ -116,9 +116,9 @@ export default function ExpensesPage({ isAdmin }) {
 
   return (
     <div style={{ minHeight: "60vh", background: "transparent", padding: 16, paddingBottom: 40, fontFamily: FONT_BODY }}>
-      <div style={{ maxWidth: 960, margin: "0 auto" }}>
+      <div className="auto-page auto-ledger" style={{ maxWidth: 1240, margin: "0 auto" }}>
 
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
+        <div className="auto-head" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
           <div>
             <div style={{ fontFamily: FONT_HEADING, fontSize: 26, fontWeight: 400, color: PAPER }}>Expenses</div>
             <div style={{ fontSize: 12, color: CHROME }}>Shared ledger — same as POS's own Expenses tab</div>
@@ -129,7 +129,7 @@ export default function ExpensesPage({ isAdmin }) {
         </div>
 
         {showForm && (
-          <div style={panelStyle}>
+          <div className="auto-card" style={panelStyle}>
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginBottom: 8 }}>
               <div>
                 <div style={{ fontSize: 11, color: CHROME, marginBottom: 4 }}>Date</div>
@@ -162,8 +162,8 @@ export default function ExpensesPage({ isAdmin }) {
           </div>
         )}
 
-        <div style={Object.assign({}, panelStyle, { display: "flex", alignItems: "center", gap: 10 })}>
-          <span style={{ fontSize: 11, color: CHROME, fontWeight: 700, whiteSpace: "nowrap" }}>📅 Month</span>
+        <div className="auto-card" style={Object.assign({}, panelStyle, { display: "flex", alignItems: "center", gap: 10 })}>
+          <span style={{ fontSize: 11, color: CHROME, fontWeight: 700, whiteSpace: "nowrap" }}>Month</span>
           <input type="month" value={filterMonth} onChange={function (e) { setFilterMonth(e.target.value); }}
             style={Object.assign({}, inputStyle, { flex: 1 })} />
           <div style={{ textAlign: "right", flexShrink: 0 }}>
@@ -173,7 +173,7 @@ export default function ExpensesPage({ isAdmin }) {
         </div>
 
         {catBreakdown.length > 0 && (
-          <div style={panelStyle}>
+          <div className="auto-card" style={panelStyle}>
             <div style={{ fontWeight: 700, fontSize: 13, color: PAPER, marginBottom: 10 }}>By Category</div>
             {catBreakdown.map(function (entry, i) {
               var cat = entry[0]; var amt = entry[1];
@@ -193,10 +193,10 @@ export default function ExpensesPage({ isAdmin }) {
         )}
 
         {filteredExpenses.length === 0 ? (
-          <div style={{ fontSize: 12, color: CHROME, textAlign: "center", padding: "30px 0" }}>No expenses for this month.</div>
+          <div className="auto-card" style={{ fontSize: 13, color: CHROME, textAlign: "center", padding: "30px 0" }}>No expenses for this month.</div>
         ) : filteredExpenses.map(function (e) {
           return (
-            <div key={e.id} style={{
+            <div key={e.id} className="auto-row" style={{
               display: "flex", justifyContent: "space-between", alignItems: "center",
               padding: "10px 14px", borderRadius: 10, border: "1px solid " + CHROME + "33",
               background: "rgba(27,30,36,0.02)", marginBottom: 8,

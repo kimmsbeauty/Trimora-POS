@@ -87,7 +87,7 @@ function SideContents({ nav, active, onSelect, businessName, roleLabel, onLogout
               {group.items.map(function (item) {
                 var isActive = item.key === active;
                 return (
-                  <button key={item.key} type="button" className={"pet-nav-item" + (isActive ? " active" : "")}
+                  <button key={item.key} type="button" title={item.label} className={"pet-nav-item" + (isActive ? " active" : "")}
                     aria-current={isActive ? "page" : undefined} onClick={function () { onSelect(item.key); }}>
                     <span className="pet-nav-icon" style={{ display: "inline-flex" }}><PetIcon name={item.icon} /></span>
                     <span>{item.label}</span>
