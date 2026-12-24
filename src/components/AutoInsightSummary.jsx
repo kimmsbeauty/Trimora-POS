@@ -93,7 +93,7 @@ export default function AutoInsightSummary() {
   return (
     <div style={{ background: STEEL, borderRadius: 16, padding: 16, marginBottom: 16, border: "1px solid " + CHROME + "33" }}>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 10 }}>
-        <div style={{ fontWeight: 700, fontSize: 13, color: PAPER }}>✨ Daily Insight</div>
+        <div style={{ fontWeight: 700, fontSize: 13, color: PAPER }}>Daily Insight</div>
         <div style={{ display: "flex", gap: 6 }}>
           {[{ key: "today", label: "Today" }, { key: "week", label: "This week" }].map(function (r) {
             var active = r.key === rangeKey;

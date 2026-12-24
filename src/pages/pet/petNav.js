@@ -44,7 +44,7 @@ export function visiblePetNav(isAdmin) {
 export function groupPetNav(nav) {
   var groups = [];
   (nav || []).forEach(function (item) {
-    var label = PET_NAV_SECTIONS[item.section] || null;
+    var label = item.sectionLabel || PET_NAV_SECTIONS[item.section] || null;
     var last = groups[groups.length - 1];
     if (last && last.section === (item.section || null)) last.items.push(item);
     else groups.push({ section: item.section || null, label: label, items: [item] });

@@ -165,11 +165,11 @@ export default function AutoMarketingPage() {
       <div style={{ padding: "20px 20px 4px" }}>
         <div style={{ fontFamily: FONT_HEADING, fontSize: 26, fontWeight: 400, color: PAPER }}>Marketing</div>
       </div>
-      <div style={{ padding: 20, maxWidth: 800, margin: "0 auto" }}>
+      <div className="auto-page auto-masonry" style={{ padding: 20, maxWidth: 1240, margin: "0 auto" }}>
 
-        <div style={sectionStyle}>
+        <div className="auto-card" style={sectionStyle}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 4 }}>
-            <div style={{ fontSize: 16, fontWeight: 700, color: PAPER }}>⚙️ Automated Messages</div>
+            <div style={{ fontSize: 16, fontWeight: 700, color: PAPER }}>Automated Messages</div>
             <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 12, fontWeight: 700, color: (marketingConfig && marketingConfig.is_sms_active) ? SIGNAL_TEXT : CHROME, cursor: "pointer" }}>
               SMS Marketing: {(marketingConfig && marketingConfig.is_sms_active) ? "ON" : "OFF"}
               <input type="checkbox" checked={!!(marketingConfig && marketingConfig.is_sms_active)} onChange={toggleSmsActive} />
@@ -199,8 +199,8 @@ export default function AutoMarketingPage() {
           />
         </div>
 
-        <div style={sectionStyle}>
-          <div style={{ fontSize: 16, fontWeight: 700, color: PAPER, marginBottom: 4 }}>📣 Send a Broadcast Message</div>
+        <div className="auto-card" style={sectionStyle}>
+          <div style={{ fontSize: 16, fontWeight: 700, color: PAPER, marginBottom: 4 }}>Send a Broadcast Message</div>
           <div style={{ fontSize: 12, color: CHROME, marginBottom: 16 }}>Write a one-off message and send it to a group of customers via SMS, right now.</div>
 
           <div style={{ display: "flex", gap: 8, marginBottom: 14, flexWrap: "wrap" }}>

@@ -254,12 +254,12 @@ export default function CustomersPage() {
   if (selected) {
     return (
       <div style={{ minHeight: "60vh", background: "transparent", fontFamily: FONT_BODY, paddingBottom: 40 }}>
-        <div style={{ padding: 20, maxWidth: 800, margin: "0 auto" }}>
+        <div className="auto-page" style={{ padding: 20, maxWidth: 1240, margin: "0 auto" }}>
           <div onClick={function () { setSelectedId(null); setSelectedVehicleId(null); }} style={{ fontSize: 13, color: SIGNAL_TEXT, fontWeight: 700, cursor: "pointer", marginBottom: 16 }}>
             ← All customers
           </div>
 
-          <div style={panelStyle}>
+          <div className="auto-card" style={panelStyle}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
               <div>
                 <div style={{ fontSize: 18, fontWeight: 700, color: PAPER }}>{selected.customer.name}</div>
@@ -283,7 +283,7 @@ export default function CustomersPage() {
             </div>
           </div>
 
-          <div style={panelStyle}>
+          <div className="auto-card" style={panelStyle}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
               <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase", color: CHROME }}>
                 Membership
@@ -317,7 +317,7 @@ export default function CustomersPage() {
 
           {showSellModal && (
             <div style={{ position: "fixed", inset: 0, background: "rgba(27,30,36,0.6)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 100, padding: 20 }}>
-              <div style={Object.assign({}, panelStyle, { width: "100%", maxWidth: 420, marginBottom: 0 })}>
+              <div className="auto-card" style={Object.assign({}, panelStyle, { width: "100%", maxWidth: 420, marginBottom: 0 })}>
                 <div style={{ fontSize: 15, fontWeight: 700, color: PAPER, marginBottom: 12 }}>Sell membership to {selected.customer.name}</div>
                 {activePlans.length === 0 ? (
                   <div style={{ fontSize: 13, color: CHROME, marginBottom: 12 }}>
@@ -373,7 +373,7 @@ export default function CustomersPage() {
             </div>
           )}
 
-          <div style={panelStyle}>
+          <div className="auto-card" style={panelStyle}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
               <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase", color: CHROME }}>
                 Wallet
@@ -417,7 +417,7 @@ export default function CustomersPage() {
 
           {(showTopUpModal || showCreditModal) && (
             <div style={{ position: "fixed", inset: 0, background: "rgba(27,30,36,0.6)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 100, padding: 20 }}>
-              <div style={Object.assign({}, panelStyle, { width: "100%", maxWidth: 420, marginBottom: 0 })}>
+              <div className="auto-card" style={Object.assign({}, panelStyle, { width: "100%", maxWidth: 420, marginBottom: 0 })}>
                 <div style={{ fontSize: 15, fontWeight: 700, color: PAPER, marginBottom: 12 }}>
                   {showTopUpModal ? "Top up wallet — " + selected.customer.name : "Add credit — " + selected.customer.name}
                 </div>
@@ -484,7 +484,7 @@ export default function CustomersPage() {
             </div>
           )}
 
-          <div style={panelStyle}>
+          <div className="auto-card" style={panelStyle}>
             <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase", color: CHROME, marginBottom: 10 }}>
               Vehicles ({selected.vehicles.length})
             </div>
@@ -536,7 +536,7 @@ export default function CustomersPage() {
             </div>
           </div>
 
-          <div style={panelStyle}>
+          <div className="auto-card" style={panelStyle}>
             <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase", color: CHROME, marginBottom: 10 }}>
               Job history ({theirJobs.length})
             </div>
@@ -586,7 +586,7 @@ export default function CustomersPage() {
       <div style={{ padding: "20px 20px 4px" }}>
         <div style={{ fontFamily: FONT_HEADING, fontSize: 26, fontWeight: 400, color: PAPER }}>Customers</div>
       </div>
-      <div style={{ padding: 20, maxWidth: 800, margin: "0 auto" }}>
+      <div className="auto-page" style={{ padding: 20, maxWidth: 1240, margin: "0 auto" }}>
         <AutoBirthdayReminders
           customers={customerRows.map(function (row) { return row.customer; })}
           salonName={salon && salon.name}
@@ -594,7 +594,7 @@ export default function CustomersPage() {
           birthdayCampaign={birthdayCampaign}
         />
 
-        <div style={panelStyle}>
+        <div className="auto-card" style={panelStyle}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: plans.length > 0 || showPlanEditor ? 10 : 0 }}>
             <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase", color: CHROME }}>
               Membership Plans

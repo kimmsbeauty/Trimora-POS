@@ -118,7 +118,7 @@ export default function AutoAskTrimora() {
 
   return (
     <div style={{ background: STEEL, borderRadius: 16, padding: 16, marginBottom: 16, border: "1px solid " + CHROME + "33" }}>
-      <div style={{ fontWeight: 700, fontSize: 13, color: PAPER, marginBottom: 10 }}>🤖 Ask Trimora</div>
+      <div style={{ fontWeight: 700, fontSize: 13, color: PAPER, marginBottom: 10 }}>Ask Trimora</div>
       <form onSubmit={handleAsk} style={{ display: "flex", gap: 8 }}>
         <input
           type="text"

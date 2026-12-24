@@ -675,7 +675,7 @@ export default function ReportsPage({ isAdmin }) {
               fontWeight: 700, fontSize: 13, textDecoration: "none", textAlign: "center",
             }}
           >
-            📲 Share End-of-Day Summary
+            Share End-of-Day Summary
           </a>
         )}
       </Card>

@@ -30,6 +30,8 @@ import AutoSetupChecklist from "../components/AutoSetupChecklist";
 import { useSalon } from "../lib/SalonContext";
 import { db } from "../lib/db";
 import { INK, CHROME, PAPER, SIGNAL, ON_SIGNAL, MIST, FONT_HEADING } from "./auto/theme";
+import DashboardPage from "./auto/DashboardPage";
+import "./auto/auto.css";
 import PetShell from "./pet/PetShell";
 import { DropIcon } from "./auto/LoginIcons";
 import "./pet/fonts";
@@ -76,28 +78,24 @@ function ModuleGate({ children }) {
   return children;
 }
 
+var GROUPS = {
+  dashboard: "Operate", checkin: "Operate", board: "Operate",
+  customers: "Manage", staff: "Manage", services: "Manage",
+  reports: "Business", expenses: "Business", settings: "Business", marketing: "Business",
+};
+
 var ICONS = {
-  checkin: "checkout", board: "calendar", customers: "customers", staff: "staff", services: "supplies",
+  dashboard: "overview", checkin: "checkout", board: "calendar", customers: "customers", staff: "staff", services: "supplies",
   reports: "reports", expenses: "invoices", settings: "settings", marketing: "reminders",
 };
 
 var AUTO_CSS = [
-  "body { margin: 0; }",
   ".pet-shell { --shell-avatar-fg: " + MIST + "; }",
   ".pet-shell { --shell-background: " + INK + "; --shell-primary: " + SIGNAL + "; --shell-primary-fg: " + ON_SIGNAL + "; --shell-sidebar: " + PAPER + "; --shell-sidebar-fg: #F5FAFC; --shell-sidebar-muted: #9AAAB8; --shell-font-heading: " + FONT_HEADING + "; --shell-avatar: rgba(184,232,232,0.16); font-synthesis: none; }",
   ".pet-shell .pet-side, .pet-shell .pet-drawer { background-image: radial-gradient(ellipse at 0% 100%, rgba(0,127,149,0.35), transparent 55%); }",
   ".pet-shell .pet-nav-item.active .pet-nav-icon, .pet-shell .pet-signed-in { color: " + MIST + " !important; }",
   ".pet-shell .pet-nav-item.active::before { background: " + MIST + "; }",
   ".pet-shell .pet-side-foot button { color: inherit; }",
-  ".auto-ui button, .auto-ui input, .auto-ui select, .auto-ui textarea { font-family: inherit; }",
-  ".auto-ui input, .auto-ui select, .auto-ui textarea { border-radius: 10px; }",
-  ".auto-ui button { transition: filter .15s, background-color .15s; }",
-  ".auto-ui button:not(:disabled):hover { filter: brightness(0.96); }",
-  ".auto-ui :focus-visible { outline: 2px solid " + SIGNAL + "; outline-offset: 2px; }",
-  ".auto-cols { display: grid; grid-template-columns: minmax(0, 1fr); column-gap: 12px; align-items: start; }",
-  "@media (min-width: 1100px) { .auto-cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .auto-cols > .auto-wide { grid-column: 1 / -1; } }",
-  ".auto-board { display: grid; grid-template-columns: minmax(0, 1fr); column-gap: 14px; align-items: start; }",
-  "@media (min-width: 1200px) { .auto-board { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.25fr); } }",
 ].join("\n");
 
 function AutoStaffRoute() {
@@ -106,6 +104,8 @@ function AutoStaffRoute() {
   var loggedIn = loggedInState[0]; var setLoggedIn = loggedInState[1];
   var isAdminState = useState(false);
   var isAdmin = isAdminState[0]; var setIsAdmin = isAdminState[1];
+  var sideState = useState(function () { try { return localStorage.getItem("trimora_auto_side") === "closed"; } catch (e) { return false; } });
+  var collapsed = sideState[0]; var setCollapsed = sideState[1];
   var tabState = useState("checkin");
   var tab = tabState[0]; var setTab = tabState[1];
 
@@ -114,6 +114,7 @@ function AutoStaffRoute() {
   }
 
   var TABS = [
+    { key: "dashboard", label: "Dashboard", adminOnly: true },
     { key: "checkin", label: "Check-In", adminOnly: false },
     { key: "board", label: "Queue & Bays", adminOnly: false },
     { key: "customers", label: "Customers", adminOnly: true },
@@ -127,7 +128,8 @@ function AutoStaffRoute() {
   var visibleTabs = TABS.filter(function (t) { return !t.adminOnly || isAdmin; });
 
   var page;
-  if (tab === "checkin") page = <CheckInPage onOpenBoard={function () { setTab("board"); }} />;
+  if (tab === "dashboard") page = <DashboardPage isAdmin={isAdmin} onNavigate={setTab} />;
+  else if (tab === "checkin") page = <CheckInPage onOpenBoard={function () { setTab("board"); }} />;
   else if (tab === "board") page = <BoardPage />;
   else if (tab === "customers") page = <CustomersPage />;
   else if (tab === "staff") page = <StaffPage isAdmin={isAdmin} />;
@@ -137,10 +139,20 @@ function AutoStaffRoute() {
   else if (tab === "marketing") page = <AutoMarketingPage />;
   else page = <ExpensesPage isAdmin={isAdmin} />;
 
-  var nav = visibleTabs.map(function (t) { return { key: t.key, label: t.label, icon: ICONS[t.key] }; });
+  function toggleSide() {
+    setCollapsed(!collapsed);
+    try { localStorage.setItem("trimora_auto_side", collapsed ? "open" : "closed"); } catch (e) { /* preference only */ }
+  }
+  var toggle = (
+    <button type="button" className="auto-side-toggle auto-foot-keep" onClick={toggleSide} aria-pressed={collapsed}
+      aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}>{collapsed ? "»" : "« Collapse"}</button>
+  );
+
+  var nav = visibleTabs.map(function (t) { return { key: t.key, label: t.label, icon: ICONS[t.key], section: GROUPS[t.key], sectionLabel: GROUPS[t.key] }; });
 
   return (
-    <PetShell nav={nav} active={tab} onSelect={setTab} brandName="Trimora Auto" brandIcon={salon && salon.logo_url ? <img src={salon.logo_url} alt="" style={{ width: "100%", height: "100%", objectFit: "contain", borderRadius: "inherit" }} /> : <DropIcon />}
+    <div className={collapsed ? "auto-collapsed" : ""}>
+    <PetShell footerSlot={toggle} nav={nav} active={tab} onSelect={setTab} brandName="Trimora Auto" brandIcon={salon && salon.logo_url ? <img src={salon.logo_url} alt="" style={{ width: "100%", height: "100%", objectFit: "contain", borderRadius: "inherit" }} /> : <DropIcon />}
       businessName={salon && salon.name} roleLabel={isAdmin ? "Admin" : "Staff"}>
       <style>{AUTO_CSS}</style>
       <div className="auto-ui">
@@ -148,6 +160,7 @@ function AutoStaffRoute() {
         {page}
       </div>
     </PetShell>
+    </div>
   );
 }
 

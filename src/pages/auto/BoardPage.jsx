@@ -844,7 +844,7 @@ export default function BoardPage() {
   return (
     <div style={{ minHeight: "60vh", background: "transparent", fontFamily: FONT_BODY,
       padding: 20 }}>
-      <div style={{ maxWidth: 1280, margin: "0 auto" }}>
+      <div className="auto-page" style={{ maxWidth: 1240, margin: "0 auto" }}>
 
         <h1 style={{ fontFamily: FONT_HEADING, fontSize: 26, fontWeight: 400, color: PAPER, margin: "0 0 16px" }}>Queue &amp; Bays</h1>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(140px, 1fr))", gap: 10, marginBottom: 16 }}>
@@ -864,7 +864,7 @@ export default function BoardPage() {
         </div>
 
         {/* Bays */}
-        <div style={Object.assign({}, panelStyle, { marginBottom: 16 })}>
+        <div className="auto-card" style={Object.assign({}, panelStyle, { marginBottom: 16 })}>
           <div style={sectionLabel}>
             <span>Bays</span>
             {selectedJobId && selectedStaffId && <span style={{ color: SIGNAL_TEXT }}>Tap a free bay to assign</span>}
@@ -906,7 +906,7 @@ export default function BoardPage() {
         <div className="auto-board">
         <div style={{ display: "flex", flexDirection: "column" }}>
         {/* Waiting queue */}
-        <div style={Object.assign({}, panelStyle, { marginBottom: 16 })}>
+        <div className="auto-card" style={Object.assign({}, panelStyle, { marginBottom: 16 })}>
           <div style={sectionLabel}>
             <span>Waiting ({waitingJobs.length})</span>
             <span onClick={load} style={{ cursor: "pointer", color: CHROME }}>↻ refresh</span>
@@ -948,7 +948,7 @@ export default function BoardPage() {
                         border: "1px solid " + CHROME + "55", background: "transparent", color: CHROME,
                         cursor: "pointer",
                       }}>
-                      📷 Photos
+                      Photos
                     </button>
                     <button
                       onClick={function (e) { togglePriority(job, e); }}
@@ -978,7 +978,7 @@ export default function BoardPage() {
 
         {/* Staff picker -- required before a bay can be assigned */}
         {selectedJobId && (
-          <div style={Object.assign({}, panelStyle, { marginBottom: 16, order: -1, border: "2px solid " + SIGNAL })}>
+          <div className="auto-card" style={Object.assign({}, panelStyle, { marginBottom: 16, order: -1, border: "2px solid " + SIGNAL })}>
             <div style={sectionLabel}><span>Assign to staff member</span></div>
             {staff.length === 0 && (
               <div style={{ fontSize: 13, color: CHROME }}>No active staff found for this business.</div>
@@ -1048,11 +1048,11 @@ export default function BoardPage() {
               var couponApplied = edits.discountSource === "coupon";
 
               return (
-                <div key={job.id} style={{
-                  padding: "12px 14px", borderRadius: 10,
+                <div key={job.id} className="auto-row" style={{
+                  padding: "14px", borderRadius: 10,
                   border: "1.5px solid rgba(91,104,117,0.2)", background: "rgba(27,30,36,0.02)",
                 }}>
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: isReadyForCollection ? 12 : 0 }}>
+                  <div style={{ display: "flex", flexDirection: "column", gap: 10, marginBottom: isReadyForCollection ? 12 : 0 }}>
                     <div>
                       <div style={{ fontSize: 14, fontWeight: 700, color: PAPER }}>{vehicleLabel(job)}</div>
                       <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 8, marginTop: 4, fontSize: 12, color: CHROME }}>
@@ -1060,12 +1060,12 @@ export default function BoardPage() {
                         {assignedStaff ? assignedStaff.name : ""}
                       </div>
                     </div>
-                    <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+                    <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
                       <button onClick={function () { setExpandedPhotosJobId(expandedPhotosJobId === job.id ? null : job.id); }} style={{
                         background: "transparent", color: CHROME, border: "1px solid " + CHROME + "55",
                         borderRadius: 8, padding: "8px 10px", fontSize: 12, fontWeight: 700, cursor: "pointer",
                       }}>
-                        📷
+                        Photos
                       </button>
                       {job.status === "ready_for_collection" && (
                         <button onClick={function () {
@@ -1076,7 +1076,7 @@ export default function BoardPage() {
                           border: "1px solid " + (showInspectionByJobId[job.id] ? SIGNAL : CHROME + "55"),
                           borderRadius: 8, padding: "8px 10px", fontSize: 12, fontWeight: 700, cursor: "pointer",
                         }}>
-                          🔍
+                          Inspect
                         </button>
                       )}
                       {NEXT_STATUS[job.status] && (

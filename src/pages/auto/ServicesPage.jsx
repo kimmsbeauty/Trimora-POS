@@ -194,9 +194,9 @@ export default function ServicesPage({ isAdmin }) {
 
   return (
     <div style={{ minHeight: "60vh", background: "transparent", fontFamily: FONT_BODY, padding: 20 }}>
-      <div style={{ maxWidth: 960, margin: "0 auto" }}>
+      <div className="auto-page" style={{ maxWidth: 1240, margin: "0 auto" }}>
         <h1 style={{ fontFamily: FONT_HEADING, fontSize: 26, fontWeight: 400, color: PAPER, margin: "0 0 16px" }}>Services</h1>
-        <div style={Object.assign({}, panelStyle, { marginBottom: 16 })}>
+        <div className="auto-card" style={Object.assign({}, panelStyle, { marginBottom: 16 })}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
             <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase", color: CHROME }}>
               Services ({services.length})
@@ -245,11 +245,11 @@ export default function ServicesPage({ isAdmin }) {
             </div>
           )}
 
-          <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+          <div className="auto-list">
             {services.map(function (svc) {
               var isEditing = editing && editing.id === svc.id;
               return (
-                <div key={svc.id} style={{
+                <div className="auto-row" key={svc.id} style={{
                   padding: "10px 14px", borderRadius: 10, border: "1.5px solid rgba(91,104,117,0.2)",
                   background: svc.active ? "rgba(27,30,36,0.02)" : "rgba(255,107,74,0.04)",
                 }}>
@@ -349,7 +349,7 @@ export default function ServicesPage({ isAdmin }) {
           </div>
         </div>
 
-        <div style={Object.assign({}, panelStyle, { marginTop: 16 })}>
+        <div className="auto-card" style={Object.assign({}, panelStyle, { marginTop: 16 })}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
             <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase", color: CHROME }}>
               Stock / Parts ({stockList.length})
@@ -372,7 +372,7 @@ export default function ServicesPage({ isAdmin }) {
           />
         </div>
 
-        <div style={Object.assign({}, panelStyle, { marginTop: 16 })}>
+        <div className="auto-card" style={Object.assign({}, panelStyle, { marginTop: 16 })}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
             <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase", color: CHROME }}>
               Bays ({bays.length})
@@ -394,10 +394,10 @@ export default function ServicesPage({ isAdmin }) {
           {bays.length === 0 ? (
             <div style={{ fontSize: 12, color: CHROME }}>No bays yet — add one to start assigning jobs on the Board.</div>
           ) : (
-            <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+            <div className="auto-list">
               {bays.map(function (bay) {
                 return (
-                  <div key={bay.id} style={{
+                  <div className="auto-row" key={bay.id} style={{
                     display: "flex", justifyContent: "space-between", alignItems: "center",
                     padding: "10px 14px", borderRadius: 10, border: "1.5px solid rgba(91,104,117,0.2)",
                     background: bay.active ? "rgba(27,30,36,0.02)" : "rgba(255,107,74,0.04)",
