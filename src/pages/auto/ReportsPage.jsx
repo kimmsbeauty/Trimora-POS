@@ -93,6 +93,8 @@ export default function ReportsPage({ isAdmin }) {
   var refundJobState = useState(null); var refundJob = refundJobState[0]; var setRefundJob = refundJobState[1];
   var refundAmountState = useState(""); var refundAmount = refundAmountState[0]; var setRefundAmount = refundAmountState[1];
   var refundReasonState = useState(""); var refundReason = refundReasonState[0]; var setRefundReason = refundReasonState[1];
+  var pinState = useState(""); var refundPin = pinState[0]; var setRefundPin = pinState[1];
+  var keyState = useState(""); var refundKey = keyState[0]; var setRefundKey = keyState[1];
   var refundSavingState = useState(false); var refundSaving = refundSavingState[0]; var setRefundSaving = refundSavingState[1];
   var refundErrorState = useState(""); var refundError = refundErrorState[0]; var setRefundError = refundErrorState[1];
 
@@ -141,6 +143,7 @@ export default function ReportsPage({ isAdmin }) {
 
   async function processRefund() {
     if (refundSaving || !refundJob) return;
+    if (!refundPin) { setRefundError("Enter the admin PIN."); return; }
     var job = refundJob;
     var amount = parseInt(refundAmount, 10);
     var payable = payableAmount(job);
@@ -152,28 +155,21 @@ export default function ReportsPage({ isAdmin }) {
     setRefundSaving(true);
     setRefundError("");
 
-    var ok = await db("POST", "auto_refunds", {
-      salon_id: salon.id, job_id: job.id, amount: amount, reason: refundReason.trim() || null,
+    // One locked, admin-PIN-checked transaction: records the refund and updates the job (migration 123).
+    var res = await dbRpcAuth("auto_record_refund", {
+      p_job_id: job.id, p_amount: amount, p_reason: refundReason.trim() || null, p_pin: refundPin, p_request_id: refundKey,
     });
-    if (ok === null) { setRefundSaving(false); setRefundError("Failed to record refund."); return; }
-
-    var newRefundedAmount = alreadyRefunded + amount;
-    var isNowFullyRefunded = newRefundedAmount >= payable;
-
-    // Proportional commission reduction, derived from current state so
-    // no separate "original commission" column is needed: if the
-    // current commission C already reflects alreadyRefunded out of
-    // payable, then C == C0 * (payable - alreadyRefunded) / payable for
-    // whatever the true original C0 was. The new commission should be
-    // C0 * (payable - newRefundedAmount) / payable. Dividing the two
-    // eliminates C0 entirely: C_new = C * (payable - newRefundedAmount)
-    // / (payable - alreadyRefunded). Guarded by refundable > 0 above,
-    // so (payable - alreadyRefunded) can't be zero here.
-    var jobPatch = { refunded_amount: newRefundedAmount };
-    if (job.commission != null) {
-      jobPatch.commission = Math.round((job.commission * (payable - newRefundedAmount)) / (payable - alreadyRefunded));
+    var result = res && res.data;
+    if (!result || !result.ok) {
+      setRefundSaving(false);
+      setRefundPin("");
+      setRefundError((result && result.error) || "Couldn't record the refund. Check the connection and try again.");
+      return;
     }
-    await db("PATCH", "auto_jobs", jobPatch, "?id=eq." + job.id);
+
+    alreadyRefunded = result.previous_refunded;
+    var newRefundedAmount = result.refunded_amount;
+    var isNowFullyRefunded = newRefundedAmount >= payable;
 
     // Wallet credit-back: if any of this job was paid from the customer's
     // wallet, that portion needs to come back on refund, or the customer
@@ -711,7 +707,7 @@ export default function ReportsPage({ isAdmin }) {
                 <div style={{ fontSize: 11, color: CHROME, marginTop: 6, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                   <span>{servicesText || "No services"}{staffMember ? " · " + staffMember.name : ""}</span>
                   {(j.refunded_amount || 0) < payableAmount(j) && (
-                    <span onClick={function () { setRefundJob(j); setRefundAmount(""); setRefundReason(""); setRefundError(""); }}
+                    <span onClick={function () { setRefundJob(j); setRefundAmount(""); setRefundReason(""); setRefundError(""); setRefundPin(""); setRefundKey(crypto.randomUUID()); }}
                       style={{ color: ALERT, textDecoration: "underline", cursor: "pointer", whiteSpace: "nowrap", marginLeft: 10 }}>
                       Refund
                     </span>
@@ -1026,6 +1022,11 @@ export default function ReportsPage({ isAdmin }) {
                 {alreadyRefunded > 0 ? " (KSh " + alreadyRefunded.toLocaleString() + " already refunded)" : ""}
               </div>
               {refundError && <div style={{ fontSize: 12, color: ALERT, marginBottom: 10 }}>{refundError}</div>}
+              <div style={{ marginBottom: 10 }}>
+                <label style={{ display: "block", fontSize: 11, color: CHROME, marginBottom: 4 }} htmlFor="refund-pin">Admin PIN</label>
+                <input id="refund-pin" type="password" autoComplete="off" maxLength={6} value={refundPin}
+                  onChange={function (e) { setRefundPin(e.target.value); }} style={{ width: "100%", padding: "10px 12px", border: "1px solid " + CHROME + "55" }} />
+              </div>
               <div style={{ marginBottom: 10 }}>
                 <div style={{ fontSize: 11, color: CHROME, marginBottom: 4 }}>Amount to refund (KSh)</div>
                 <input type="number" value={refundAmount} max={refundable}
