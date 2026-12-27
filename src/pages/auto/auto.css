@@ -76,3 +76,8 @@ body { margin: 0; }
   .auto-ui .auto-list .auto-row:not(.auto-staff) > div { flex-wrap: wrap; row-gap: 8px; }
   .auto-ui .auto-list .auto-row:not(.auto-staff) > div > div:first-child { flex: 1 0 100%; }
 }
+/* Collapsed rail: the profile card keeps only its initials. */
+@media (min-width: 1024px) {
+  .auto-collapsed .pet-side .pet-side-foot > div { display: flex !important; justify-content: center; padding: 6px 0 !important; background: transparent !important; }
+  .auto-collapsed .pet-side .pet-side-foot > div > div + div { display: none; }
+}
