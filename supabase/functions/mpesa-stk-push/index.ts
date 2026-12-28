@@ -186,7 +186,7 @@ serve(async (req) => {
     // Load this salon's Daraja credentials
     const { data: config, error: configError } = await supabase
       .from("salon_mpesa_config")
-      .select("consumer_key, consumer_secret, shortcode, transaction_type")
+      .select("consumer_key, consumer_secret, shortcode, till_number, passkey, transaction_type")
       .eq("salon_id", salon_id)
       .single();
 
@@ -194,6 +194,14 @@ serve(async (req) => {
       return new Response(
         JSON.stringify({ error: "M-Pesa not configured for this salon" }),
         { status: 404, headers: { ...CORS, "Content-Type": "application/json" } }
+      );
+    }
+
+    const isBuyGoods = config.transaction_type === "CustomerBuyGoodsOnline";
+    if (!config.passkey || (isBuyGoods && !config.till_number)) {
+      return new Response(
+        JSON.stringify({ error: "M-Pesa setup is incomplete: add the passkey and till number in Settings." }),
+        { status: 400, headers: { ...CORS, "Content-Type": "application/json" } }
       );
     }
 
@@ -219,20 +227,15 @@ serve(async (req) => {
     const { access_token } = await tokenRes.json();
 
     // -- Step 2: Build STK Push payload --------------------------------
-    // For Buy Goods (CustomerBuyGoodsOnline):
-    //   - BusinessShortCode = the Till number
-    //   - Password = base64(shortcode + shortcode + timestamp)
-    //     Note: for Buy Goods, Safaricom uses shortcode+shortcode (not passkey)
-    //   - PartyB = the Till number (same as BusinessShortCode)
-    //   - AccountReference = not used but must be present (use salon name or ref)
-
-    const timestamp = new Date()
+    // BusinessShortCode is the store / head office number (or the Paybill).
+    // PartyB is the till for Buy Goods, the Paybill otherwise.
+    // Password = base64(shortcode + passkey + timestamp), timestamp in EAT.
+    const timestamp = new Date(Date.now() + 3 * 60 * 60 * 1000)
       .toISOString()
       .replace(/[-:T.Z]/g, "")
       .slice(0, 14); // YYYYMMDDHHmmss
 
-    // Buy Goods password: base64(shortcode + shortcode + timestamp)
-    const password = btoa(`${config.shortcode}${config.shortcode}${timestamp}`);
+    const password = btoa(`${config.shortcode}${config.passkey}${timestamp}`);
 
     // Per-payment callback secret -- see security note at top of file.
     const callbackToken = randomToken();
@@ -248,7 +251,7 @@ serve(async (req) => {
       TransactionType:   config.transaction_type, // CustomerBuyGoodsOnline
       Amount:            Math.ceil(amount),        // Must be integer
       PartyA:            cleanPhone,               // Customer phone
-      PartyB:            config.shortcode,         // Till number
+      PartyB:            isBuyGoods ? config.till_number : config.shortcode,
       PhoneNumber:       cleanPhone,               // Customer phone (same)
       CallBackURL:       callbackUrl,
       AccountReference:  (reference || "Payment").slice(0, 12),

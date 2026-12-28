@@ -690,6 +690,7 @@ export default function POSApp({ onLogout, userRole }) {
       if (!res.ok || !data.success) {
         // STK Push not configured or failed — fall back to manual
         console.warn("STK Push failed, falling back to manual:", data.error);
+        setStkError(data.error || data.message || "STK Push failed.");
         setStkPhase("manual");
         return;
       }
@@ -712,13 +713,14 @@ export default function POSApp({ onLogout, userRole }) {
     var timer = setInterval(async function() {
       attempts++;
       try {
+        var pollToken = await getValidAccessToken();
         var rows = await fetch(
           SUPABASE_URL + "/rest/v1/salon_mpesa_payments?checkout_request_id=eq." +
           encodeURIComponent(checkoutRequestId) + "&select=status,mpesa_receipt,result_desc&limit=1",
           {
             headers: {
               "apikey": SUPABASE_KEY,
-              "Authorization": "Bearer " + SUPABASE_KEY,
+              "Authorization": "Bearer " + (pollToken || SUPABASE_KEY),
             },
           }
         ).then(function(r) { return r.json(); });
@@ -1050,6 +1052,7 @@ export default function POSApp({ onLogout, userRole }) {
             {/* ── MANUAL: show till number, staff confirms ── */}
             {stkPhase === "manual" && (
               <div>
+                {stkError && <div style={{ background: "#FEE2E2", color: "#991B1B", borderRadius: 8, padding: "8px 12px", fontSize: 12, marginBottom: 10 }}>STK Push not sent: {stkError}</div>}
                 <MpesaInstructions amount={cartTotal} reference={clientName} salon={salon} />
                 {commission > 0 && (
                   <div style={{ marginTop: 10, background: "#FFFBEB", border: "1px solid #FDE68A", borderRadius: 8, padding: "8px 12px", fontSize: 12, color: "#92400E" }}>
