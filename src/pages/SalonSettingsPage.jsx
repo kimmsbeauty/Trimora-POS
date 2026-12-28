@@ -138,6 +138,8 @@ export default function SalonSettingsPage({ salon, onSettingsUpdated }) {
   var [consumerSecret,     setConsumerSecret]     = useState(""); // write-only - never re-fetched or displayed
   var [stkShortcode,       setStkShortcode]       = useState("");
   var [transactionType,    setTransactionType]    = useState("CustomerBuyGoodsOnline");
+  var [tillNumber, setTillNumber] = useState("");
+  var [passkey, setPasskey] = useState(""); // write-only, never re-fetched
   var [stkSaving, setStkSaving] = useState(false);
   var [stkSaved,  setStkSaved]  = useState(false);
   var [stkError,  setStkError]  = useState("");
@@ -145,10 +147,11 @@ export default function SalonSettingsPage({ salon, onSettingsUpdated }) {
   useEffect(function() {
     if (!salon || !salon.id) return;
     (async function() {
-      var result = await db("GET", "salon_mpesa_config", null, "?salon_id=eq." + salon.id + "&select=id,shortcode,transaction_type,consumer_key");
+      var result = await db("GET", "salon_mpesa_config", null, "?salon_id=eq." + salon.id + "&select=id,shortcode,till_number,transaction_type,consumer_key");
       if (result && result[0]) {
         setMpesaConfigId(result[0].id);
         setStkShortcode(result[0].shortcode || "");
+        setTillNumber(result[0].till_number || "");
         setTransactionType(result[0].transaction_type || "CustomerBuyGoodsOnline");
         setConsumerKey(result[0].consumer_key || "");
         setHasSavedStkCreds(true);
@@ -159,7 +162,15 @@ export default function SalonSettingsPage({ salon, onSettingsUpdated }) {
   async function saveStkConfig() {
     setStkError("");
     if (!stkShortcode || !/^\d{5,10}$/.test(stkShortcode)) {
-      setStkError("Shortcode/Till number should be 5–10 digits.");
+      setStkError("Store / head office number should be 5–10 digits.");
+      return;
+    }
+    if (transactionType === "CustomerBuyGoodsOnline" && !/^\d{5,10}$/.test(tillNumber)) {
+      setStkError("Till number should be 5–10 digits.");
+      return;
+    }
+    if (!hasSavedStkCreds && !passkey.trim()) {
+      setStkError("Passkey is required.");
       return;
     }
     if (!consumerKey.trim()) {
@@ -174,6 +185,7 @@ export default function SalonSettingsPage({ salon, onSettingsUpdated }) {
     var payload = {
       salon_id: salon.id,
       shortcode: stkShortcode,
+      till_number: tillNumber || null,
       transaction_type: transactionType,
       consumer_key: consumerKey.trim(),
     };
@@ -181,6 +193,9 @@ export default function SalonSettingsPage({ salon, onSettingsUpdated }) {
     // "keep the existing one", since we never fetch it back to display.
     if (consumerSecret.trim()) {
       payload.consumer_secret = consumerSecret.trim();
+    }
+    if (passkey.trim()) {
+      payload.passkey = passkey.trim();
     }
     var ok;
     if (mpesaConfigId) {
@@ -193,6 +208,7 @@ export default function SalonSettingsPage({ salon, onSettingsUpdated }) {
     if (ok === null) { setStkError("Save failed. Check your connection."); return; }
     setHasSavedStkCreds(true);
     setConsumerSecret("");
+    setPasskey("");
     setStkSaved(true);
     autoResetSaved(setStkSaved);
   }
@@ -591,13 +607,21 @@ export default function SalonSettingsPage({ salon, onSettingsUpdated }) {
           {" "}Get these from your own Safaricom Daraja app at <b>developer.safaricom.co.ke</b>.
         </div>
 
-        <Field label="Shortcode / Till Number">
+        <Field label="Store / Head Office Number (or Paybill)">
           <input
             value={stkShortcode}
             onChange={function(e) { setStkShortcode(e.target.value); setStkSaved(false); }}
             placeholder="5927571"
             style={inputStyle}
           />
+        </Field>
+
+        <Field label="Till Number (Buy Goods only)">
+          <input value={tillNumber} onChange={function (e) { setTillNumber(e.target.value); setStkSaved(false); }} style={inputStyle} />
+        </Field>
+
+        <Field label="Passkey">
+          <input type="password" value={passkey} onChange={function (e) { setPasskey(e.target.value); setStkSaved(false); }} placeholder={hasSavedStkCreds ? "Leave blank to keep current" : "From Safaricom Go Live"} style={inputStyle} />
         </Field>
 
         <Field label="Transaction Type">

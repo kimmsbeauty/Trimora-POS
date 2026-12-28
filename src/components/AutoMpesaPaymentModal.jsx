@@ -46,10 +46,11 @@ export default function AutoMpesaPaymentModal({ salon, job, onPaid, onCancel }) 
     var timer = setInterval(async function () {
       attempts++;
       try {
+        var pollToken = await getValidAccessToken();
         var rows = await fetch(
           SUPABASE_URL + "/rest/v1/salon_mpesa_payments?checkout_request_id=eq." +
           encodeURIComponent(checkoutRequestId) + "&select=status,mpesa_receipt,result_desc&limit=1",
-          { headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + SUPABASE_KEY } }
+          { headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + (pollToken || SUPABASE_KEY) } }
         ).then(function (r) { return r.json(); });
 
         var row = rows && rows[0];
